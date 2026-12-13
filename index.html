@@ -89,7 +89,7 @@ svg{width:100%;height:auto;display:block}
   <div style="text-align:right"><button class="sec" id="bGear" style="padding:6px 12px;font-size:14px">⚙ Peralatan</button>
   <div class="chip" id="conSt" style="margin-top:4px">Treadmill ○ · Nadi ○</div></div>
 </div>
-<div class="tabs"><button id="tP" class="on">Bina program</button><button id="tR" class="sec">Aktiviti</button><button id="tH" class="sec">Ringkasan</button><button id="tF" class="sec">Profil</button></div>
+<div class="tabs"><button id="tP" class="on">Bina program</button><button id="tR" class="sec">Aktiviti</button><button id="tF" class="sec">Profil</button></div>
 <div class="cue bad hide" id="andNote" style="margin-bottom:10px">App ini direka untuk Chrome di telefon Android.</div>
 
 <!-- ===== BINA PROGRAM ===== -->
@@ -667,12 +667,12 @@ function renderHist(){
   $('#hList').innerHTML=a.length?a.map(s=>{const t=stats(s);return`<button class="hi sec" data-id="${s.id}"><span><b>${esc(s.name)}</b><small>${new Date(s.start).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'})}</small></span><span style="text-align:right">${fmt(s.dur)}<small>${t.dist.toFixed(2)} km · ${Math.round(t.kcal)} kcal${t.maxH?' · '+Math.round(t.avgH)+' bpm':''}</small></span></button>`}).join(''):'<div class="chip">Belum ada sesi. Selesaikan satu program dan ringkasannya akan muncul di sini.</div>';
 }
 $('#hList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openSummary(+b.dataset.id)});
-$('#sBack').onclick=()=>show('H');
+$('#sBack').onclick=()=>show('F');
 $('#sAgain').onclick=()=>{if(!curSess)return;S.progs.push({name:curSess.name,segs:JSON.parse(JSON.stringify(curSess.segs))});S.cur=S.progs.length-1;loadAll();show('P')};
 $('#sDel').onclick=()=>{
   if(!curSess)return;
   if(!delS){$('#sDel').textContent='Pasti padam?';delS=setTimeout(()=>{delS=null;$('#sDel').textContent='Padam'},3000);return}
-  clearTimeout(delS);delS=null;store.set(SK,getSess().filter(x=>x.id!==curSess.id));curSess=null;show('H');
+  clearTimeout(delS);delS=null;store.set(SK,getSess().filter(x=>x.id!==curSess.id));curSess=null;show('F');
 };
 
 /* ---------- profil ---------- */
@@ -715,7 +715,7 @@ if(!/Android/i.test(navigator.userAgent))$('#andNote').classList.remove('hide');
 let lastV='P';
 function show(v){
   for(const k of ['P','R','H','S','F','T'])$('#v'+k).classList.toggle('hide',v!==k);
-  $('#tP').className=v==='P'?'on':'sec';$('#tR').className=v==='R'?'on':'sec';$('#tH').className=(v==='H'||v==='S')?'on':'sec';$('#tF').className=v==='F'?'on':'sec';
+  $('#tP').className=v==='P'?'on':'sec';$('#tR').className=v==='R'?'on':'sec';$('#tF').className=(v==='F'||v==='S')?'on':'sec';
   if(v==='H')renderHist();
   if(v==='F')renderProfile();
   if(v==='T')renderEq();
@@ -723,7 +723,7 @@ function show(v){
   if(v==='R'&&!run.on){const p=P();drawChart($('#chartR'),p,0);$('#rTot').textContent=fmt(total(p));$('#rSeg').textContent=p.name;$('#rLeft').textContent=fmt(total(p));$('#rTgt').textContent='Sedia untuk mula';$('#rNext').textContent='';$('#rBar').style.width='0';$('#rEl').textContent='00:00';$('#rGo').textContent='Mula'}
   window.scrollTo(0,0);
 }
-$('#tP').onclick=()=>show('P');$('#tR').onclick=()=>show('R');$('#tH').onclick=()=>show('H');$('#tF').onclick=()=>show('F');$('#bRun').onclick=()=>show('R');
+$('#tP').onclick=()=>show('P');$('#tR').onclick=()=>show('R');$('#tF').onclick=()=>show('F');$('#bRun').onclick=()=>show('R');
 loadAll();
 </script>
 </body>
