@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14110F">
 <title>Treadmill - Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#14110F;--card:#2A2420;--in:#211C19;--ln:#3A322C;--tx:#FFF3E8;--mut:#B8A596;--ac:#FF6B2C;--wr:#ffb020;--er:#E5484D;--b:#5b9dff;--g:#7BD88F;--o:#FF6B2C;--sp:#FFF3E8}
 *{box-sizing:border-box}
@@ -81,6 +82,39 @@ svg{width:100%;height:auto;display:block}
 .eqs.off{color:var(--mut)}
 .eqm{font-size:13px;color:var(--er);margin-top:6px}
 .eqc button{min-height:44px}
+
+/* ---- gaya campuran: A padat (bina), B fokus (aktiviti, peralatan), C gelombang (profil) ---- */
+:root{--hf:"Barlow Condensed",system-ui,sans-serif}
+body{padding-bottom:92px}
+h1,.big,.pm b,.rc b,.sum b,.m3 b{font-family:var(--hf);font-weight:700}
+h1{font-size:30px;letter-spacing:.2px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;gap:0;background:#211C19;border-top:1px solid var(--ln);padding:0 0 env(safe-area-inset-bottom);justify-content:center}
+.tabs button{max-width:213px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:64px;border-radius:0;background:none!important;color:var(--mut);font-size:12px;font-weight:600;padding:0 4px}
+.tabs button.on{color:var(--ac);outline:0}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bRun{height:56px;border-radius:28px;font-family:var(--hf);font-size:22px;letter-spacing:.5px}
+.sum b{font-size:22px}
+/* aktiviti: angka besar, tanpa kotak */
+#vR .card:not(.warn){background:none;padding:6px 0}
+#vR .big{font-size:132px;line-height:1}
+#vR .mid{font-size:26px;font-family:var(--hf);font-weight:700}
+#vR .m3{gap:0}
+#vR .m3 div{background:none;border-top:1px solid var(--ln);border-radius:0;padding:10px 4px}
+#vR .m3 b{font-size:40px;line-height:1.1}
+#vR #rGo,#vR #rPause,#vR #rSkip,#vR #rStop{height:56px;border-radius:28px;font-family:var(--hf);font-size:20px;letter-spacing:.5px}
+/* profil: hero bergradien */
+#vF>.card:nth-child(3){background:linear-gradient(180deg,#3A2216,var(--card));padding:16px 14px}
+#vF .pm{background:#0003}
+#vF #pT,#vF #pD,#vF #pK{font-size:24px;white-space:nowrap}
+#vF .pb .tr{background:#0004;height:160px}
+#vF .pb.sel .fl{background:linear-gradient(180deg,var(--ac),#FF6B2C44)}
+#vF .rc{background:linear-gradient(160deg,#35291F,var(--card))}
+#vF .rc b{font-size:28px}
+/* peralatan: bersih, tipografi besar */
+#vT .card{background:none;border-radius:0;border-top:1px solid var(--ln);padding:16px 0;margin-bottom:0}
+#vT>.card:first-of-type b,#vT .eqc>div:first-child b{font-family:var(--hf);font-size:28px!important;font-weight:700}
+#vT [id^=eqL_]{font-family:var(--hf);font-size:48px!important;line-height:1.1;margin:6px 0}
+#vT .eqc button{border-radius:24px;min-height:48px;font-family:var(--hf);font-size:19px;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -89,7 +123,7 @@ svg{width:100%;height:auto;display:block}
   <div style="text-align:right"><button class="sec" id="bGear" style="padding:6px 12px;font-size:14px">⚙ Peralatan</button>
   <div class="chip" id="conSt" style="margin-top:4px">Treadmill ○ · Nadi ○</div></div>
 </div>
-<div class="tabs"><button id="tP" class="on">Bina program</button><button id="tR" class="sec">Aktiviti</button><button id="tF" class="sec">Profil</button></div>
+<div class="tabs"><button id="tP" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Bina program</span></button><button id="tR" class="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg><span>Aktiviti</span></button><button id="tF" class="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profil</span></button></div>
 <div class="cue bad hide" id="andNote" style="margin-bottom:10px">App ini direka untuk Chrome di telefon Android.</div>
 
 <!-- ===== BINA PROGRAM ===== -->
