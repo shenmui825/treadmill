@@ -76,13 +76,18 @@ svg{width:100%;height:auto;display:block}
 .rc b{display:block;font-size:22px;margin-top:2px}
 .rc small{color:var(--mut);font-size:12px}
 .pw{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end}
+.eqs{font-size:13px;font-weight:600}
+.eqs.on{color:var(--g)}
+.eqs.off{color:var(--mut)}
+.eqm{font-size:13px;color:var(--er);margin-top:6px}
+.eqc button{min-height:44px}
 </style>
 </head>
 <body>
 <div class="top">
   <h1>Treadmill</h1>
-  <div style="text-align:right"><div class="chip" id="conSt">Treadmill: tidak bersambung</div>
-  <button class="sec" id="bCon" style="padding:6px 10px;font-size:13px">Sambung</button></div>
+  <div style="text-align:right"><button class="sec" id="bGear" style="padding:6px 12px;font-size:14px">⚙ Peralatan</button>
+  <div class="chip" id="conSt" style="margin-top:4px">Treadmill ○ · Nadi ○</div></div>
 </div>
 <div class="tabs"><button id="tP" class="on">Bina program</button><button id="tR" class="sec">Aktiviti</button><button id="tH" class="sec">Ringkasan</button><button id="tF" class="sec">Profil</button></div>
 <div class="cue bad hide" id="andNote" style="margin-bottom:10px">App ini direka untuk Chrome di telefon Android.</div>
@@ -177,9 +182,24 @@ svg{width:100%;height:auto;display:block}
     <div class="row" style="margin-top:6px"><button class="sec" id="bLogCopy">Salin log</button></div></details>
 </div>
 
+<!-- ===== PERALATAN ===== -->
+<div id="vT" class="hide">
+  <div class="row" style="margin-bottom:8px"><button class="sec" id="tBack">‹ Kembali</button></div>
+  <div class="card"><b style="font-size:18px">Peralatan saya</b><div class="chip" style="margin-top:4px">Urus sambungan Bluetooth untuk treadmill dan monitor kadar nadi (heart rate).</div></div>
+  <div id="eqBox"></div>
+  <div class="card"><b>Pilihan</b>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--tx)"><input type="checkbox" id="eqAuto" style="width:22px;height:22px;flex:0 0 auto">Sambung semula automatik bila app dibuka</label>
+    <div class="chip" id="eqAutoNote" style="margin-top:6px"></div>
+  </div>
+  <div class="card"><b>Bantuan</b>
+    <div class="chip" style="margin-top:6px;line-height:1.5">Treadmill: hidupkan treadmill, tekan butang Bluetooth 5 saat supaya masuk mod app, dan tutup app lain (Zwift, Kinomap). Monitor nadi: pakai tali dada atau jam yang menghantar kadar nadi melalui Bluetooth, dan pastikan ia tidak bersambung ke app lain. Satu peranti hanya boleh bersambung ke satu app pada satu masa.</div>
+  </div>
+</div>
+
 <!-- ===== PROFIL ===== -->
 <div id="vF" class="hide">
   <div class="card"><label>Nama</label><input id="pName" placeholder="Nama awak" maxlength="40"></div>
+  <div class="card"><b style="font-size:18px">Peralatan saya</b><div id="pEq" style="margin:8px 0;font-size:15px;line-height:1.6"></div><button class="sec" id="pEqBtn">Urus peralatan</button></div>
   <div class="card">
     <b style="font-size:18px">Tahun ini</b>
     <div class="chip" id="pMon" style="margin:4px 0 8px"></div>
@@ -345,7 +365,6 @@ let dev=null,cp=null,connected=false,ctl={spd:null,inc:null,req:null};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(s){const e=$('#log');e.textContent+=new Date().toLocaleTimeString('ms-MY')+'  '+s+'\n';e.scrollTop=e.scrollHeight}
 $('#bLogCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#log').textContent)}catch(e){}};
-if(!navigator.bluetooth){$('#bCon').disabled=true;$('#conSt').textContent='Pelayar tiada Web Bluetooth (guna Chrome Android, HTTPS)'}
 function parseTM(dv){
   const f=dv.getUint16(0,true);let o=2;const r={};
   if(!(f&1)){r.spd=dv.getUint16(o,true)/100;o+=2}
@@ -362,8 +381,8 @@ function onTM(ev){
   for(const k of ['spd','inc','dist','kcal'])if(r[k]!==undefined)live[k]=r[k];live.hr=r.hr;live.t=Date.now();
   if(r.spd!=null)$('#lSpd').textContent=r.spd.toFixed(1);
   if(r.inc!=null)$('#lInc').textContent=r.inc.toFixed(1);
-  if(r.hr!=null)$('#lHr').textContent=r.hr;
-  if(r.kcal!=null)$('#lKc').textContent=r.kcal;
+  showHr();if(r.kcal!=null)$('#lKc').textContent=r.kcal;
+  updateEqLive();
 }
 function onCP(ev){
   const d=ev.target.value,op=d.getUint8(1),res=d.getUint8(2);
@@ -384,19 +403,124 @@ const u16=n=>[n&255,(n>>8)&255];
 const sendSpd=v=>send([0x02,...u16(Math.round(clamp(v,1,12)*100))],'kelajuan '+v+' km/j');
 const sendInc=v=>{const n=Math.round(clamp(v,0,15)*10);return send([0x03,n&255,(n>>8)&255],'incline '+v+'%')};
 
-$('#bCon').onclick=async()=>{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- urus peralatan ---------- */
+S.eq=S.eq||{};S.eq.tm=S.eq.tm||{};S.eq.hr=S.eq.hr||{};
+const HRS=0x180d,HRM=0x2a37,BATS=0x180f,BATC=0x2a19;
+let hrDev=null,hrConn=false,hrLive={v:0,t:0},hrBatt=null;
+const eqMsg={tm:'',hr:''};let eqConf=null;
+const hasBT=!!navigator.bluetooth;
+const eqName=k=>S.eq[k].nick||S.eq[k].name||(k==='tm'?'Treadmill':'Monitor nadi');
+const hrNow=()=>hrConn&&Date.now()-hrLive.t<5000?hrLive.v:0;
+const hrBest=fresh=>hrNow()||(fresh?(live.hr||0):0);
+function showHr(){const v=hrNow()||(connected&&live.hr)||0;$('#lHr').textContent=v?v:'-'}
+function updateChip(){
+  $('#conSt').textContent=hasBT?`Treadmill ${connected?'●':'○'} · Nadi ${hrConn?'●':'○'}`:'Pelayar tiada Web Bluetooth (guna Chrome Android)';
+}
+function updateEqLive(){
+  const a=$('#eqL_tm'),b=$('#eqL_hr');
+  if(a)a.textContent=connected&&live.spd!=null?`${live.spd.toFixed(1)} km/j · incline ${live.inc!=null?live.inc.toFixed(1):'-'}%`:'';
+  if(b)b.textContent=hrNow()?`${hrNow()} bpm`:'';
+}
+function renderEq(){
+  const ks=['tm','hr'];
+  $('#eqBox').innerHTML=ks.map(k=>{
+    const isT=k==='tm',c=isT?connected:hrConn,e=S.eq[k];
+    const title=isT?'Treadmill':'Monitor kadar nadi';
+    const ctlTxt=isT&&c?(cp?(ctl.spd===false||ctl.inc===false||ctl.req===false?'Kawalan automatik: ditolak treadmill':ctl.spd===true?'Kawalan automatik: berfungsi':'Kawalan automatik: belum diuji'):'Data sahaja (tiada kawalan)'):'';
+    const batt=!isT&&c&&hrBatt!=null?` · bateri ${hrBatt}%`:'';
+    const forgetLbl=eqConf===k?'Pasti lupakan?':'Lupakan peranti';
+    return `<div class="card eqc" data-k="${k}">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">${title}</b><span class="eqs ${c?'on':'off'}">${c?'● Bersambung':'○ Tidak bersambung'}</span></div>
+      <div class="chip" style="margin-top:4px">Peranti: ${e.name?esc(e.name):'belum dipasangkan'}${batt}</div>
+      <div id="eqL_${k}" style="font-size:18px;font-weight:600;margin-top:4px;min-height:22px"></div>
+      <div class="chip">${ctlTxt}</div>
+      <label style="display:block;margin-top:10px">Nama peralatan</label>
+      <input data-nick placeholder="${isT?'cth: Horizon 7.0 AT-04':'cth: Tali dada Polar'}" value="${esc(e.nick||'')}" maxlength="40">
+      <div class="row" style="margin-top:10px">
+        <button data-a="con" ${hasBT?'':'disabled'}>${c?'Tukar peranti':'Sambung'}</button>
+        ${c?'<button class="sec" data-a="dis">Putus</button>':''}
+        ${!c&&e.id?'<button class="sec" data-a="re">Sambung semula</button>':''}
+        ${e.id?`<button class="sec" data-a="fg">${forgetLbl}</button>`:''}
+      </div>
+      <div class="eqm">${esc(eqMsg[k])}</div>
+    </div>`}).join('');
+  updateEqLive();
+  $('#eqAuto').checked=!!S.eq.auto;
+  const can=hasBT&&!!navigator.bluetooth.getDevices;
+  $('#eqAuto').disabled=!can;
+  $('#eqAutoNote').textContent=can?'Hanya untuk peranti yang pernah dipasangkan dalam app ini.':'Pelayar ini tidak menyokong sambung semula automatik. Tekan Sambung setiap kali.';
+}
+const renderEqIf=()=>{if(!$('#vT').classList.contains('hide'))renderEq();renderProfEq()};
+function renderProfEq(){
+  const el=$('#pEq');if(!el)return;
+  el.innerHTML=['tm','hr'].map(k=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${k==='tm'?'Treadmill':'Monitor nadi'}: ${esc(eqName(k))}</span><span class="eqs ${(k==='tm'?connected:hrConn)?'on':'off'}">${(k==='tm'?connected:hrConn)?'●':'○'}</span></div>`).join('');
+}
+async function connectTM(d){
+  eqMsg.tm='';
   try{
-    log('Mencari treadmill...');
-    dev=await navigator.bluetooth.requestDevice({filters:[{services:[FTMS]}],optionalServices:[FTMS]});
-    dev.addEventListener('gattserverdisconnected',()=>{connected=false;cp=null;$('#conSt').textContent='Treadmill terputus';$('#bCon').textContent='Sambung';log('Terputus');if(run.on)updateCue()});
-    const srv=await dev.gatt.connect(),svc=await srv.getPrimaryService(FTMS);
+    if(!d){log('Mencari treadmill...');d=await navigator.bluetooth.requestDevice({filters:[{services:[FTMS]}],optionalServices:[FTMS]})}
+    if(dev&&dev!==d&&dev.gatt.connected)dev.gatt.disconnect();
+    dev=d;
+    if(!d._tmL){d._tmL=1;d.addEventListener('gattserverdisconnected',()=>{connected=false;cp=null;log('Treadmill terputus');updateChip();renderEqIf();if(run.on)updateCue()})}
+    const srv=await d.gatt.connect(),svc=await srv.getPrimaryService(FTMS);
     const td=await svc.getCharacteristic(TM_DATA);td.addEventListener('characteristicvaluechanged',onTM);await td.startNotifications();
-    try{cp=await svc.getCharacteristic(CP);cp.addEventListener('characteristicvaluechanged',onCP);await cp.startIndications()}catch(e){cp=null;log('Tiada titik kawalan: '+e.message)}
+    cp=null;try{cp=await svc.getCharacteristic(CP);cp.addEventListener('characteristicvaluechanged',onCP);await cp.startIndications()}catch(e){cp=null;log('Tiada titik kawalan: '+e.message)}
     connected=true;ctl={spd:null,inc:null,req:null};
-    $('#conSt').textContent='Bersambung: '+(dev.name||'treadmill')+(cp?'':' (data sahaja)');$('#bCon').textContent='Sambung semula';
-    log('Bersambung');if(run.on)updateCue();
-  }catch(e){log('RALAT sambung: '+e.message);$('#conSt').textContent='Gagal sambung: '+e.message}
-};
+    S.eq.tm=Object.assign({},S.eq.tm,{id:d.id,name:d.name||'Treadmill'});save();
+    log('Treadmill bersambung: '+(d.name||''));
+  }catch(e){log('RALAT treadmill: '+e.message);eqMsg.tm=e.name==='NotFoundError'?'Tiada peranti dipilih.':e.message}
+  updateChip();renderEqIf();if(run.on)updateCue();
+}
+function onHR(ev){
+  const dv=ev.target.value,f=dv.getUint8(0),v=(f&1)?dv.getUint16(1,true):dv.getUint8(1);
+  if(v>0){hrLive={v,t:Date.now()};showHr();updateEqLive()}
+}
+async function connectHR(d){
+  eqMsg.hr='';
+  try{
+    if(!d){log('Mencari monitor nadi...');d=await navigator.bluetooth.requestDevice({filters:[{services:[HRS]}],optionalServices:[HRS,BATS]})}
+    if(hrDev&&hrDev!==d&&hrDev.gatt.connected)hrDev.gatt.disconnect();
+    hrDev=d;
+    if(!d._hrL){d._hrL=1;d.addEventListener('gattserverdisconnected',()=>{hrConn=false;hrBatt=null;log('Monitor nadi terputus');updateChip();renderEqIf();showHr()})}
+    const srv=await d.gatt.connect(),svc=await srv.getPrimaryService(HRS);
+    const ch=await svc.getCharacteristic(HRM);ch.addEventListener('characteristicvaluechanged',onHR);await ch.startNotifications();
+    hrBatt=null;try{const bs=await srv.getPrimaryService(BATS),bc=await bs.getCharacteristic(BATC);hrBatt=(await bc.readValue()).getUint8(0)}catch(e){}
+    hrConn=true;
+    S.eq.hr=Object.assign({},S.eq.hr,{id:d.id,name:d.name||'Monitor nadi'});save();
+    log('Monitor nadi bersambung: '+(d.name||''));
+  }catch(e){log('RALAT monitor nadi: '+e.message);eqMsg.hr=e.name==='NotFoundError'?'Tiada peranti dipilih.':e.message}
+  updateChip();renderEqIf();
+}
+async function reconnect(k){
+  eqMsg[k]='';
+  try{
+    if(!navigator.bluetooth.getDevices){eqMsg[k]='Pelayar tidak menyokong sambung semula. Tekan Sambung dan pilih peranti.';renderEqIf();return}
+    const d=(await navigator.bluetooth.getDevices()).find(x=>x.id===S.eq[k].id);
+    if(!d){eqMsg[k]='Peranti tersimpan tidak dijumpai. Tekan Sambung dan pilih semula.';renderEqIf();return}
+    await (k==='tm'?connectTM(d):connectHR(d));
+  }catch(e){eqMsg[k]=e.message;renderEqIf()}
+}
+async function forgetEq(k){
+  try{const d=k==='tm'?dev:hrDev;if(d){if(d.gatt.connected)d.gatt.disconnect();if(d.forget)await d.forget()}}catch(e){}
+  if(k==='tm'){dev=null;connected=false;cp=null}else{hrDev=null;hrConn=false;hrBatt=null}
+  S.eq[k]={};save();eqConf=null;updateChip();renderEqIf();
+}
+$('#eqBox').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=b.closest('.eqc').dataset.k,a=b.dataset.a;
+  if(a!=='fg')eqConf=null;
+  if(a==='con')(k==='tm'?connectTM():connectHR());
+  else if(a==='dis'){const d=k==='tm'?dev:hrDev;if(d&&d.gatt.connected)d.gatt.disconnect()}
+  else if(a==='re')reconnect(k);
+  else if(a==='fg'){if(eqConf===k)forgetEq(k);else{eqConf=k;renderEq();setTimeout(()=>{if(eqConf===k){eqConf=null;renderEqIf()}},3000)}}
+});
+$('#eqBox').addEventListener('input',e=>{if(!e.target.matches('[data-nick]'))return;const k=e.target.closest('.eqc').dataset.k;S.eq[k].nick=e.target.value;save();renderProfEq()});
+$('#eqAuto').onchange=e=>{S.eq.auto=e.target.checked;save()};
+$('#bGear').onclick=()=>show('T');
+$('#tBack').onclick=()=>show(lastV);
+$('#pEqBtn').onclick=()=>show('T');
+updateChip();renderProfEq();
+if(S.eq.auto&&hasBT&&navigator.bluetooth.getDevices)setTimeout(async()=>{if(S.eq.tm.id)await reconnect('tm');if(S.eq.hr.id)await reconnect('hr')},600);
 
 /* ---------- bunyi ---------- */
 let ac=null,wl=null;
@@ -432,7 +556,7 @@ function tick(){
   const s=p.segs[i],left=acc+s.dur-e;
   const sIdx=Math.floor(e/5);
   if(sIdx>run.lastS){run.lastS=sIdx;const fresh=connected&&live.t&&Date.now()-live.t<4000;
-    rec.push([Math.round(e),fresh&&live.spd!=null?live.spd:s.spd,fresh&&live.inc!=null?live.inc:s.inc,fresh?(live.hr||0):0,fresh&&live.kcal!=null?live.kcal:null,fresh&&live.dist!=null?live.dist:null,fresh?1:0])}
+    rec.push([Math.round(e),fresh&&live.spd!=null?live.spd:s.spd,fresh&&live.inc!=null?live.inc:s.inc,hrBest(fresh),fresh&&live.kcal!=null?live.kcal:null,fresh&&live.dist!=null?live.dist:null,fresh?1:0])}
   $('#rSeg').textContent='Segmen '+(i+1)+' / '+p.segs.length;
   $('#rLeft').textContent=fmt(Math.ceil(left));
   $('#rTgt').textContent=s.spd.toFixed(1)+' km/j · incline '+s.inc+'%';
@@ -479,14 +603,13 @@ $('#rStop').onclick=()=>{
 };
 
 /* ---------- sesi & ringkasan ---------- */
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SK='fitku_sess_v1';
 const getSess=()=>store.get(SK,[]);
 function saveSession(done){
   const p=P(),dur=done?total(p):Math.round(elapsed());
   if(dur<30||!rec.length)return null;
   const ok=rec.some(r=>r[6]);
-  const s={id:Date.now(),name:p.name,start:run.start,dur,weight:S.weight,equip:ok?((dev&&dev.name)||'Treadmill'):'-',src:ok?'treadmill':'program',done:!!done,segs:JSON.parse(JSON.stringify(p.segs)),rec:rec.map(r=>r.slice())};
+  const s={id:Date.now(),name:p.name,start:run.start,dur,weight:S.weight,equip:ok?eqName('tm'):'-',hrm:hrConn?eqName('hr'):'',src:ok?'treadmill':'program',done:!!done,segs:JSON.parse(JSON.stringify(p.segs)),rec:rec.map(r=>r.slice())};
   const a=getSess();a.unshift(s);store.set(SK,a.slice(0,60));return s.id;
 }
 function stats(s){
@@ -531,7 +654,7 @@ function openSummary(id){
    <tr><td>Jarak</td><td colspan="2">${t.dist.toFixed(2)} km</td></tr>
    <tr><td>Tempoh</td><td colspan="2">${fmt(s.dur)}</td></tr>
    <tr><td>Kalori</td><td colspan="2">${Math.round(t.kcal)} kcal <span class="chip">(${t.kSrc})</span></td></tr>
-   <tr><td>Peralatan</td><td colspan="2">${esc(s.equip)}</td></tr>`;
+   <tr><td>Peralatan</td><td colspan="2">${esc(s.equip)}${s.hrm?'<br>'+esc(s.hrm):''}</td></tr>`;
   $('#sNote').textContent=s.src==='treadmill'?'Data diambil daripada bacaan treadmill.':'Treadmill tidak bersambung semasa sesi ini, jadi data ialah nilai program yang dirancang, bukan bacaan sebenar.';
   drawSeries($('#cS'),s,1,'#5b9dff');$('#aS').textContent=`maks ${t.maxS.toFixed(1)} km/j`;
   drawSeries($('#cH'),s,3,'#ff6b6b',{skip0:true,zero:false});$('#aH').textContent=t.maxH?`maks ${t.maxH} bpm`:'tiada data nadi';
@@ -558,6 +681,7 @@ const MI=['J','F','M','A','M','J','J','O','S','O','N','D'];
 let pMet='time',pSel=11;
 const fJ=x=>{x=Math.round(x);return Math.floor(x/3600)+'j'+String(Math.floor(x%3600/60)).padStart(2,'0')};
 function renderProfile(){
+  renderProfEq();
   $('#pName').value=S.name||'';
   const ss=getSess(),d0=new Date(),win=[];
   for(let i=11;i>=0;i--){const x=new Date(d0.getFullYear(),d0.getMonth()-i,1);win.push({y:x.getFullYear(),m:x.getMonth()})}
@@ -588,11 +712,14 @@ $('#pName').oninput=e=>{S.name=e.target.value.slice(0,40);save()};
 if(!/Android/i.test(navigator.userAgent))$('#andNote').classList.remove('hide');
 
 /* ---------- tab ---------- */
+let lastV='P';
 function show(v){
-  for(const k of ['P','R','H','S','F'])$('#v'+k).classList.toggle('hide',v!==k);
+  for(const k of ['P','R','H','S','F','T'])$('#v'+k).classList.toggle('hide',v!==k);
   $('#tP').className=v==='P'?'on':'sec';$('#tR').className=v==='R'?'on':'sec';$('#tH').className=(v==='H'||v==='S')?'on':'sec';$('#tF').className=v==='F'?'on':'sec';
   if(v==='H')renderHist();
   if(v==='F')renderProfile();
+  if(v==='T')renderEq();
+  if(v!=='T')lastV=v;
   if(v==='R'&&!run.on){const p=P();drawChart($('#chartR'),p,0);$('#rTot').textContent=fmt(total(p));$('#rSeg').textContent=p.name;$('#rLeft').textContent=fmt(total(p));$('#rTgt').textContent='Sedia untuk mula';$('#rNext').textContent='';$('#rBar').style.width='0';$('#rEl').textContent='00:00';$('#rGo').textContent='Mula'}
   window.scrollTo(0,0);
 }
