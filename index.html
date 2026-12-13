@@ -2,7 +2,8 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110F">
 <title>Treadmill - Program</title>
 <style>
 :root{--bg:#14110F;--card:#2A2420;--in:#211C19;--ln:#3A322C;--tx:#FFF3E8;--mut:#B8A596;--ac:#FF6B2C;--wr:#ffb020;--er:#E5484D;--b:#5b9dff;--g:#7BD88F;--o:#FF6B2C;--sp:#FFF3E8}
@@ -59,6 +60,22 @@ svg{width:100%;height:auto;display:block}
 .hi small{color:var(--mut);display:block}
 .aH{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-top:10px}
 .aH span:last-child{color:var(--mut);font-weight:400}
+.tabs button{padding:10px 4px;font-size:14px}
+.pb{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-height:44px}
+.pb .tr{position:relative;width:100%;max-width:22px;height:150px;background:var(--in);border-radius:99px;overflow:hidden}
+.pb .fl{position:absolute;left:0;right:0;bottom:0;border-radius:99px;background:#8a7667}
+.pb.sel .fl{background:var(--ac)}
+.pb span{font-size:13px;color:var(--mut);font-weight:600}
+.pb.sel span{color:var(--tx)}
+.pm{display:block;text-align:left;background:var(--in);color:var(--tx);border:2px solid transparent;padding:8px 10px;font-weight:400}
+.pm.on{border-color:var(--ac)}
+.pm b{display:block;font-size:20px}
+.pm span{font-size:12px;color:var(--mut)}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rc{display:block;width:100%;text-align:left;background:var(--in);color:var(--tx);border:0;border-radius:12px;padding:10px 12px;font-weight:400;font-size:13px}
+.rc b{display:block;font-size:22px;margin-top:2px}
+.rc small{color:var(--mut);font-size:12px}
+.pw{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end}
 </style>
 </head>
 <body>
@@ -67,7 +84,8 @@ svg{width:100%;height:auto;display:block}
   <div style="text-align:right"><div class="chip" id="conSt">Treadmill: tidak bersambung</div>
   <button class="sec" id="bCon" style="padding:6px 10px;font-size:13px">Sambung</button></div>
 </div>
-<div class="tabs"><button id="tP" class="on">Bina program</button><button id="tR" class="sec">Aktiviti</button><button id="tH" class="sec">Ringkasan</button></div>
+<div class="tabs"><button id="tP" class="on">Bina program</button><button id="tR" class="sec">Aktiviti</button><button id="tH" class="sec">Ringkasan</button><button id="tF" class="sec">Profil</button></div>
+<div class="cue bad hide" id="andNote" style="margin-bottom:10px">App ini direka untuk Chrome di telefon Android.</div>
 
 <!-- ===== BINA PROGRAM ===== -->
 <div id="vP">
@@ -157,6 +175,26 @@ svg{width:100%;height:auto;display:block}
   </div>
   <details class="card"><summary>Log sambungan</summary><div id="log" style="margin-top:8px"></div>
     <div class="row" style="margin-top:6px"><button class="sec" id="bLogCopy">Salin log</button></div></details>
+</div>
+
+<!-- ===== PROFIL ===== -->
+<div id="vF" class="hide">
+  <div class="card"><label>Nama</label><input id="pName" placeholder="Nama awak" maxlength="40"></div>
+  <div class="card">
+    <b style="font-size:18px">Tahun ini</b>
+    <div class="chip" id="pMon" style="margin:4px 0 8px"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
+      <button id="mT" class="pm"><b id="pT">0j00</b><span>masa</span></button>
+      <button id="mD" class="pm"><b id="pD">0 km</b><span>jarak</span></button>
+      <button id="mK" class="pm"><b id="pK">0 kcal</b><span>kalori</span></button>
+    </div>
+    <div class="pw" id="pBars"></div>
+  </div>
+  <div class="card"><b style="font-size:18px">Rekod saya</b>
+    <div class="rg" id="pRec" style="margin-top:8px"></div>
+    <div class="chip" style="margin:12px 0 6px">Sepanjang masa</div>
+    <div class="m3" id="pAll"></div>
+  </div>
 </div>
 
 <!-- ===== SEJARAH ===== -->
@@ -514,15 +552,51 @@ $('#sDel').onclick=()=>{
   clearTimeout(delS);delS=null;store.set(SK,getSess().filter(x=>x.id!==curSess.id));curSess=null;show('H');
 };
 
+/* ---------- profil ---------- */
+const MN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const MI=['J','F','M','A','M','J','J','O','S','O','N','D'];
+let pMet='time',pSel=11;
+const fJ=x=>{x=Math.round(x);return Math.floor(x/3600)+'j'+String(Math.floor(x%3600/60)).padStart(2,'0')};
+function renderProfile(){
+  $('#pName').value=S.name||'';
+  const ss=getSess(),d0=new Date(),win=[];
+  for(let i=11;i>=0;i--){const x=new Date(d0.getFullYear(),d0.getMonth()-i,1);win.push({y:x.getFullYear(),m:x.getMonth()})}
+  const ag=win.map(()=>({time:0,dist:0,kcal:0,n:0})),all={time:0,dist:0,kcal:0,n:0},best={};
+  const upd=(k,v,x)=>{if(!best[k]||v>best[k].v)best[k]={v,s:x}};
+  ss.forEach(x=>{
+    const t=stats(x),d=new Date(x.start),i=win.findIndex(w=>w.y===d.getFullYear()&&w.m===d.getMonth());
+    const add=o=>{o.time+=x.dur;o.dist+=t.dist;o.kcal+=t.kcal;o.n++};
+    add(all);if(i>=0)add(ag[i]);
+    upd('dur',x.dur,x);upd('dist',t.dist,x);upd('kcal',t.kcal,x);upd('spd',t.avgS,x);upd('inc',t.maxI,x);if(t.maxH)upd('hr',t.maxH,x);
+  });
+  const sel=ag[pSel],w=win[pSel];
+  $('#pMon').textContent=MN[w.m]+' '+w.y;
+  $('#pT').textContent=fJ(sel.time);$('#pD').textContent=sel.dist.toFixed(1)+' km';$('#pK').textContent=Math.round(sel.kcal)+' kcal';
+  for(const [k,id] of [['time','mT'],['dist','mD'],['kcal','mK']])$('#'+id).className='pm'+(pMet===k?' on':'');
+  const mx=Math.max(...ag.map(a=>a[pMet]),0);
+  $('#pBars').innerHTML=ag.map((a,i)=>{
+    const h=mx>0?(a[pMet]>0?Math.max(a[pMet]/mx*100,6):0):0;
+    return `<button class="pb${i===pSel?' sel':''}" data-i="${i}" aria-label="${MN[win[i].m]} ${win[i].y}"><div class="tr"><div class="fl" style="height:${h}%"></div></div><span>${MI[win[i].m]}</span></button>`}).join('');
+  const R=(k,l,f)=>{const b=best[k];return `<button class="rc" ${b?`data-id="${b.s.id}"`:'disabled'}><small>${l}</small><b>${b?f(b.v):'-'}</b></button>`};
+  $('#pRec').innerHTML=R('dur','Sesi terpanjang',fJ)+R('dist','Jarak terjauh',v=>v.toFixed(2)+' km')+R('kcal','Kalori tertinggi',v=>Math.round(v)+' kcal')+R('spd','Kelajuan purata tertinggi',v=>v.toFixed(1)+' km/j')+R('inc','Incline tertinggi',v=>v.toFixed(1)+'%')+R('hr','Nadi tertinggi',v=>v+' bpm');
+  $('#pAll').innerHTML=`<div><b>${all.n}</b><span>sesi</span></div><div><b>${fJ(all.time)}</b><span>masa</span></div><div><b>${all.dist.toFixed(1)}</b><span>km</span></div><div><b>${Math.round(all.kcal)}</b><span>kcal</span></div>`;
+}
+$('#pBars').addEventListener('click',e=>{const b=e.target.closest('.pb');if(b){pSel=+b.dataset.i;renderProfile()}});
+$('#mT').onclick=()=>{pMet='time';renderProfile()};$('#mD').onclick=()=>{pMet='dist';renderProfile()};$('#mK').onclick=()=>{pMet='kcal';renderProfile()};
+$('#pRec').addEventListener('click',e=>{const b=e.target.closest('.rc');if(b&&b.dataset.id)openSummary(+b.dataset.id)});
+$('#pName').oninput=e=>{S.name=e.target.value.slice(0,40);save()};
+if(!/Android/i.test(navigator.userAgent))$('#andNote').classList.remove('hide');
+
 /* ---------- tab ---------- */
 function show(v){
-  for(const k of ['P','R','H','S'])$('#v'+k).classList.toggle('hide',v!==k);
-  $('#tP').className=v==='P'?'on':'sec';$('#tR').className=v==='R'?'on':'sec';$('#tH').className=(v==='H'||v==='S')?'on':'sec';
+  for(const k of ['P','R','H','S','F'])$('#v'+k).classList.toggle('hide',v!==k);
+  $('#tP').className=v==='P'?'on':'sec';$('#tR').className=v==='R'?'on':'sec';$('#tH').className=(v==='H'||v==='S')?'on':'sec';$('#tF').className=v==='F'?'on':'sec';
   if(v==='H')renderHist();
+  if(v==='F')renderProfile();
   if(v==='R'&&!run.on){const p=P();drawChart($('#chartR'),p,0);$('#rTot').textContent=fmt(total(p));$('#rSeg').textContent=p.name;$('#rLeft').textContent=fmt(total(p));$('#rTgt').textContent='Sedia untuk mula';$('#rNext').textContent='';$('#rBar').style.width='0';$('#rEl').textContent='00:00';$('#rGo').textContent='Mula'}
   window.scrollTo(0,0);
 }
-$('#tP').onclick=()=>show('P');$('#tR').onclick=()=>show('R');$('#tH').onclick=()=>show('H');$('#bRun').onclick=()=>show('R');
+$('#tP').onclick=()=>show('P');$('#tR').onclick=()=>show('R');$('#tH').onclick=()=>show('H');$('#tF').onclick=()=>show('F');$('#bRun').onclick=()=>show('R');
 loadAll();
 </script>
 </body>
