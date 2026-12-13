@@ -233,7 +233,7 @@ h1{font-size:30px;letter-spacing:.2px}
 <!-- ===== PROFIL ===== -->
 <div id="vF" class="hide">
   <div class="card"><label>Nama</label><input id="pName" placeholder="Nama awak" maxlength="40"></div>
-  <div class="card" id="pEqCard"><b style="font-size:18px">Peralatan saya</b><div id="pEq" style="margin:8px 0;font-size:15px;line-height:1.6"></div><button class="sec" id="pEqBtn">Urus peralatan</button></div>
+  <div class="card"><b style="font-size:18px">Peralatan saya</b><div id="pEq" style="margin:8px 0;font-size:15px;line-height:1.6"></div><button class="sec" id="pEqBtn">Urus peralatan</button></div>
   <div class="card">
     <b style="font-size:18px">Tahun ini</b>
     <div class="chip" id="pMon" style="margin:4px 0 8px"></div>
@@ -554,7 +554,7 @@ $('#bGear').onclick=()=>show('T');
 $('#tBack').onclick=()=>show(lastV);
 $('#pEqBtn').onclick=()=>show('T');
 updateChip();renderProfEq();
-if(/Android/i.test(navigator.userAgent)&&S.eq.auto&&hasBT&&navigator.bluetooth.getDevices)setTimeout(async()=>{if(S.eq.tm.id)await reconnect('tm');if(S.eq.hr.id)await reconnect('hr')},600);
+if(S.eq.auto&&hasBT&&navigator.bluetooth.getDevices)setTimeout(async()=>{if(S.eq.tm.id)await reconnect('tm');if(S.eq.hr.id)await reconnect('hr')},600);
 
 /* ---------- bunyi ---------- */
 let ac=null,wl=null;
@@ -743,13 +743,11 @@ $('#pBars').addEventListener('click',e=>{const b=e.target.closest('.pb');if(b){p
 $('#mT').onclick=()=>{pMet='time';renderProfile()};$('#mD').onclick=()=>{pMet='dist';renderProfile()};$('#mK').onclick=()=>{pMet='kcal';renderProfile()};
 $('#pRec').addEventListener('click',e=>{const b=e.target.closest('.rc');if(b&&b.dataset.id)openSummary(+b.dataset.id)});
 $('#pName').oninput=e=>{S.name=e.target.value.slice(0,40);save()};
-const isAnd=/Android/i.test(navigator.userAgent);
-if(!isAnd){$('#andNote').classList.remove('hide');['#bGear','#conSt','#pEqCard'].forEach(q=>$(q).classList.add('hide'))}
+if(!/Android/i.test(navigator.userAgent))$('#andNote').classList.remove('hide');
 
 /* ---------- tab ---------- */
 let lastV='P';
 function show(v){
-  if(v==='T'&&typeof isAnd!=='undefined'&&!isAnd)v='F';
   for(const k of ['P','R','H','S','F','T'])$('#v'+k).classList.toggle('hide',v!==k);
   $('#tP').className=v==='P'?'on':'sec';$('#tR').className=v==='R'?'on':'sec';$('#tF').className=(v==='F'||v==='S')?'on':'sec';
   if(v==='H')renderHist();
