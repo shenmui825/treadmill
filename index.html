@@ -476,7 +476,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-29'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-30'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1156,7 +1156,7 @@ function closeActivity(){actId=null;$('#actView').hidden=true;$('#histWrap').hid
 const SER=[{k:1,n:'Speed',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:4,n:'Power',u:'W',c:'#ffe14d',step:1,dec:0,avg:1},{k:3,n:'Heart rate',u:'bpm',c:'#ff5b4d',step:0,dec:0}];
 /* power: bacaan treadmill jika ada, jika tidak anggaran dari speed, incline & berat badan */
 function powerEst(spd,inc,kg){return kcalMin(spd,inc,kg)*60/4.25} // sama dengan konsol Horizon: Calories/HR (ACSM) / 4.25 (~20% kecekapan)
-function ensurePw(a){if(a._pw)return;const kg=+a.kg||+S.weight||70;if(a.pwEst===undefined)a.pwEst=!a.samples.some(p=>p[4]>0);const redo=!!a.pwEst;if(a.pwEst)a.pwEst='h';a.samples.forEach(p=>{if(redo||!(p[4]>0))p[4]=Math.round(powerEst(p[1],p[2],kg))});const v=a.samples.map(p=>p[4]);a.avgPw=v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):0;a.maxPw=v.length?Math.max(...v):0;Object.defineProperty(a,'_pw',{value:1})}
+function ensurePw(a){const kg=+S.weight||70;if(a._pw===kg)return;if(a.pwEst===undefined)a.pwEst=!a.samples.some(p=>p[4]>0);const redo=!!a.pwEst;if(a.pwEst)a.pwEst='h';a.samples.forEach(p=>{if(redo||!(p[4]>0))p[4]=Math.round(powerEst(p[1],p[2],kg))});const v=a.samples.map(p=>p[4]);a.avgPw=v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):0;a.maxPw=v.length?Math.max(...v):0;Object.defineProperty(a,'_pw',{value:kg,writable:true,configurable:true})}
 function openActivity(id){
   actId=id;if(view!=='hist'){show('hist');return}
   const a=H.find(x=>x.id===id);if(!a)return closeActivity();ensurePw(a);
