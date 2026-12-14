@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#1c1411">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Program Treadmill</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1411'/%3E%3Cpath d='M10 46h44M16 52l5-6M48 52l-5-6M22 46l9-26h11' stroke='%23ff8a2b' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1411'/%3E%3Cpath d='M10 46h44M16 52l5-6M48 52l-5-6M22 46l9-26h11' stroke='%23ff8a2b' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#1c1411;--bg2:#140e0c;--card:#271d18;--card2:#33261f;--line:#45342a;--tx:#f4ebe3;--mut:#ad998a;--acc:#ff8a2b;--acc2:#ffb066;--ok:#58c98a;--bad:#ff5b4d;--warn:#ffc24d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -381,6 +384,11 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="btns"><button id="dCopy" class="btn">Salin laporan</button><button id="dClear" class="btn ghost">Kosongkan log</button></div>
   </div>
 
+  <div class="card" id="installCard" hidden>
+    <h2>Pasang app</h2>
+    <p class="mut small">Pasang di telefon supaya app dibuka skrin penuh dengan ikon sendiri, boleh dibuka tanpa internet, dan butang Landskap terus mengunci skrin.</p>
+    <div class="btns"><button id="installBtn" class="btn acc">Pasang app Treadmill</button></div>
+  </div>
   <div class="card">
     <h2>Data</h2>
     <p class="mut small">Program disimpan dalam pelayar ini (localStorage). Eksport untuk sandaran atau pindah ke telefon lain.</p>
@@ -752,16 +760,20 @@ function syncRunLive(){document.body.classList.toggle('runlive',view==='run'&&!!
 window.addEventListener('orientationchange',()=>setTimeout(()=>{if(run)renderRun()},300));
 /* paksa landskap tanpa Auto-rotate: skrin penuh + screen.orientation.lock (Chrome Android) */
 const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const isPWA=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches;
+let rotLocked=false;
 async function landscapeOn(){
+  if(!screen.orientation||!screen.orientation.lock){toast('Pelayar ini tidak sokong kunci orientasi','warn');return}
+  if(isPWA()){try{await screen.orientation.lock('landscape');rotLocked=true;updRot();return}catch(e){}}
   try{const el=document.documentElement;if(!isFS())await (el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen());
-    await screen.orientation.lock('landscape');}
-  catch(e){toast(screen.orientation&&screen.orientation.lock?'Telefon tidak benarkan kunci landskap — hidupkan Auto-rotate dan putar telefon':'Pelayar ini tidak sokong kunci orientasi','warn');if(isFS())landscapeOff()}
+    await screen.orientation.lock('landscape');rotLocked=true}
+  catch(e){rotLocked=false;toast('Telefon tidak benarkan kunci landskap — hidupkan Auto-rotate dan putar telefon','warn');if(isFS())landscapeOff()}
   updRot()}
-async function landscapeOff(){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
+async function landscapeOff(){rotLocked=false;try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
   try{if(isFS())await (document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen())}catch(e){}updRot()}
-function updRot(){const b=$('#rRot');if(!b)return;const on=isFS();b.classList.toggle('on',on);b.textContent=on?'⟲ Potret':'⟳ Landskap';setTimeout(()=>{if(run)renderRun()},350)}
+function updRot(){const b=$('#rRot');if(!b)return;if(!isFS()&&!isPWA())rotLocked=false;const on=rotLocked||isFS();b.classList.toggle('on',on);b.textContent=on?'⟲ Potret':'⟳ Landskap';setTimeout(()=>{if(run)renderRun()},350)}
 document.addEventListener('fullscreenchange',updRot);document.addEventListener('webkitfullscreenchange',updRot);
-$('#rRot').onclick=()=>isFS()?landscapeOff():landscapeOn();
+$('#rRot').onclick=()=>(rotLocked||isFS())?landscapeOff():landscapeOn();
 function newRun(name,pid,segs){let c=0;const ends=segs.map(s=>c+=s.min*60);return{name,pid,segs,ends,total:c,elapsed:0,last:performance.now(),paused:false,idx:-1,so:0,io:0,dist:0,kcal:0,hrS:0,hrT:0,hrMax:0,warnKey:'',sentSpd:null,sentInc:null,fails:0,startAt:Date.now(),saved:0,
   samples:[],lastSmp:-99,maxSpd:0,maxInc:0,incS:0,elev:0,device:'',ctlUsed:false}}
 const segAt=t=>{const i=run.ends.findIndex(e=>t<e);return i<0?run.segs.length-1:i};
@@ -898,7 +910,7 @@ function skipSeg(d){if(!run)return;const i=Math.max(0,run.idx),st=i?run.ends[i-1
   run.warnKey='';tick()}
 $('#rPrev').onclick=()=>skipSeg(-1);$('#rNextB').onclick=()=>skipSeg(1);
 function finishRun(done){
-  if(!run)return;const r=run;run=null;clearInterval(tickT);if(isFS())landscapeOff();clearTimeout(applyT);LS.del('tm.run');wakeOff();
+  if(!run)return;const r=run;run=null;clearInterval(tickT);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);LS.del('tm.run');wakeOff();
   if(controlling())cpSend([0x08,0x01]).then(x=>dlog('Henti (0x08 01) → '+cpText(x)));
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
   renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive()}
@@ -1137,6 +1149,12 @@ if(!hasBT()){const w=$('#btWarn');w.hidden=false;w.textContent=!window.isSecureC
 else if(navigator.bluetooth.getAvailability)navigator.bluetooth.getAvailability().then(a=>{if(!a){const w=$('#btWarn');w.hidden=false;w.textContent='Bluetooth tidak tersedia. Hidupkan Bluetooth pada telefon.'}}).catch(()=>{});
 renderHrInfo();renderProgList();renderConn();
 restoreRun();
+/* PWA: service worker + butang pasang */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#installCard').hidden=false});
+window.addEventListener('appinstalled',()=>{installEvt=null;$('#installCard').hidden=true;toast('App Treadmill dipasang ✓ Buka melalui ikon di skrin utama','ok')});
+$('#installBtn').onclick=async()=>{if(!installEvt){toast('Guna menu ⋮ Chrome → Pasang app','warn');return}installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$('#installCard').hidden=true};
 </script>
 </body>
 </html>
