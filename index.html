@@ -182,6 +182,7 @@ details li em{display:block;font-style:normal;color:var(--mut);font-size:12px}
 .updbar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:75;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#3a2c24;border:1px solid var(--acc);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px #000b;animation:pop .25s;font-size:14px}
 .updbar span{flex:1}.updbar .btn{min-height:40px;padding:6px 12px}
 body.runlive .updbar{display:none}
+.note.pulse{animation:pop .35s}
 #btBar.updbar{top:calc(62px + env(safe-area-inset-top));bottom:auto!important}
 nav{transition:transform .25s ease}.updbar{transition:bottom .25s ease}
 body.navhide nav{transform:translateY(105%)}
@@ -351,6 +352,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   <div class="card conn">
     <h2>Bluetooth</h2>
     <div id="btWarn" class="note bad" hidden></div>
+    <div id="btOff" class="note bad" hidden><b>Bluetooth telefon tertutup.</b> Leret ke bawah dari atas skrin dan tekan ikon <b>Bluetooth</b> untuk menghidupkannya. Butang akan kembali ke “Sambung” sendiri.</div>
     <div class="line"><i class="dotc" id="sTMd"></i><div><b>Treadmill (FTMS)</b><div class="mut small" id="sTM">Tidak bersambung</div></div></div>
     <div class="btns"><button id="tmCon" class="btn acc">Sambung treadmill</button><button id="tmConAll" class="btn">Semua peranti</button><button id="tmOff" class="btn ghost">Putus</button></div>
     <div class="line" style="margin-top:8px"><i class="dotc" id="sHRd"></i><div><b>Monitor nadi</b><div class="mut small" id="sHR">Tidak bersambung</div></div></div>
@@ -454,7 +456,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-12'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-13'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -631,7 +633,7 @@ const GN={'0x180A':'Device Information','0x180F':'Battery','0x180D':'Heart Rate'
  '0x2A37':'Heart Rate Measurement','0x2A38':'Body Sensor Location','0x2ACC':'Fitness Machine Feature','0x2ACD':'Treadmill Data','0x2ACE':'Cross Trainer Data','0x2AD1':'Rower Data','0x2AD2':'Indoor Bike Data','0x2AD3':'Training Status',
  '0x2AD4':'Supported Speed Range','0x2AD5':'Supported Inclination Range','0x2AD6':'Supported Resistance Range','0x2AD8':'Supported Power Range','0x2AD9':'Fitness Machine Control Point','0x2ADA':'Fitness Machine Status','0x2A53':'RSC Measurement','0x2A54':'RSC Feature'};
 const gname=u=>GN[shortU(u)]||'';
-function btErr(e){const m=(e&&e.message)||String(e);if(/cancel/i.test(m))return null;if(/Bluetooth adapter not available|adapter/i.test(m))return 'Bluetooth telefon dimatikan.';if(/permission|denied/i.test(m))return 'Kebenaran Bluetooth ditolak.';return m}
+function btErr(e){const m=(e&&e.message)||String(e);if(/cancel/i.test(m))return null;if(/Bluetooth adapter not available|adapter/i.test(m)){BTON=false;renderBtAvail();return 'Bluetooth telefon dimatikan.'}if(/permission|denied/i.test(m))return 'Kebenaran Bluetooth ditolak.';return m}
 
 /* ============================== TREADMILL (FTMS) ============================== */
 const TM={dev:null,state:'off',ctrl:'unknown',ctrlWhy:'',cp:null,td:null,busy:false,userOff:false,retry:0,retryT:null,pending:null,q:Promise.resolve(),
@@ -640,8 +642,11 @@ const CPR={1:'Berjaya',2:'Op code tidak disokong',3:'Parameter tidak sah',4:'Ope
 const cpText=r=>(CPR[r.code]||('Kod '+r.code))+(r.err?` (${r.err})`:'');
 const FMS={1:'Reset',2:'Dihentikan/dijeda',3:'Dihentikan oleh kunci keselamatan',4:'Dimulakan/disambung',5:'Sasaran laju berubah',6:'Sasaran tanjakan berubah',0xFF:'Kebenaran kawalan hilang'};
 function setTM(st){TM.state=st;renderConn()}
+let BTON=null;
+function btGuard(){if(BTON!==false)return true;const b=$('#btOff');b.hidden=false;b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');buzz(60);toast('Hidupkan Bluetooth telefon dahulu','warn');return false}
 async function connectTM(all){
   if(!hasBT())return toast('Web Bluetooth tidak tersedia di pelayar ini','bad');
+  if(!btGuard())return;
   try{
     const dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:OPT_SVCS}:
       {filters:[{services:[0x1826]},{namePrefix:'Horizon'},{namePrefix:'HORIZON'},{namePrefix:'Johnson'},{namePrefix:'JHT'}],optionalServices:OPT_SVCS});
@@ -748,6 +753,7 @@ const HR={dev:null,state:'off',bpm:null,at:0,userOff:false,retry:0,retryT:null,b
 function setHR(st){HR.state=st;renderConn()}
 async function connectHR(){
   if(!hasBT())return toast('Web Bluetooth tidak tersedia di pelayar ini','bad');
+  if(!btGuard())return;
   try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:[0x180d]}]});
     if(HR.dev&&HR.dev!==dev)disconnectHR(true);HR.dev=dev;HR.userOff=false;HR.retry=0;
     if(!dev._hrL){dev.addEventListener('gattserverdisconnected',onHRLost);dev._hrL=1}
@@ -1069,6 +1075,7 @@ const MF=['Purata laju','Kadens','Jumlah jarak','Tanjakan','Elevation gain','Pac
 const TF=['Sasaran laju','Sasaran tanjakan','Sasaran rintangan','Sasaran kuasa','Sasaran nadi','Sasaran tenaga','Sasaran langkah','Sasaran stride','Sasaran jarak','Sasaran masa'];
 const bitsList=(v,names)=>names.filter((_,i)=>(v>>i)&1);
 async function diagScan(all){
+  if(!btGuard())return;
   if(!hasBT())return toast('Web Bluetooth tidak tersedia di pelayar ini','bad');
   try{
     let dev;
@@ -1212,6 +1219,16 @@ $('#btBarBtn').onclick=async()=>{const w=($('#btBar').dataset.w||'').split(',').
   if(w.length){$('#btBarTxt').textContent='Sambung semula '+w.join(' & ');$('#btBar').dataset.w=w.join(',');$('#btBar').hidden=false}};
 $('#btBarX').onclick=()=>{$('#btBar').hidden=true};
 if(hasBT())setTimeout(autoReconnect,500);
+/* Bluetooth telefon hidup/mati: tukar butang Sambung kepada "Hidupkan Bluetooth" */
+function renderBtAvail(){const off=BTON===false;$('#btOff').hidden=!off;
+  $('#tmCon').textContent=off?'Hidupkan Bluetooth untuk treadmill':'Sambung treadmill';
+  $('#hrCon').textContent=off?'Hidupkan Bluetooth untuk nadi':'Sambung monitor nadi';
+  $('#tmConAll').hidden=off}
+if(hasBT()&&navigator.bluetooth.getAvailability){
+  navigator.bluetooth.getAvailability().then(v=>{BTON=v;renderBtAvail()}).catch(()=>{});
+  navigator.bluetooth.addEventListener('availabilitychanged',e=>{const was=BTON;BTON=!!e.value;renderBtAvail();
+    if(BTON&&was===false){toast('Bluetooth hidup ✓','ok');autoReconnect()}});
+}
 /* PWA: service worker + butang pasang */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let installEvt=null;
