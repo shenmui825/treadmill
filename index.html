@@ -174,6 +174,9 @@ details li em{display:block;font-style:normal;color:var(--mut);font-size:12px}
 .tests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tests .btn{font-size:13px;min-height:42px;padding:6px 8px}
 .tests .btn.w{border-color:#7a5a1f}
+.updbar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:75;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#3a2c24;border:1px solid var(--acc);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px #000b;animation:pop .25s;font-size:14px}
+.updbar span{flex:1}.updbar .btn{min-height:40px;padding:6px 12px}
+body.runlive .updbar{display:none}
 /* larian: landskap telefon (skrin diputar) */
 @media (orientation:landscape) and (max-height:540px){
   body.runlive{padding-bottom:0}
@@ -399,6 +402,11 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     </div>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
   </div>
+  <div class="card">
+    <h2>Versi app</h2>
+    <p class="mut small">Versi semasa: <b id="verNow"></b> · <span id="verState">belum disemak</span></p>
+    <div class="btns"><button id="verCheck" class="btn">Semak versi baru</button><button id="verUpd" class="btn acc" hidden>Kemas kini sekarang</button></div>
+  </div>
   <p class="mut small" style="text-align:center">Web Bluetooth memerlukan Chrome (Android) dan halaman https.</p>
 </section>
 </main>
@@ -410,6 +418,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Tetapan</button>
 </nav>
 
+<div id="updBar" class="updbar" hidden><span>⬆ Versi baru tersedia <b id="updVer"></b></span><button id="updBtn" class="btn acc">Kemas kini</button><button id="updX" class="btn ghost" aria-label="Tutup">✕</button></div>
 <div id="flash" class="flash" hidden></div>
 <div id="cd" class="cd" hidden><span class="mut">Bersedia…</span><b id="cdN">3</b><button id="cdX" class="btn ghost">Batal</button></div>
 <div id="modal" class="modal" hidden><div class="mbox"><h3 id="mTitle"></h3><div id="mBody"></div><div class="mbtns"><button id="mCancel" class="btn ghost">Batal</button><button id="mOk" class="btn acc">OK</button></div></div></div>
@@ -417,6 +426,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
+const APP_VERSION='2026.12.14-2'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1154,6 +1164,28 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 let installEvt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#installCard').hidden=false});
 window.addEventListener('appinstalled',()=>{installEvt=null;$('#installCard').hidden=true;toast('App Treadmill dipasang ✓ Buka melalui ikon di skrin utama','ok')});
+/* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
+let newVer=null,updHidden=false;
+$('#verNow').textContent=APP_VERSION;
+async function checkUpdate(manual){
+  if(location.protocol!=='https:'&&location.protocol!=='http:'){if(manual)toast('Semakan versi hanya berfungsi di laman https','warn');return}
+  try{const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const m=/APP_VERSION='([^']+)'/.exec(await r.text());const v=m&&m[1];
+    if(v&&v!==APP_VERSION){newVer=v;$('#verState').textContent='versi baru tersedia: '+v;$('#verUpd').hidden=false;
+      $('#updVer').textContent=v;if(!updHidden)$('#updBar').hidden=false;if(manual)toast('Versi baru tersedia: '+v,'ok')}
+    else{$('#verState').textContent='terkini ('+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+')';if(manual)toast('App sudah versi terkini ✓','ok')}}
+  catch(e){$('#verState').textContent='tidak dapat semak (luar talian?)';if(manual)toast('Tidak dapat semak versi — periksa internet','warn')}}
+async function applyUpdate(){
+  if(run){toast('Tamatkan larian dahulu, kemudian tekan Kemas kini','warn');return}
+  $('#updBar').hidden=true;toast('Mengemas kini…');
+  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+  location.reload()}
+$('#updBtn').onclick=applyUpdate;$('#verUpd').onclick=applyUpdate;$('#verCheck').onclick=()=>checkUpdate(true);
+$('#updX').onclick=()=>{updHidden=true;$('#updBar').hidden=true;toast('Boleh kemas kini kemudian di Tetapan → Versi app')};
+setTimeout(()=>checkUpdate(false),3000);
+setInterval(()=>{if(!run)checkUpdate(false)},30*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!run)checkUpdate(false)});
 $('#installBtn').onclick=async()=>{if(!installEvt){toast('Guna menu ⋮ Chrome → Pasang app','warn');return}installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$('#installCard').hidden=true};
 </script>
 </body>
