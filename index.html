@@ -179,8 +179,6 @@ details li em{display:block;font-style:normal;color:var(--mut);font-size:12px}
 .tests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tests .btn{font-size:13px;min-height:42px;padding:6px 8px}
 .tests .btn.w{border-color:#7a5a1f}
-#portMsg{display:none;position:fixed;inset:0;z-index:90;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
-#portMsg .ico{color:var(--acc)}
 .updbar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:75;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#3a2c24;border:1px solid var(--acc);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px #000b;animation:pop .25s;font-size:14px}
 .updbar span{flex:1}.updbar .btn{min-height:40px;padding:6px 12px}
 body.runlive .updbar{display:none}
@@ -224,7 +222,6 @@ body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
   body.runidle #idleStats{grid-area:stats;margin:4px 2px}
   body.runidle #runStart{grid-area:start;align-self:end}
   body.runidle #runIdle>p{grid-area:note;margin:0;font-size:11px}
-  body.portonly #portMsg{display:flex}
 }
 /* history + activity summary (laptop sahaja) */
 @media (max-width:899px),(max-height:540px){nav button[data-v="hist"]{display:none}}
@@ -444,7 +441,6 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Tetapan</button>
 </nav>
 
-<div id="portMsg"><svg class="ico" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>Putar telefon ke potret</b><div class="mut small">Mod landskap hanya untuk skrin Larian.</div><button id="portRun" class="btn acc">Pergi ke Larian</button></div>
 <div id="updBar" class="updbar" hidden><span>⬆ Versi baru tersedia <b id="updVer"></b></span><button id="updBtn" class="btn acc">Kemas kini</button><button id="updX" class="btn ghost" aria-label="Tutup">✕</button></div>
 <div id="flash" class="flash" hidden></div>
 <div id="cd" class="cd" hidden><span class="mut">Bersedia…</span><b id="cdN">3</b><button id="cdX" class="btn ghost">Batal</button></div>
@@ -453,7 +449,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-7'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-6'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -558,7 +554,6 @@ function show(v){if(v==='hist'&&!isWide())v='prog';view=v;$$('main>section').for
   if(v==='prog'){editPid&&P.find(p=>p.id===editPid)?renderEditor():closeEditor()}
   if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
   if(v==='set'){renderConn();renderDiag()}
-  if(window.orientReady)applyOrient();
   if(v==='hist'){actId&&H.find(a=>a.id===actId)?openActivity(actId):closeActivity()}
   document.body.classList.toggle('wide',v==='hist');syncRunLive();
   window.scrollTo(0,0)}
@@ -1195,15 +1190,6 @@ window.addEventListener('appinstalled',()=>{installEvt=null;$('#installCard').hi
 /* Sekat zum jari (pinch / ketik dua kali) di telefon */
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
-/* Telefon: landskap hanya dalam skrin Larian */
-function applyOrient(){
-  const ph=!isWide()&&matchMedia('(pointer:coarse)').matches,onRun=view==='run';
-  document.body.classList.toggle('portonly',ph&&!onRun);
-  if(!ph||!isPWA()||!screen.orientation||!screen.orientation.lock||rotLocked)return;
-  screen.orientation.lock(onRun?'any':'portrait').catch(()=>{});
-}
-$('#portRun').onclick=()=>show('run');
-window.orientReady=true;applyOrient();
 /* Telefon: skrin sentiasa hidup + bar navigasi sorok sendiri */
 const isPhone=()=>!isWide();
 function keepAwake(){if(isPhone()&&document.visibilityState==='visible')wakeOn()}
