@@ -157,7 +157,6 @@ select.sel{width:100%;background:var(--bg2);border:1px solid var(--line);border-
 .toast button{background:none;border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:5px 10px;font-weight:700}
 /* settings */
 .fr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-.frr{flex-wrap:wrap}.fr.frr>label{flex:1 1 100%}.rng{display:flex;align-items:center;gap:12px;flex:1 1 200px}.rng input{flex:1;accent-color:var(--acc);height:28px;margin:0}.rng b{min-width:34px;text-align:right;color:var(--acc);font-variant-numeric:tabular-nums}
 .fr:last-child{border-bottom:0}
 .fr label{flex:1}.fr label small{display:block;color:var(--mut);font-size:12px}
 .fr input[type=text],.fr select{width:120px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;text-align:center}
@@ -383,8 +382,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="fr"><label>Incline maksimum (%)<small>Horizon 7.0AT: 0–15</small></label><input type="text" inputmode="decimal" data-set="maxIncline" data-num min="1" max="30"></div>
     <div class="fr"><label>Bunyi</label><span class="sw"><input type="checkbox" data-set="sound"><i></i></span></div>
     <div class="fr"><label>Getaran</label><span class="sw"><input type="checkbox" data-set="vibrate"><i></i></span></div>
-    <div class="fr frr"><label>Kiraan detik mula larian<small>Saat sebelum larian bermula selepas tekan Mula larian (0 = terus mula)</small></label><div class="rng"><input type="range" min="0" max="10" step="1" data-set="startCd" data-num aria-label="Kiraan detik mula larian"><b id="startCdV"></b></div></div>
-    <div class="fr"><label>Segerak dengan treadmill<small>Arahan Mula dihantar ke treadmill serentak dengan kiraan detik app, dan pemasa app hanya bermula bila tali treadmill mula bergerak (jika treadmill disambung)</small></label><span class="sw"><input type="checkbox" data-set="syncBelt"><i></i></span></div>
+    <div class="fr"><label>Segerak dengan treadmill<small>Bila treadmill disambung: tiada kiraan detik app, pemasa bermula bila tali treadmill mula bergerak. Tanpa treadmill: kiraan detik 3 saat.</small></label><span class="sw"><input type="checkbox" data-set="syncBelt"><i></i></span></div>
     <div class="fr"><label>Kiraan detik 3‑2‑1<small>Bip sebelum tukar segmen</small></label><span class="sw"><input type="checkbox" data-set="countdown"><i></i></span></div>
     <div class="fr"><label>Suara<small>Sebut speed &amp; incline baharu (jika telefon ada suara Melayu)</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
     <div class="fr"><label>Bunyi klik butang<small>Bunyi “klik” ringkas setiap kali butang ditekan</small></label><span class="sw"><input type="checkbox" data-set="clickSnd"><i></i></span></div>
@@ -460,7 +458,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-19'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-20'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -477,7 +475,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,startCd:3,syncBelt:true,voice:false,fastRot:true,sex:'m',clickSnd:true};
+const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,voice:false,fastRot:true,sex:'m',clickSnd:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -833,7 +831,7 @@ function tgtIncl(){const s=curSeg(),l=inclLim();return r1(clamp(s.incl+run.io,l.
 function actual(){const n=Date.now(),on=TM.state==='on';return{spd:on&&n-TM.spdAt<3000?TM.spd:null,inc:on&&n-TM.incAt<3000?TM.inc:null}}
 function guideParts(){const c=controlling();return{spd:!(c&&TM.canSpd!==false),inc:!(c&&TM.canInc!==false)}}
 
-function countdown(){return new Promise(res=>{const o=$('#cd');let n=clamp(Math.round(+S.startCd),0,10);if(!(n>0))return res(true);$('#cdN').textContent=n;o.hidden=false;SND.tick();buzz(40);
+function countdown(){return new Promise(res=>{const o=$('#cd');let n=TM.state==='on'&&S.syncBelt?0:3;if(!n)return res(true);$('#cdN').textContent=n;o.hidden=false;SND.tick();buzz(40);
   const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);o.hidden=true;res(true)}else{$('#cdN').textContent=n;SND.tick();buzz(40)}},1000);
   $('#cdX').onclick=()=>{clearInterval(t);o.hidden=true;res(false)}})}
 
@@ -1259,15 +1257,13 @@ $('#dCopy').onclick=async()=>{const t=reportText();try{await navigator.clipboard
 $('#dClear').onclick=()=>{D.log=[];LS.set('tm.diagLog',D.log);$('#dLog').textContent='—'};
 
 /* ============================== SETTINGS / DATA ============================== */
-const cdLbl=()=>{$('#startCdV').textContent=(+S.startCd||0)+' s'};cdLbl();
-$('[data-set="startCd"]').addEventListener('input',e=>{$('#startCdV').textContent=e.target.value+' s'});
 $$('[data-set]').forEach(el=>{const k=el.dataset.set;
   if(el.type==='checkbox')el.checked=!!S[k];else el.value=String(S[k]);
   el.addEventListener('change',()=>{let v;
     if(el.type==='checkbox')v=el.checked;
     else if('num' in el.dataset){v=num(el.value);if(v==null){el.value=S[k];return}if(el.min)v=clamp(v,+el.min,+el.max);el.value=v}
     else v=el.value;
-    S[k]=v;LS.set('tm.settings',S);renderHrInfo();cdLbl();
+    S[k]=v;LS.set('tm.settings',S);renderHrInfo();
     if(k==='mode'&&run){if(v==='auto'&&TM.state==='on')ensureControl().then(ok=>{if(ok&&run){run.sentSpd=run.sentInc=null;applyTargets()}});else toast('Mod panduan: laras sendiri di treadmill','warn')}
     renderConn()})});
 $('#hrRestNow').onclick=()=>{const b=curHR();if(!b){toast('Sambung monitor heart rate dahulu, kemudian duduk/baring tenang 2–3 minit','warn');return}
