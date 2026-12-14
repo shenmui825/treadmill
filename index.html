@@ -305,7 +305,10 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   <div class="card">
     <h2>Larian</h2>
     <div class="fr"><label>Nama<small>Dipaparkan pada ringkasan aktiviti</small></label><input type="text" data-set="uname" maxlength="40"></div>
-    <div class="fr"><label>Umur<small>Untuk kira nadi maksimum (220 − umur)</small></label><input type="text" inputmode="numeric" data-set="age" data-num min="10" max="100"></div>
+    <div class="fr"><label>Umur<small>Nadi maks (Tanaka) = 208 − 0.7 × umur</small></label><input type="text" inputmode="numeric" data-set="age" data-num min="10" max="100"></div>
+    <div class="fr"><label>Nadi rehat (bpm)<small>Ukur pagi selepas bangun tidur. 0 = tidak diketahui (Karvonen tidak digunakan)</small></label><input type="text" inputmode="numeric" data-set="hrRest" data-num min="0" max="120"></div>
+    <div class="btns" style="margin-top:0"><button id="hrRestNow" class="btn ghost">Guna nadi semasa sebagai nadi rehat</button></div>
+    <div class="fr"><label>Nadi maks sendiri (bpm)<small>Jika pernah diukur. 0 = guna formula Tanaka</small></label><input type="text" inputmode="numeric" data-set="hrMaxOwn" data-num min="0" max="230"></div>
     <div class="fr"><label>Amaran nadi<small>Bunyi, getar &amp; banner merah bila nadi melepasi had</small></label><span class="sw"><input type="checkbox" data-set="hrWarn"><i></i></span></div>
     <div class="fr"><label>Had amaran<small>Peratus daripada nadi maksimum</small></label><select data-set="hrPct" data-num>
       <option value="70">70% (ringan)</option><option value="75">75%</option><option value="80">80% (sederhana)</option><option value="85">85% (lasak)</option><option value="90">90% (sangat lasak)</option></select></div>
@@ -396,7 +399,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false};
+const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -462,13 +465,19 @@ function ask(title,body,ok='OK',cancel='Batal',danger=false){if(modalDone)modalD
   modalDone=v=>{$('#modal').hidden=true;modalDone=null;res(v)};bo.onclick=()=>modalDone&&modalDone(true);bc.onclick=()=>modalDone&&modalDone(false)})}
 let flashT=null;
 function flash(top,main,sub,guide){const f=$('#flash');f.innerHTML=`<small>${esc(top)}</small><b>${esc(main)}</b>${sub?`<span>${esc(sub)}</span>`:''}`;f.className='flash'+(guide==='hr'?' hr':guide?' guide':'');f.hidden=false;clearTimeout(flashT);flashT=setTimeout(()=>f.hidden=true,guide?7000:3500)}
-/* heart-rate zones (nadi maks = 220 - umur) */
-const hrMaxAge=()=>220-clamp(+S.age||35,10,100);
-const hrLimit=()=>Math.round(hrMaxAge()*(+S.hrPct||85)/100);
+/* heart-rate: HRmax = nadi maks sendiri, atau Tanaka (208 - 0.7 x umur);
+   had/zon = Karvonen jika nadi rehat diisi: rehat + (HRmax - rehat) x %, jika tidak HRmax x % */
+const hrOwn=()=>{const v=+S.hrMaxOwn||0;return v>=100?v:0};
+const hrRest=()=>{const v=+S.hrRest||0;return v>=30&&v<hrMaxAge()-20?v:0};
+const hrMaxAge=()=>hrOwn()||Math.round(208-0.7*clamp(+S.age||35,10,100));
+const hrAt=p=>{const m=hrMaxAge(),r=hrRest();return Math.round(r?r+(m-r)*p:m*p)};
+const hrLimit=()=>hrAt((+S.hrPct||85)/100);
 const ZN=[{n:'Zon 1 · Pemanasan',c:'#8fb3c9'},{n:'Zon 2 · Bakar lemak',c:'#58c98a'},{n:'Zon 3 · Aerobik',c:'#ffc24d'},{n:'Zon 4 · Anaerobik',c:'#ff8a2b'},{n:'Zon 5 · Maksimum',c:'#ff5b4d'}];
-function hrZone(b){const p=b/hrMaxAge();return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4}
-function renderHrInfo(){const m=hrMaxAge(),l=hrLimit(),z=[.5,.6,.7,.8,.9].map(p=>Math.round(m*p));
-  $('#hrInfo').innerHTML=`Nadi maksimum anda: <b>${m} bpm</b> · Amaran pada <b>${l} bpm</b>${S.hrWarn?'':' <span class="mut">(amaran dimatikan)</span>'}
+function hrZone(b){return b<hrAt(.6)?0:b<hrAt(.7)?1:b<hrAt(.8)?2:b<hrAt(.9)?3:4}
+function renderHrInfo(){const m=hrMaxAge(),l=hrLimit(),r=hrRest(),z=[.5,.6,.7,.8,.9].map(hrAt);
+  const how=`${hrOwn()?'Nadi maks: nilai sendiri':`Nadi maks: Tanaka 208 − 0.7 × ${S.age}`} · ${r?`Had: Karvonen (rehat ${r} bpm)`:'Had: % nadi maks (isi nadi rehat untuk Karvonen)'}`;
+  $('#hrInfo').innerHTML=`Nadi maksimum: <b>${m} bpm</b> · Amaran pada <b>${l} bpm</b>${S.hrWarn?'':' <span class="mut">(amaran dimatikan)</span>'}
+  <div class="mut small" style="margin-top:3px">${how}</div>
   <div class="zb">${ZN.map(x=>`<i style="background:${x.c}"></i>`).join('')}</div><div class="zl">${z.map(v=>`<span>${v}</span>`).join('')}<span>${m}</span></div>
   <div class="mut small" style="margin-top:4px">Z1 50–60% · Z2 60–70% · Z3 70–80% · Z4 80–90% · Z5 90–100%</div>`}
 $('#flash').onclick=()=>$('#flash').hidden=true;
@@ -1069,6 +1078,8 @@ $$('[data-set]').forEach(el=>{const k=el.dataset.set;
     S[k]=v;LS.set('tm.settings',S);renderHrInfo();
     if(k==='mode'&&run){if(v==='auto'&&TM.state==='on')ensureControl().then(ok=>{if(ok&&run){run.sentSpd=run.sentInc=null;applyTargets()}});else toast('Mod panduan: laras sendiri di treadmill','warn')}
     renderConn()})});
+$('#hrRestNow').onclick=()=>{const b=curHR();if(!b){toast('Sambung monitor nadi dahulu, kemudian duduk/baring tenang 2–3 minit','warn');return}
+  S.hrRest=b;LS.set('tm.settings',S);$('[data-set="hrRest"]').value=b;renderHrInfo();toast(`Nadi rehat ditetapkan: ${b} bpm`,'ok')};
 $('#testSnd').onclick=()=>{audio();SND.guide();buzz([200,100,200]);say('Laju lima perpuluhan lima. Tanjakan dua peratus.')};
 $('#expBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'treadmill-program',v:1,programs:P.map(p=>({name:p.name,segs:p.segs.map(({min,speed,incl})=>({min,speed,incl}))}))},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='program-treadmill.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
