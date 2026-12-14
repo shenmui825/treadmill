@@ -17,7 +17,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,
 body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 /* telefon: saiz skrin tetap — tiada zum jari, tiada tarik-muat-semula, tiada anjakan ke tepi */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media (pointer:coarse){html,body{overscroll-behavior:none;overflow-x:hidden;max-width:100%;touch-action:pan-y}
+@media (pointer:coarse){html{overscroll-behavior-y:none}body{overflow-x:clip;max-width:100%}
   body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
   input,textarea,select{-webkit-user-select:text;user-select:text}}
 button,input,select{font:inherit;color:inherit}
@@ -451,7 +451,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-8'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-9'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1213,7 +1213,6 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=
 window.addEventListener('appinstalled',()=>{installEvt=null;$('#installCard').hidden=true;toast('App Treadmill dipasang ✓ Buka melalui ikon di skrin utama','ok')});
 /* Sekat zum jari (pinch / ketik dua kali) di telefon */
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 /* Telefon: skrin sentiasa hidup + bar navigasi sorok sendiri */
 const isPhone=()=>!isWide();
 function keepAwake(){if(isPhone()&&document.visibilityState==='visible')wakeOn()}
