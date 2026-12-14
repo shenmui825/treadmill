@@ -228,6 +228,18 @@ body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
 /* history + activity summary */
 body.wide main{max-width:1240px}
 .hlist .pcard{cursor:pointer}
+.htabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.htabs button{flex:1;background:none;border:0;border-radius:9px;padding:9px 6px;color:var(--mut);font-weight:700;font-size:15px}
+.htabs button.act{background:var(--card2);color:var(--tx)}.htabs b{color:var(--acc)}
+#bdgHead{margin:0 2px 10px}#bdgHead b{color:var(--acc);font-size:18px}
+.bgrp h3{margin:0 0 10px;font-size:16px;color:var(--mut)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 6px}
+.bdg{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mut);font-size:12.5px;line-height:1.2;text-align:center}
+.bdg.on{color:var(--tx);font-weight:700}.bdg svg{display:block}
+.bpr{display:block;width:64%;height:4px;border-radius:9px;background:#3a2c24;overflow:hidden;margin-top:-2px}.bpr i{display:block;height:100%;background:var(--acc)}
+.bpr.big{width:80%;height:8px;margin:10px auto 4px}
+.binfo{text-align:center}.binfo svg{margin:0 auto 6px}.binfo p{margin:6px 0}.binfo .ok{color:var(--ok);font-weight:700}
+.actb{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.actb .bdg{width:80px}
 .hmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:4px}.hmeta b{color:var(--tx)}
 .actbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.actbar h2{flex:1;margin:0;font-size:19px}
 .spick{display:grid;gap:10px;margin-top:4px}.spick .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:12px 14px;font-size:17px;gap:3px}.spick small{font-size:12.5px;font-weight:500;opacity:.8}
@@ -343,7 +355,9 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 <section id="v-hist" hidden>
   <div id="histWrap">
     <div class="rowh"><h2>Ringkasan aktiviti</h2><span class="mut small" id="histCount"></span></div>
+    <div class="htabs" id="histTabs"><button data-ht="list" class="act">Sejarah</button><button data-ht="badge">🏅 Lencana <b id="bdgN"></b></button></div>
     <div id="histList" class="hlist"></div>
+    <div id="badgeWrap" hidden><p class="mut small" id="bdgHead"></p><div id="badgeList"></div></div>
   </div>
   <div id="actView" hidden></div>
 </section>
@@ -458,7 +472,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-20'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-21'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -998,9 +1012,82 @@ function saveActivity(r,done){
   const t=r.elapsed||1;
   const rec={id:uid(),name:r.name,at:r.startAt,dur:Math.round(r.elapsed),total:r.total,dist:Math.round(r.dist*1000)/1000,kcal:Math.round(r.kcal),kcalSrc:(r.kcalHrT||0)>r.elapsed/2?'hr':'est',elev:Math.round(r.elev),
     avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done};
+  rec.badges=statAdd(ST,rec);LS.set('tm.stats',ST);
+  if(rec.badges.length)setTimeout(()=>{SND.ok();buzz([80,60,160]);rec.badges.forEach(id=>{const b=BADGES.find(x=>x.id===id);
+    toast('🏅 Lencana baru: '+b.n,'ok',{label:'Lihat',fn:()=>{show('hist');closeActivity();histTab('badge');badgeInfo(id)}})})},900);
   H.unshift(rec);if(H.length>60)H.length=60;saveHist();return rec}
+/* ============================== LENCANA (REWARD) ============================== */
+/* statistik kekal (tidak terjejas bila sejarah dipadam / dipangkas 60 rekod) */
+const BG={a:['#ff8a2b','#ffc58f'],d:['#ffc24d','#ffe7a8'],m:['#58c98a','#b4ecc9'],p:['#ff5b4d','#ffb1a9']};
+const BGRP={a:'Aktiviti',d:'Jarak',m:'Pendakian',p:'Pencapaian'};
+const BADGES=[
+  {id:'n1',g:'a',ic:'star',l:'1',n:'Aktiviti pertama',d:'Selesaikan aktiviti pertama anda',v:s=>s.n,goal:1},
+  {id:'n10',g:'a',ic:'star',l:'10',n:'10 aktiviti',d:'Selesaikan 10 aktiviti',v:s=>s.n,goal:10},
+  {id:'n50',g:'a',ic:'star',l:'50',n:'50 aktiviti',d:'Selesaikan 50 aktiviti',v:s=>s.n,goal:50},
+  {id:'n100',g:'a',ic:'star',l:'100',n:'100 aktiviti',d:'Selesaikan 100 aktiviti',v:s=>s.n,goal:100},
+  {id:'h1',g:'a',ic:'clock',l:'1',n:'Jam pertama',d:'Jumlah 1 jam latihan',v:s=>s.dur/3600,goal:1,u:'jam'},
+  {id:'h10',g:'a',ic:'clock',l:'10',n:'10 jam latihan',d:'Jumlah 10 jam latihan',v:s=>s.dur/3600,goal:10,u:'jam'},
+  {id:'h50',g:'a',ic:'clock',l:'50',n:'50 jam latihan',d:'Jumlah 50 jam latihan',v:s=>s.dur/3600,goal:50,u:'jam'},
+  {id:'h100',g:'a',ic:'clock',l:'100',n:'100 jam latihan',d:'Jumlah 100 jam latihan',v:s=>s.dur/3600,goal:100,u:'jam'},
+  {id:'s3',g:'a',ic:'fire',l:'3',n:'3 hari berturut',d:'Beraktiviti 3 hari berturut-turut',v:s=>s.best,goal:3,u:'hari'},
+  {id:'s7',g:'a',ic:'fire',l:'7',n:'7 hari berturut',d:'Beraktiviti 7 hari berturut-turut',v:s=>s.best,goal:7,u:'hari'},
+  {id:'d5',g:'d',ic:'route',l:'5K',n:'5 km sekali jalan',d:'5 km dalam satu aktiviti',v:s=>s.maxDist,goal:5,u:'km'},
+  {id:'d10',g:'d',ic:'route',l:'10K',n:'10 km sekali jalan',d:'10 km dalam satu aktiviti',v:s=>s.maxDist,goal:10,u:'km'},
+  {id:'t21',g:'d',ic:'route',l:'21K',n:'Separuh maraton',d:'Jumlah jarak 21.1 km',v:s=>s.dist,goal:21.1,u:'km'},
+  {id:'t42',g:'d',ic:'route',l:'42K',n:'Maraton',d:'Jumlah jarak 42.2 km',v:s=>s.dist,goal:42.2,u:'km'},
+  {id:'t100',g:'d',ic:'route',l:'100K',n:'100 km',d:'Jumlah jarak 100 km',v:s=>s.dist,goal:100,u:'km'},
+  {id:'t500',g:'d',ic:'route',l:'500K',n:'500 km',d:'Jumlah jarak 500 km',v:s=>s.dist,goal:500,u:'km'},
+  {id:'m400',g:'m',ic:'mtn',l:'400',n:'Bukit Broga 400m',d:'Jumlah pendakian 400 m',v:s=>s.elev,goal:400,u:'m'},
+  {id:'m1276',g:'m',ic:'mtn',l:'1 276',n:'Gunung Ledang 1276m',d:'Jumlah pendakian 1 276 m',v:s=>s.elev,goal:1276,u:'m'},
+  {id:'m2187',g:'m',ic:'mtn',l:'2 187',n:'Gunung Tahan 2187m',d:'Jumlah pendakian 2 187 m',v:s=>s.elev,goal:2187,u:'m'},
+  {id:'m4095',g:'m',ic:'mtn',l:'4 095',n:'Gunung Kinabalu 4095m',d:'Jumlah pendakian 4 095 m',v:s=>s.elev,goal:4095,u:'m'},
+  {id:'m4809',g:'m',ic:'mtn',l:'4 809',n:'Mont Blanc 4809m',d:'Jumlah pendakian 4 809 m',v:s=>s.elev,goal:4809,u:'m'},
+  {id:'m8848',g:'m',ic:'mtn',l:'8 848',n:'Everest 8848m',d:'Jumlah pendakian 8 848 m',v:s=>s.elev,goal:8848,u:'m'},
+  {id:'p1',g:'p',ic:'check',l:'1',n:'Program disiapkan',d:'Siapkan satu program hingga tamat',v:s=>s.done,goal:1},
+  {id:'p10',g:'p',ic:'check',l:'10',n:'10 program disiapkan',d:'Siapkan 10 program hingga tamat',v:s=>s.done,goal:10},
+  {id:'l60',g:'p',ic:'clock',l:'60′',n:'Sejam tanpa henti',d:'60 minit dalam satu aktiviti',v:s=>s.maxDur/60,goal:60,u:'min'},
+  {id:'hr1',g:'p',ic:'heart',l:'',n:'Pantau heart rate',d:'Satu aktiviti dengan monitor heart rate',v:s=>s.hr,goal:1},
+  {id:'k1k',g:'p',ic:'fire',l:'1K',n:'1,000 kcal',d:'Jumlah 1,000 kcal dibakar',v:s=>s.kcal,goal:1000,u:'kcal'},
+  {id:'k10k',g:'p',ic:'fire',l:'10K',n:'10,000 kcal',d:'Jumlah 10,000 kcal dibakar',v:s=>s.kcal,goal:10000,u:'kcal'}];
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function newStats(){return{n:0,dur:0,dist:0,elev:0,kcal:0,done:0,hr:0,maxDist:0,maxDur:0,days:[],best:0,un:{}}}
+function bestStreak(days){let best=0,cur=0,prev=null;for(const k of days){const t=Date.parse(k+'T12:00:00');cur=prev!=null&&Math.round((t-prev)/864e5)===1?cur+1:1;prev=t;best=Math.max(best,cur)}return best}
+/* tambah satu aktiviti ke statistik; pulangkan id lencana yang baru dibuka */
+function statAdd(s,a){s.n++;s.dur+=a.dur||0;s.dist+=a.dist||0;s.elev+=a.elev||0;s.kcal+=a.kcal||0;if(a.done)s.done++;if(a.avgHr>0)s.hr++;
+  s.maxDist=Math.max(s.maxDist,a.dist||0);s.maxDur=Math.max(s.maxDur,a.dur||0);
+  const k=dayKey(a.at);if(!s.days.includes(k)){s.days.push(k);s.days.sort()}s.best=bestStreak(s.days);
+  const nw=[];BADGES.forEach(b=>{if(!s.un[b.id]&&b.v(s)>=b.goal-1e-9){s.un[b.id]=a.at;nw.push(b.id)}});return nw}
+let ST=LS.get('tm.stats',null);
+if(!ST||typeof ST!=='object'||!ST.un){ST=newStats();[...H].sort((x,y)=>x.at-y.at).forEach(a=>statAdd(ST,a));LS.set('tm.stats',ST)}
+let bgSeq=0;
+function badgeSVG(b,on,sz=84){const[c1,c2]=BG[b.g],gid='bg'+b.id+'_'+(++bgSeq);
+  const I={star:'<path d="M50 30l3.5 7 7.7 1.1-5.6 5.4 1.3 7.7L50 47.6l-6.9 3.6 1.3-7.7-5.6-5.4 7.7-1.1z"/>',
+    clock:'<circle cx="50" cy="40" r="9" fill="none" stroke-width="2.6"/><path d="M50 35v5.5l3.5 2.2" fill="none" stroke-width="2.6" stroke-linecap="round"/>',
+    fire:'<path d="M50 29c4 5 8 8 8 13a8 8 0 0 1-16 0c0-3 1.5-5 3-6.5 0 2.5 1.2 4 2.8 4.5-.8-4 .2-7.5 2.2-11z"/>',
+    route:'<path d="M40 48c0-6 8-4 8-10s-8-4-8-9" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 3"/><circle cx="58" cy="30" r="3.5"/><circle cx="40" cy="49" r="2.5"/>',
+    mtn:'<path d="M36 48l9-14 5 7 3-4 9 11z"/><path d="M50 26v8M50 26l5 2-5 2" fill="none" stroke-width="1.8"/>',
+    check:'<path d="M41 40l6 6 12-13" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    heart:'<path d="M50 52s-12-7-12-15a6.5 6.5 0 0 1 12-3.5A6.5 6.5 0 0 1 62 37c0 8-12 15-12 15z"/>'}[b.ic];
+  const ink=on?'#1c1411':'#7d6a5c',big=!b.l;
+  return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
+  ${on?`<circle cx="50" cy="50" r="48" fill="#33261f"/>`:`<circle cx="50" cy="50" r="47" fill="none" stroke="#4b3b31" stroke-width="1.6" stroke-dasharray="4 4"/>`}
+  <path d="M50 11l32 11v27c0 19-14 31-32 39-18-8-32-20-32-39V22z" fill="${on?c1:'#3a2c24'}" opacity="${on?.45:1}"/>
+  <path d="M50 17l26 9v23c0 15-11 25-26 32-15-7-26-17-26-32V26z" fill="${on?`url(#${gid})`:'#4b3b31'}"/>
+  <g fill="${ink}" stroke="${ink}" stroke-width="0" ${big?'transform="translate(50 46) scale(1.5) translate(-50 -41)"':''}>${I}</g>
+  ${b.l?`<text x="50" y="${b.l.length>3?70:71}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="${b.l.length>4?11:b.l.length>3?13:16}" fill="${ink}">${b.l}</text>`:''}</svg>`}
+function bProg(b){return clamp(b.v(ST)/b.goal,0,1)}
+function renderBadges(){const n=Object.keys(ST.un).length;$('#bdgN').textContent=n;$('#bdgHead').innerHTML=`<b>${n}</b> / ${BADGES.length} lencana dibuka`;
+  $('#badgeList').innerHTML=Object.keys(BGRP).map(g=>`<div class="card bgrp"><h3>${BGRP[g]}</h3><div class="bgrid">${BADGES.filter(b=>b.g===g).map(b=>{const on=!!ST.un[b.id],p=bProg(b);
+    return `<button class="bdg${on?' on':''}" data-b="${b.id}">${badgeSVG(b,on)}${!on&&p>0?`<i class="bpr"><i style="width:${Math.round(p*100)}%"></i></i>`:''}<span>${esc(b.n)}</span></button>`}).join('')}</div></div>`).join('')}
+function fmtBV(v,b){return b.u==='km'?v.toFixed(1):b.u==='jam'?v.toFixed(1):Math.floor(v).toLocaleString('ms-MY')}
+function badgeInfo(id){const b=BADGES.find(x=>x.id===id);if(!b)return;const on=ST.un[b.id],v=Math.min(b.v(ST),b.goal);
+  ask(b.n,`<div class="binfo">${badgeSVG(b,!!on,120)}<p>${esc(b.d)}</p>${on?`<p class="ok">✓ Dibuka ${esc(fmtDate(on))}</p>`:
+    `<div class="bpr big"><i style="width:${Math.round(bProg(b)*100)}%"></i></div><p class="mut">${fmtBV(v,b)} / ${fmtBV(b.goal,b)}${b.u?' '+b.u:''}</p>`}</div>`,'Tutup',null)}
+$('#badgeList').addEventListener('click',e=>{const c=e.target.closest('[data-b]');if(c)badgeInfo(c.dataset.b)});
+function histTab(t){$$('#histTabs button').forEach(b=>b.classList.toggle('act',b.dataset.ht===t));$('#histList').hidden=t!=='list';$('#badgeWrap').hidden=t!=='badge';if(t==='badge')renderBadges()}
+$$('#histTabs button').forEach(b=>b.onclick=()=>histTab(b.dataset.ht));
 function renderHist(){
-  $('#histCount').textContent=H.length?H.length+' larian':'';
+  $('#histCount').textContent=H.length?H.length+' larian':'';$('#bdgN').textContent=Object.keys(ST.un).length;if(!$('#badgeWrap').hidden)renderBadges();
   $('#histList').innerHTML=H.length?H.map(a=>`<div class="pcard" data-act="${a.id}" role="button" tabindex="0">
     <div class="ptop"><div><b>${esc(a.name)}</b><span class="mut small">${esc(fmtDate(a.at))}</span></div></div>
     <div class="hmeta"><span><b>${fmtT(a.dur)}</b> masa</span><span><b>${a.dist.toFixed(2)}</b> km</span><span><b>${a.kcal}</b> kcal</span>${a.avgHr?`<span><b>${a.avgHr}</b> bpm</span>`:''}</div>
@@ -1028,6 +1115,7 @@ function openActivity(id){
         <div class="legend">${legendHTML()}</div>
         <div class="kpis"><div><b>${a.avgSpd.toFixed(1)}</b><span>km/j purata</span></div><div><b>${fmtT(a.dur)}</b><span>tempoh</span></div><div><b>${a.dist.toFixed(2)}</b><span>km</span></div><div><b>${a.kcal}</b><span>kcal</span></div></div>
         <div class="donebar"><i style="width:${pct}%"></i></div><div class="mut small">${pct}% program disiapkan${a.done?' ✓':' (ditamatkan awal)'}</div>
+        ${a.badges&&a.badges.length?`<div class="actb">${a.badges.map(id=>{const b=BADGES.find(x=>x.id===id);return b?`<button class="bdg on" data-b="${id}">${badgeSVG(b,true,60)}<span>${esc(b.n)}</span></button>`:''}).join('')}</div>`:''}
       </div>
       <div class="card"><h2>Analisis aktiviti</h2>${ser}</div>
     </div>
@@ -1046,7 +1134,7 @@ function openActivity(id){
       ${row('Program',esc(a.name))}
     </table></div></div>
   </div>`;
-  $('#actBack').onclick=closeActivity;$('#actShare').onclick=()=>sharePick(a);
+  $('#actBack').onclick=closeActivity;$$('.actb [data-b]',v).forEach(b=>b.onclick=()=>badgeInfo(b.dataset.b));$('#actShare').onclick=()=>sharePick(a);
   $('#actDel').onclick=async()=>{if(!await ask('Padam aktiviti?','<p>Ringkasan larian ini akan dipadam terus.</p>','Padam','Batal',true))return;H=H.filter(x=>x.id!==id);saveHist();closeActivity();toast('Aktiviti dipadam')};
   $$('.cv',v).forEach(box=>{box.addEventListener('pointermove',e=>chartHover(box,e));box.addEventListener('pointerleave',()=>{box.querySelector('.vline').hidden=box.querySelector('.tip').hidden=true})});
   requestAnimationFrame(drawActCharts);
@@ -1277,7 +1365,7 @@ $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     list.forEach(p=>P.push({id:uid(),name:String(p.name).slice(0,60),segs:p.segs.map(s=>({id:uid(),min:clamp(+s.min,0.1,600),speed:clamp(+s.speed,0.5,25),incl:clamp(+s.incl,0,30)}))}));
     saveProgs(1);renderProgList();toast(`${list.length} program diimport`,'ok')}catch(err){toast('Import gagal: '+err.message,'bad')}};
 $('#rstBtn').onclick=async()=>{if(!await ask('Set semula semua?','<p>Semua program dan tetapan akan dipadam dan diganti dengan contoh asal.</p>','Set semula','Batal',true))return;
-  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist'].forEach(LS.del);location.reload()};
+  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats'].forEach(LS.del);location.reload()};
 
 /* ============================== INIT ============================== */
 if(!hasBT()){const w=$('#btWarn');w.hidden=false;w.textContent=!window.isSecureContext?'Halaman ini bukan https — Web Bluetooth dimatikan. Buka melalui GitHub Pages (https).':'Pelayar ini tiada Web Bluetooth. Guna Chrome di Android. App masih boleh digunakan dalam mod panduan.';
