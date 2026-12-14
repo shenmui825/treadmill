@@ -225,8 +225,7 @@ body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
   body.runidle #runStart{grid-area:start;align-self:end}
   body.runidle #runIdle>p{grid-area:note;margin:0;font-size:11px}
 }
-/* history + activity summary (laptop sahaja) */
-@media (max-width:899px),(max-height:540px){nav button[data-v="hist"]{display:none}}
+/* history + activity summary */
 body.wide main{max-width:1240px}
 .hlist .pcard{cursor:pointer}
 .hmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:4px}.hmeta b{color:var(--tx)}
@@ -456,7 +455,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-13'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-14'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -559,7 +558,7 @@ function renderHrInfo(){const m=hrMaxAge(),l=hrLimit(),r=hrRest(),z=[.5,.6,.7,.8
 $('#flash').onclick=()=>$('#flash').hidden=true;
 
 /* ============================== NAV ============================== */
-function show(v){if(v==='hist'&&!isWide())v='prog';view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
+function show(v){view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
   if(v==='prog'){editPid&&P.find(p=>p.id===editPid)?renderEditor():closeEditor()}
   if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
   if(v==='set'){renderConn();renderDiag()}
@@ -962,7 +961,7 @@ function finishRun(done){
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
   renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive()}
   const avg=r.elapsed>0?r.dist/(r.elapsed/3600):0;
-  const saved=r.elapsed>=30?saveActivity(r,done):null,rec=isWide()?saved:null;
+  const saved=r.elapsed>=30?saveActivity(r,done):null,rec=saved;
   ask(done?'Tahniah! Larian selesai 🎉':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p><div class="sum">
     <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
     <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut nadi":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata laju</span><b>${avg.toFixed(1)} km/j</b></div>
@@ -1066,7 +1065,7 @@ function chartHover(box,e){const G=seriesGeom(box);if(G.pts.length<2)return;cons
   const px=G.X(best[0]),vl=box.querySelector('.vline'),tp=box.querySelector('.tip');vl.hidden=tp.hidden=false;vl.style.left=px+'px';
   tp.textContent=`${fmtT(best[0])} · ${G.s.dec?best[G.s.k].toFixed(1):best[G.s.k]} ${G.s.u}`;tp.style.left=clamp(px,60,G.W-60)+'px'}
 const WIDE=window.matchMedia('(min-width:900px) and (min-height:541px)'),isWide=()=>WIDE.matches;
-let rsT=null;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(view==='hist'){if(!isWide())show('prog');else if(actId)drawActCharts()}},150)});
+let rsT=null;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(view==='hist'&&actId)drawActCharts()},150)});
 
 /* ============================== DIAGNOSTICS ============================== */
 const D={log:LS.get('tm.diagLog',[]),rep:LS.get('tm.diag',null)};
