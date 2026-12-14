@@ -231,6 +231,7 @@ body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
 /* history + activity summary */
 body.wide main{max-width:1240px}
 .hlist .pcard{cursor:pointer}
+.dnf{display:inline-block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--bad);border-radius:5px;padding:2px 6px;margin-right:7px;vertical-align:2px}.dnft{color:var(--bad)}
 .htabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
 .htabs button{flex:1;background:none;border:0;border-radius:9px;padding:9px 6px;color:var(--mut);font-weight:700;font-size:15px}
 .htabs button.act{background:var(--card2);color:var(--tx)}.htabs b{color:var(--acc)}
@@ -475,7 +476,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-23'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-24'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1147,7 +1148,7 @@ $$('#histTabs button').forEach(b=>b.onclick=()=>histTab(b.dataset.ht));
 function renderHist(){
   $('#histCount').textContent=H.length?H.length+' larian':'';$('#bdgN').textContent=Object.keys(ST.un).length;if(!$('#badgeWrap').hidden)renderBadges();
   $('#histList').innerHTML=H.length?H.map(a=>`<div class="pcard" data-act="${a.id}" role="button" tabindex="0">
-    <div class="ptop"><div><b>${esc(a.name)}</b><span class="mut small">${esc(fmtDate(a.at))}</span></div></div>
+    <div class="ptop"><div><b>${a.done?'':'<i class="dnf">DNF</i>'}${esc(a.name)}</b><span class="mut small">${esc(fmtDate(a.at))}</span></div></div>
     <div class="hmeta"><span><b>${fmtT(a.dur)}</b> masa</span><span><b>${a.dist.toFixed(2)}</b> km</span><span><b>${a.kcal}</b> kcal</span>${a.avgHr?`<span><b>${a.avgHr}</b> bpm</span>`:''}</div>
     <div class="chart mini">${chartHTML(a.segs)}</div></div>`).join(''):'<div class="card mut">Belum ada larian. Selesaikan satu larian dan ringkasan aktivitinya akan muncul di sini.</div>'}
 $('#histList').addEventListener('click',e=>{const c=e.target.closest('[data-act]');if(c)openActivity(c.dataset.act)});
@@ -1168,11 +1169,11 @@ function openActivity(id){
     <div class="actmain">
       <div class="card acthead">
         <div class="who"><b>${esc(S.uname||'Saya')}</b><span class="mut small">${esc(fmtDate(a.at))}</span></div>
-        <div class="ttl">${Math.round(a.dur/60)} min · ${esc(a.name)}</div>
+        <div class="ttl">${a.done?'':'<i class="dnf">DNF</i>'}${Math.round(a.dur/60)} min · ${esc(a.name)}</div>
         <div class="chart act">${chartHTML(a.segs,{labels:1})}</div>
         <div class="legend">${legendHTML()}</div>
         <div class="kpis"><div><b>${a.avgSpd.toFixed(1)}</b><span>km/j purata</span></div><div><b>${fmtT(a.dur)}</b><span>tempoh</span></div><div><b>${a.dist.toFixed(2)}</b><span>km</span></div><div><b>${a.kcal}</b><span>kcal</span></div></div>
-        <div class="donebar"><i style="width:${pct}%"></i></div><div class="mut small">${pct}% program disiapkan${a.done?' ✓':' (ditamatkan awal)'}</div>
+        <div class="donebar"><i style="width:${pct}%"></i></div><div class="mut small">${pct}% program disiapkan${a.done?' ✓':' — <b class="dnft">DNF</b> (tidak lengkap)'}</div>
         ${a.badges&&a.badges.length?`<div class="actb">${a.badges.map(id=>{const b=BADGES.find(x=>x.id===id);return b?`<button class="bdg on" data-b="${id}">${badgeSVG(b,true,60)}<span>${esc(b.n)}</span></button>`:''}).join('')}</div>`:''}
       </div>
       <div class="card"><h2>Analisis aktiviti</h2>${ser}</div>
@@ -1210,7 +1211,7 @@ function shareCard(a){
   g.fillStyle='#ff8a2b';g.fillText('Treadmill',P+g.measureText('Program ').width,92);
   g.textAlign='right';g.font=F(500,26);g.fillStyle='#ad998a';g.fillText(fmtDate(a.at),W-P,90);
   g.textAlign='left';g.font=F(800,50);g.fillStyle='#f4ebe3';g.fillText(fit(a.name,CW),P,176);
-  g.font=F(500,28);g.fillStyle='#ad998a';g.fillText(fit(`${S.uname||'Saya'} · Horizon 7.0AT · ${a.done?'program disiapkan ✓':'ditamatkan awal'}`,CW),P,222);
+  g.font=F(500,28);g.fillStyle='#ad998a';g.fillText(fit(`${S.uname||'Saya'} · Horizon 7.0AT · ${a.done?'program disiapkan ✓':'DNF · tidak lengkap'}`,CW),P,222);
   // KPI
   const kp=[[a.dist.toFixed(2),'km'],[fmtT(a.dur),'tempoh'],[String(a.kcal),'kcal'],[a.avgSpd.toFixed(1),'km/j purata']];
   let y=262;rr(P,y,CW,190,28);g.fillStyle='#271d18';g.fill();
