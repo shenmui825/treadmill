@@ -502,7 +502,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.15-2'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.15-3'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1527,7 +1527,7 @@ $$('[data-set]').forEach(el=>{const k=el.dataset.set;
     if(el.type==='checkbox')v=el.checked;
     else if('num' in el.dataset){v=num(el.value);if(v==null){el.value=S[k];return}if(el.min)v=clamp(v,+el.min,+el.max);el.value=v}
     else v=el.value;
-    S[k]=v;LS.set('tm.settings',S);renderHrInfo();if(k==='weight')wlogAdd(v);if(k==='hrCtl'||k==='age'||k==='hrRest'||k==='hrMaxOwn')renderHrCtlNote();if(k==='gClientId'){el.value=S[k]=String(v).trim();if(window.renderGd)renderGd()}
+    S[k]=v;LS.set('tm.settings',S);renderHrInfo();if(k==='weight')wlogAdd(v);if(k==='hrCtl'||k==='age'||k==='hrRest'||k==='hrMaxOwn')renderHrCtlNote();if(k==='gClientId'){el.value=S[k]=String(v).replace(/\s+/g,'');LS.set('tm.settings',S);if(S[k]&&!gdCidOk(S[k]))toast(gdCidErr(S[k]),'bad');else if(S[k])toast('Client ID disimpan ✓','ok');if(window.renderGd)renderGd()}
     if(k==='mode'&&run){if(v==='auto'&&TM.state==='on')ensureControl().then(ok=>{if(ok&&run){run.sentSpd=run.sentInc=null;applyTargets()}});else toast('Mod panduan: laras sendiri di treadmill','warn')}
     renderConn()})});
 $('#hrRestNow').onclick=()=>{const b=curHR();if(!b){toast('Sambung monitor heart rate dahulu, kemudian duduk/baring tenang 2–3 minit','warn');return}
@@ -1762,13 +1762,15 @@ renderBkInfo();renderGoalBar();renderHrCtlNote();
 const GD={tok:null,exp:0,folder:null,lib:null,client:null,cid:null};
 const GD_API='https://www.googleapis.com/drive/v3',GD_UP='https://www.googleapis.com/upload/drive/v3',GD_DIR='Treadmill App';
 const gdReady=()=>!!(S.gClientId||'').trim();
+const gdCidOk=c=>/^\d{6,}-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(c);
+const gdCidErr=c=>/^GOCSPX-/i.test(c)?'Ini Client secret, bukan Client ID. Salin "Client ID" (berakhir dengan .apps.googleusercontent.com)':'Client ID tidak lengkap. Bentuk betul: 123456789012-xxxx.apps.googleusercontent.com — salin semula guna butang salin';
 const gdValid=()=>GD.tok&&Date.now()<GD.exp-60000;
 function gdLoadLib(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
   if(!GD.lib)GD.lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
     s.onload=()=>ok();s.onerror=()=>{GD.lib=null;no(new Error('Tidak dapat muat Google — periksa internet'))};document.head.appendChild(s)});
   return GD.lib}
 async function gdToken(interactive){if(gdValid())return GD.tok;if(!interactive)return null;
-  if(!gdReady())throw new Error('Masukkan Google Client ID dahulu');
+  if(!gdReady())throw new Error('Masukkan Google Client ID dahulu');if(!gdCidOk(S.gClientId.trim()))throw new Error(gdCidErr(S.gClientId.trim()));
   await gdLoadLib();const cid=S.gClientId.trim();
   return new Promise((ok,no)=>{
     const done=r=>{if(r&&r.access_token){GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000;LS.set('tm.gdOk',1);renderGd();ok(GD.tok)}
