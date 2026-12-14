@@ -238,7 +238,7 @@ body.wide main{max-width:1240px}
 .bdg.on{color:var(--tx);font-weight:700}.bdg svg{display:block}
 .bpr{display:block;width:64%;height:4px;border-radius:9px;background:#3a2c24;overflow:hidden;margin-top:-2px}.bpr i{display:block;height:100%;background:var(--acc)}
 .bpr.big{width:80%;height:8px;margin:10px auto 4px}
-.binfo{text-align:center}.binfo svg{margin:0 auto 6px}.binfo p{margin:6px 0}.binfo .ok{color:var(--ok);font-weight:700}
+.binfo{text-align:center}.btier{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.btier.t2{color:var(--acc2)}.btier.t3{color:#ffd36b}.binfo svg{margin:0 auto 6px}.binfo p{margin:6px 0}.binfo .ok{color:var(--ok);font-weight:700}
 .actb{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.actb .bdg{width:80px}
 .hmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:4px}.hmeta b{color:var(--tx)}
 .actbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.actbar h2{flex:1;margin:0;font-size:19px}
@@ -472,7 +472,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-21'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-22'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1021,44 +1021,74 @@ function saveActivity(r,done){
 const BG={a:['#ff8a2b','#ffc58f'],d:['#ffc24d','#ffe7a8'],m:['#58c98a','#b4ecc9'],p:['#ff5b4d','#ffb1a9']};
 const BGRP={a:'Aktiviti',d:'Jarak',m:'Pendakian',p:'Pencapaian'};
 const BADGES=[
-  {id:'n1',g:'a',ic:'star',l:'1',n:'Aktiviti pertama',d:'Selesaikan aktiviti pertama anda',v:s=>s.n,goal:1},
-  {id:'n10',g:'a',ic:'star',l:'10',n:'10 aktiviti',d:'Selesaikan 10 aktiviti',v:s=>s.n,goal:10},
-  {id:'n50',g:'a',ic:'star',l:'50',n:'50 aktiviti',d:'Selesaikan 50 aktiviti',v:s=>s.n,goal:50},
-  {id:'n100',g:'a',ic:'star',l:'100',n:'100 aktiviti',d:'Selesaikan 100 aktiviti',v:s=>s.n,goal:100},
-  {id:'h1',g:'a',ic:'clock',l:'1',n:'Jam pertama',d:'Jumlah 1 jam latihan',v:s=>s.dur/3600,goal:1,u:'jam'},
-  {id:'h10',g:'a',ic:'clock',l:'10',n:'10 jam latihan',d:'Jumlah 10 jam latihan',v:s=>s.dur/3600,goal:10,u:'jam'},
-  {id:'h50',g:'a',ic:'clock',l:'50',n:'50 jam latihan',d:'Jumlah 50 jam latihan',v:s=>s.dur/3600,goal:50,u:'jam'},
-  {id:'h100',g:'a',ic:'clock',l:'100',n:'100 jam latihan',d:'Jumlah 100 jam latihan',v:s=>s.dur/3600,goal:100,u:'jam'},
-  {id:'s3',g:'a',ic:'fire',l:'3',n:'3 hari berturut',d:'Beraktiviti 3 hari berturut-turut',v:s=>s.best,goal:3,u:'hari'},
-  {id:'s7',g:'a',ic:'fire',l:'7',n:'7 hari berturut',d:'Beraktiviti 7 hari berturut-turut',v:s=>s.best,goal:7,u:'hari'},
-  {id:'d5',g:'d',ic:'route',l:'5K',n:'5 km sekali jalan',d:'5 km dalam satu aktiviti',v:s=>s.maxDist,goal:5,u:'km'},
-  {id:'d10',g:'d',ic:'route',l:'10K',n:'10 km sekali jalan',d:'10 km dalam satu aktiviti',v:s=>s.maxDist,goal:10,u:'km'},
-  {id:'t21',g:'d',ic:'route',l:'21K',n:'Separuh maraton',d:'Jumlah jarak 21.1 km',v:s=>s.dist,goal:21.1,u:'km'},
-  {id:'t42',g:'d',ic:'route',l:'42K',n:'Maraton',d:'Jumlah jarak 42.2 km',v:s=>s.dist,goal:42.2,u:'km'},
-  {id:'t100',g:'d',ic:'route',l:'100K',n:'100 km',d:'Jumlah jarak 100 km',v:s=>s.dist,goal:100,u:'km'},
-  {id:'t500',g:'d',ic:'route',l:'500K',n:'500 km',d:'Jumlah jarak 500 km',v:s=>s.dist,goal:500,u:'km'},
-  {id:'m400',g:'m',ic:'mtn',l:'400',n:'Bukit Broga 400m',d:'Jumlah pendakian 400 m',v:s=>s.elev,goal:400,u:'m'},
-  {id:'m1276',g:'m',ic:'mtn',l:'1 276',n:'Gunung Ledang 1276m',d:'Jumlah pendakian 1 276 m',v:s=>s.elev,goal:1276,u:'m'},
-  {id:'m2187',g:'m',ic:'mtn',l:'2 187',n:'Gunung Tahan 2187m',d:'Jumlah pendakian 2 187 m',v:s=>s.elev,goal:2187,u:'m'},
-  {id:'m4095',g:'m',ic:'mtn',l:'4 095',n:'Gunung Kinabalu 4095m',d:'Jumlah pendakian 4 095 m',v:s=>s.elev,goal:4095,u:'m'},
-  {id:'m4809',g:'m',ic:'mtn',l:'4 809',n:'Mont Blanc 4809m',d:'Jumlah pendakian 4 809 m',v:s=>s.elev,goal:4809,u:'m'},
-  {id:'m8848',g:'m',ic:'mtn',l:'8 848',n:'Everest 8848m',d:'Jumlah pendakian 8 848 m',v:s=>s.elev,goal:8848,u:'m'},
-  {id:'p1',g:'p',ic:'check',l:'1',n:'Program disiapkan',d:'Siapkan satu program hingga tamat',v:s=>s.done,goal:1},
-  {id:'p10',g:'p',ic:'check',l:'10',n:'10 program disiapkan',d:'Siapkan 10 program hingga tamat',v:s=>s.done,goal:10},
-  {id:'l60',g:'p',ic:'clock',l:'60′',n:'Sejam tanpa henti',d:'60 minit dalam satu aktiviti',v:s=>s.maxDur/60,goal:60,u:'min'},
-  {id:'hr1',g:'p',ic:'heart',l:'',n:'Pantau heart rate',d:'Satu aktiviti dengan monitor heart rate',v:s=>s.hr,goal:1},
-  {id:'k1k',g:'p',ic:'fire',l:'1K',n:'1,000 kcal',d:'Jumlah 1,000 kcal dibakar',v:s=>s.kcal,goal:1000,u:'kcal'},
-  {id:'k10k',g:'p',ic:'fire',l:'10K',n:'10,000 kcal',d:'Jumlah 10,000 kcal dibakar',v:s=>s.kcal,goal:10000,u:'kcal'}];
+  // ---- Aktiviti: jumlah, masa & konsistensi
+  {id:'n25',g:'a',t:1,ic:'star',l:'25',n:'25 aktiviti',d:'Selesaikan 25 aktiviti (sekurang-kurangnya 10 minit setiap satu)',v:s=>s.n,goal:25},
+  {id:'n100',g:'a',t:2,ic:'star',l:'100',n:'100 aktiviti',d:'Selesaikan 100 aktiviti',v:s=>s.n,goal:100},
+  {id:'n250',g:'a',t:2,ic:'star',l:'250',n:'250 aktiviti',d:'Selesaikan 250 aktiviti',v:s=>s.n,goal:250},
+  {id:'n500',g:'a',t:3,ic:'star',l:'500',n:'500 aktiviti',d:'Selesaikan 500 aktiviti',v:s=>s.n,goal:500},
+  {id:'h25',g:'a',t:1,ic:'clock',l:'25',n:'25 jam latihan',d:'Jumlah 25 jam latihan',v:s=>s.dur/3600,goal:25,u:'jam'},
+  {id:'h100',g:'a',t:2,ic:'clock',l:'100',n:'100 jam latihan',d:'Jumlah 100 jam latihan',v:s=>s.dur/3600,goal:100,u:'jam'},
+  {id:'h250',g:'a',t:2,ic:'clock',l:'250',n:'250 jam latihan',d:'Jumlah 250 jam latihan',v:s=>s.dur/3600,goal:250,u:'jam'},
+  {id:'h500',g:'a',t:3,ic:'clock',l:'500',n:'500 jam latihan',d:'Jumlah 500 jam latihan',v:s=>s.dur/3600,goal:500,u:'jam'},
+  {id:'s7',g:'a',t:1,ic:'fire',l:'7',n:'7 hari berturut',d:'Beraktiviti 7 hari berturut-turut tanpa cuti',v:s=>s.best,goal:7,u:'hari'},
+  {id:'s30',g:'a',t:2,ic:'fire',l:'30',n:'30 hari berturut',d:'Beraktiviti 30 hari berturut-turut tanpa cuti',v:s=>s.best,goal:30,u:'hari'},
+  {id:'s100',g:'a',t:3,ic:'fire',l:'100',n:'100 hari berturut',d:'Beraktiviti 100 hari berturut-turut tanpa cuti',v:s=>s.best,goal:100,u:'hari'},
+  {id:'w4',g:'a',t:1,ic:'cal',l:'4',n:'Disiplin 4 minggu',d:'Sekurang-kurangnya 3 aktiviti seminggu, 4 minggu berturut',v:s=>s.wk,goal:4,u:'minggu'},
+  {id:'w12',g:'a',t:2,ic:'cal',l:'12',n:'Disiplin 12 minggu',d:'Sekurang-kurangnya 3 aktiviti seminggu, 12 minggu berturut',v:s=>s.wk,goal:12,u:'minggu'},
+  {id:'w52',g:'a',t:3,ic:'cal',l:'52',n:'Setahun konsisten',d:'Sekurang-kurangnya 3 aktiviti seminggu, 52 minggu berturut',v:s=>s.wk,goal:52,u:'minggu'},
+  {id:'mo20',g:'a',t:2,ic:'cal',l:'20',n:'20 aktiviti sebulan',d:'20 aktiviti dalam satu bulan kalendar',v:s=>s.moN,goal:20},
+  // ---- Jarak
+  {id:'d10',g:'d',t:1,ic:'route',l:'10K',n:'10 km sekali jalan',d:'10 km dalam satu aktiviti',v:s=>s.maxDist,goal:10,u:'km'},
+  {id:'d21',g:'d',t:2,ic:'route',l:'21K',n:'Separuh maraton',d:'21.1 km dalam satu aktiviti',v:s=>s.maxDist,goal:21.1,u:'km'},
+  {id:'d42',g:'d',t:3,ic:'route',l:'42K',n:'Maraton',d:'42.2 km dalam satu aktiviti',v:s=>s.maxDist,goal:42.2,u:'km'},
+  {id:'m100',g:'d',t:2,ic:'route',l:'100',n:'100 km sebulan',d:'Jumlah 100 km dalam satu bulan kalendar',v:s=>s.moDist,goal:100,u:'km'},
+  {id:'m200',g:'d',t:3,ic:'route',l:'200',n:'200 km sebulan',d:'Jumlah 200 km dalam satu bulan kalendar',v:s=>s.moDist,goal:200,u:'km'},
+  {id:'t250',g:'d',t:1,ic:'route',l:'250',n:'250 km',d:'Jumlah jarak 250 km',v:s=>s.dist,goal:250,u:'km'},
+  {id:'t1000',g:'d',t:2,ic:'route',l:'1000',n:'1,000 km',d:'Jumlah jarak 1,000 km',v:s=>s.dist,goal:1000,u:'km'},
+  {id:'t2500',g:'d',t:3,ic:'route',l:'2500',n:'2,500 km',d:'Jumlah jarak 2,500 km',v:s=>s.dist,goal:2500,u:'km'},
+  // ---- Pendakian
+  {id:'e500',g:'m',t:2,ic:'mtn',l:'500',n:'Pendaki tegar',d:'Pendakian 500 m dalam satu aktiviti',v:s=>s.maxElev,goal:500,u:'m'},
+  {id:'e1000',g:'m',t:3,ic:'mtn',l:'1000',n:'Seribu meter',d:'Pendakian 1,000 m dalam satu aktiviti',v:s=>s.maxElev,goal:1000,u:'m'},
+  {id:'m4095',g:'m',t:1,ic:'mtn',l:'4 095',n:'Gunung Kinabalu 4095m',d:'Jumlah pendakian 4,095 m',v:s=>s.elev,goal:4095,u:'m'},
+  {id:'m5895',g:'m',t:1,ic:'mtn',l:'5 895',n:'Kilimanjaro 5895m',d:'Jumlah pendakian 5,895 m',v:s=>s.elev,goal:5895,u:'m'},
+  {id:'m8848',g:'m',t:2,ic:'mtn',l:'8 848',n:'Everest 8848m',d:'Jumlah pendakian 8,848 m',v:s=>s.elev,goal:8848,u:'m'},
+  {id:'m7s',g:'m',t:2,ic:'mtn',l:'7',n:'Tujuh Puncak',d:'Jumlah pendakian 43,312 m (tujuh puncak tertinggi benua)',v:s=>s.elev,goal:43312,u:'m'},
+  {id:'m100k',g:'m',t:3,ic:'mtn',l:'100K',n:'Ke sempadan angkasa',d:'Jumlah pendakian 100,000 m (garisan Kármán)',v:s=>s.elev,goal:100000,u:'m'},
+  // ---- Pencapaian & intensiti
+  {id:'p25',g:'p',t:1,ic:'check',l:'25',n:'25 program disiapkan',d:'Siapkan 25 program hingga tamat',v:s=>s.done,goal:25},
+  {id:'p100',g:'p',t:3,ic:'check',l:'100',n:'100 program disiapkan',d:'Siapkan 100 program hingga tamat',v:s=>s.done,goal:100},
+  {id:'l90',g:'p',t:1,ic:'clock',l:'90′',n:'90 minit tanpa henti',d:'90 minit dalam satu aktiviti',v:s=>s.maxDur/60,goal:90,u:'min'},
+  {id:'l120',g:'p',t:2,ic:'clock',l:'2j',n:'2 jam tanpa henti',d:'120 minit dalam satu aktiviti',v:s=>s.maxDur/60,goal:120,u:'min'},
+  {id:'f10',g:'p',t:2,ic:'bolt',l:'10',n:'Pelari pantas',d:'Purata speed 10 km/j atau lebih dalam aktiviti 30 minit ke atas',v:s=>s.fast30,goal:10,u:'km/j'},
+  {id:'f12',g:'p',t:3,ic:'bolt',l:'12',n:'Kilat',d:'Purata speed 12 km/j atau lebih sepanjang 10 km',v:s=>s.fast10k,goal:12,u:'km/j'},
+  {id:'i10',g:'p',t:2,ic:'mtn',l:'10%',n:'Raja bukit',d:'Purata incline 10% atau lebih dalam aktiviti 30 minit ke atas',v:s=>s.hill30,goal:10,u:'%'},
+  {id:'hr50',g:'p',t:2,ic:'heart',l:'50',n:'Jantung waja',d:'50 aktiviti dengan monitor heart rate',v:s=>s.hr,goal:50},
+  {id:'k25k',g:'p',t:1,ic:'fire',l:'25K',n:'25,000 kcal',d:'Jumlah 25,000 kcal dibakar',v:s=>s.kcal,goal:25000,u:'kcal'},
+  {id:'k100k',g:'p',t:3,ic:'fire',l:'100K',n:'100,000 kcal',d:'Jumlah 100,000 kcal dibakar',v:s=>s.kcal,goal:100000,u:'kcal'}];
+const TIER=['','Sukar','Sangat sukar','Legenda'];
+const MIN_ACT=600; // aktiviti < 10 minit tidak dikira untuk lencana
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function newStats(){return{n:0,dur:0,dist:0,elev:0,kcal:0,done:0,hr:0,maxDist:0,maxDur:0,days:[],best:0,un:{}}}
+const wkKey=t=>{const d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return dayKey(d)};
+function newStats(){return{v:2,n:0,dur:0,dist:0,elev:0,kcal:0,done:0,hr:0,maxDist:0,maxDur:0,maxElev:0,fast30:0,fast10k:0,hill30:0,dm:{},wm:{},mm:{},best:0,wk:0,moN:0,moDist:0,un:{}}}
 function bestStreak(days){let best=0,cur=0,prev=null;for(const k of days){const t=Date.parse(k+'T12:00:00');cur=prev!=null&&Math.round((t-prev)/864e5)===1?cur+1:1;prev=t;best=Math.max(best,cur)}return best}
+function bestWeeks(wm){let best=0,cur=0,prev=null;for(const k of Object.keys(wm).sort()){if(wm[k]<3){cur=0;prev=null;continue}const t=Date.parse(k+'T12:00:00');cur=prev!=null&&Math.round((t-prev)/864e5)===7?cur+1:1;prev=t;best=Math.max(best,cur)}return best}
+function badgeEval(s,at){const nw=[];BADGES.forEach(b=>{if(!s.un[b.id]&&b.v(s)>=b.goal-1e-9){s.un[b.id]=at;nw.push(b.id)}});return nw}
 /* tambah satu aktiviti ke statistik; pulangkan id lencana yang baru dibuka */
-function statAdd(s,a){s.n++;s.dur+=a.dur||0;s.dist+=a.dist||0;s.elev+=a.elev||0;s.kcal+=a.kcal||0;if(a.done)s.done++;if(a.avgHr>0)s.hr++;
-  s.maxDist=Math.max(s.maxDist,a.dist||0);s.maxDur=Math.max(s.maxDur,a.dur||0);
-  const k=dayKey(a.at);if(!s.days.includes(k)){s.days.push(k);s.days.sort()}s.best=bestStreak(s.days);
-  const nw=[];BADGES.forEach(b=>{if(!s.un[b.id]&&b.v(s)>=b.goal-1e-9){s.un[b.id]=a.at;nw.push(b.id)}});return nw}
+function statAdd(s,a){if((a.dur||0)<MIN_ACT)return[];
+  s.n++;s.dur+=a.dur||0;s.dist+=a.dist||0;s.elev+=a.elev||0;s.kcal+=a.kcal||0;if(a.done)s.done++;if(a.avgHr>0)s.hr++;
+  s.maxDist=Math.max(s.maxDist,a.dist||0);s.maxDur=Math.max(s.maxDur,a.dur||0);s.maxElev=Math.max(s.maxElev,a.elev||0);
+  if(a.dur>=1800){s.fast30=Math.max(s.fast30,a.avgSpd||0);s.hill30=Math.max(s.hill30,a.avgInc||0)}
+  if(a.dist>=10)s.fast10k=Math.max(s.fast10k,a.avgSpd||0);
+  const dk=dayKey(a.at),wk=wkKey(a.at),mk=dk.slice(0,7);
+  s.dm[dk]=1;s.wm[wk]=(s.wm[wk]||0)+1;const m=s.mm[mk]||(s.mm[mk]=[0,0]);m[0]++;m[1]+=a.dist||0;
+  s.best=Math.max(s.best,bestStreak(Object.keys(s.dm).sort()));s.wk=Math.max(s.wk,bestWeeks(s.wm));
+  s.moN=Math.max(s.moN,m[0]);s.moDist=Math.max(s.moDist,m[1]);
+  return badgeEval(s,a.at)}
 let ST=LS.get('tm.stats',null);
-if(!ST||typeof ST!=='object'||!ST.un){ST=newStats();[...H].sort((x,y)=>x.at-y.at).forEach(a=>statAdd(ST,a));LS.set('tm.stats',ST)}
+if(!ST||typeof ST!=='object'||ST.v!==2){const old=ST&&typeof ST==='object'?ST:null;
+  ST=newStats();[...H].sort((x,y)=>x.at-y.at).forEach(a=>statAdd(ST,a));
+  if(old)['dur','dist','elev','kcal'].forEach(k=>{ST[k]=Math.max(ST[k],+old[k]||0)}); // jumlah lama melebihi 60 rekod sejarah
+  badgeEval(ST,Date.now());LS.set('tm.stats',ST)}
 let bgSeq=0;
 function badgeSVG(b,on,sz=84){const[c1,c2]=BG[b.g],gid='bg'+b.id+'_'+(++bgSeq);
   const I={star:'<path d="M50 30l3.5 7 7.7 1.1-5.6 5.4 1.3 7.7L50 47.6l-6.9 3.6 1.3-7.7-5.6-5.4 7.7-1.1z"/>',
@@ -1067,10 +1097,12 @@ function badgeSVG(b,on,sz=84){const[c1,c2]=BG[b.g],gid='bg'+b.id+'_'+(++bgSeq);
     route:'<path d="M40 48c0-6 8-4 8-10s-8-4-8-9" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 3"/><circle cx="58" cy="30" r="3.5"/><circle cx="40" cy="49" r="2.5"/>',
     mtn:'<path d="M36 48l9-14 5 7 3-4 9 11z"/><path d="M50 26v8M50 26l5 2-5 2" fill="none" stroke-width="1.8"/>',
     check:'<path d="M41 40l6 6 12-13" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',
-    heart:'<path d="M50 52s-12-7-12-15a6.5 6.5 0 0 1 12-3.5A6.5 6.5 0 0 1 62 37c0 8-12 15-12 15z"/>'}[b.ic];
+    heart:'<path d="M50 52s-12-7-12-15a6.5 6.5 0 0 1 12-3.5A6.5 6.5 0 0 1 62 37c0 8-12 15-12 15z"/>',
+    cal:'<rect x="40" y="31" width="20" height="18" rx="2.5" fill="none" stroke-width="2.6"/><path d="M40 37h20M45 28v5M55 28v5" fill="none" stroke-width="2.6" stroke-linecap="round"/>',
+    bolt:'<path d="M53 27l-12 15h8l-3 11 12-16h-8z"/>'}[b.ic];
   const ink=on?'#1c1411':'#7d6a5c',big=!b.l;
   return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
-  ${on?`<circle cx="50" cy="50" r="48" fill="#33261f"/>`:`<circle cx="50" cy="50" r="47" fill="none" stroke="#4b3b31" stroke-width="1.6" stroke-dasharray="4 4"/>`}
+  ${on?`<circle cx="50" cy="50" r="48" fill="#33261f"/>${b.t===3?'<circle cx="50" cy="50" r="46.5" fill="none" stroke="#ffd36b" stroke-width="3"/>':''}`:b.t===3?`<circle cx="50" cy="50" r="47" fill="none" stroke="#7a6326" stroke-width="1.6" stroke-dasharray="4 4"/>`:`<circle cx="50" cy="50" r="47" fill="none" stroke="#4b3b31" stroke-width="1.6" stroke-dasharray="4 4"/>`}
   <path d="M50 11l32 11v27c0 19-14 31-32 39-18-8-32-20-32-39V22z" fill="${on?c1:'#3a2c24'}" opacity="${on?.45:1}"/>
   <path d="M50 17l26 9v23c0 15-11 25-26 32-15-7-26-17-26-32V26z" fill="${on?`url(#${gid})`:'#4b3b31'}"/>
   <g fill="${ink}" stroke="${ink}" stroke-width="0" ${big?'transform="translate(50 46) scale(1.5) translate(-50 -41)"':''}>${I}</g>
@@ -1079,9 +1111,9 @@ function bProg(b){return clamp(b.v(ST)/b.goal,0,1)}
 function renderBadges(){const n=Object.keys(ST.un).length;$('#bdgN').textContent=n;$('#bdgHead').innerHTML=`<b>${n}</b> / ${BADGES.length} lencana dibuka`;
   $('#badgeList').innerHTML=Object.keys(BGRP).map(g=>`<div class="card bgrp"><h3>${BGRP[g]}</h3><div class="bgrid">${BADGES.filter(b=>b.g===g).map(b=>{const on=!!ST.un[b.id],p=bProg(b);
     return `<button class="bdg${on?' on':''}" data-b="${b.id}">${badgeSVG(b,on)}${!on&&p>0?`<i class="bpr"><i style="width:${Math.round(p*100)}%"></i></i>`:''}<span>${esc(b.n)}</span></button>`}).join('')}</div></div>`).join('')}
-function fmtBV(v,b){return b.u==='km'?v.toFixed(1):b.u==='jam'?v.toFixed(1):Math.floor(v).toLocaleString('ms-MY')}
+function fmtBV(v,b){return b.u==='km'?v.toFixed(1):b.u==='jam'||b.u==='km/j'||b.u==='%'?v.toFixed(1):Math.floor(v).toLocaleString('ms-MY')}
 function badgeInfo(id){const b=BADGES.find(x=>x.id===id);if(!b)return;const on=ST.un[b.id],v=Math.min(b.v(ST),b.goal);
-  ask(b.n,`<div class="binfo">${badgeSVG(b,!!on,120)}<p>${esc(b.d)}</p>${on?`<p class="ok">✓ Dibuka ${esc(fmtDate(on))}</p>`:
+  ask(b.n,`<div class="binfo">${badgeSVG(b,!!on,120)}<p class="btier t${b.t}">${TIER[b.t]}</p><p>${esc(b.d)}</p>${on?`<p class="ok">✓ Dibuka ${esc(fmtDate(on))}</p>`:
     `<div class="bpr big"><i style="width:${Math.round(bProg(b)*100)}%"></i></div><p class="mut">${fmtBV(v,b)} / ${fmtBV(b.goal,b)}${b.u?' '+b.u:''}</p>`}</div>`,'Tutup',null)}
 $('#badgeList').addEventListener('click',e=>{const c=e.target.closest('[data-b]');if(c)badgeInfo(c.dataset.b)});
 function histTab(t){$$('#histTabs button').forEach(b=>b.classList.toggle('act',b.dataset.ht===t));$('#histList').hidden=t!=='list';$('#badgeWrap').hidden=t!=='badge';if(t==='badge')renderBadges()}
