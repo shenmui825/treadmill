@@ -157,6 +157,7 @@ select.sel{width:100%;background:var(--bg2);border:1px solid var(--line);border-
 .toast button{background:none;border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:5px 10px;font-weight:700}
 /* settings */
 .fr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.frr{flex-wrap:wrap}.fr.frr>label{flex:1 1 100%}.rng{display:flex;align-items:center;gap:12px;flex:1 1 200px}.rng input{flex:1;accent-color:var(--acc);height:28px;margin:0}.rng b{min-width:34px;text-align:right;color:var(--acc);font-variant-numeric:tabular-nums}
 .fr:last-child{border-bottom:0}
 .fr label{flex:1}.fr label small{display:block;color:var(--mut);font-size:12px}
 .fr input[type=text],.fr select{width:120px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;text-align:center}
@@ -270,7 +271,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 <header>
   <h1>Program <span>Treadmill</span></h1>
   <button class="chip" id="chipTM"><i></i><span>Treadmill</span></button>
-  <button class="chip" id="chipHR"><i></i><span>Nadi</span></button>
+  <button class="chip" id="chipHR"><i></i><span>Heart rate</span></button>
 </header>
 
 <main>
@@ -289,7 +290,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="chart" id="edChart"></div>
     <div class="legend" id="edLegend"></div>
     <div class="stats" id="edStats"></div>
-    <div class="seghead"><span></span><span>#</span><span>Minit</span><span>km/j</span><span>Tanjakan %</span><span></span><span></span></div>
+    <div class="seghead"><span></span><span>#</span><span>Minit</span><span>km/j</span><span>Incline %</span><span></span><span></span></div>
     <div id="segList"></div>
     <button id="segAdd" class="btn wide">+ Tambah segmen</button>
     <p class="mut small">Seret ⋮⋮ untuk susun semula. ⧉ duplikasi segmen. Perubahan disimpan automatik.</p>
@@ -306,7 +307,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="stats" id="idleStats"></div>
     <div class="card conn" style="margin-top:12px" hidden>
       <div class="line"><i class="dotc" id="iTMd"></i><div><b>Treadmill</b><div class="mut small" id="iTM">Tidak bersambung</div></div><button class="btn" id="iTMbtn">Sambung</button></div>
-      <div class="line"><i class="dotc" id="iHRd"></i><div><b>Monitor nadi</b><div class="mut small" id="iHR">Tidak bersambung</div></div><button class="btn" id="iHRbtn">Sambung</button></div>
+      <div class="line"><i class="dotc" id="iHRd"></i><div><b>Monitor heart rate</b><div class="mut small" id="iHR">Tidak bersambung</div></div><button class="btn" id="iHRbtn">Sambung</button></div>
       <div class="mode" id="iMode"></div>
     </div>
     <button id="runStart" class="btn acc xl wide">▶ Mula larian</button>
@@ -322,17 +323,17 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     </div>
     <div class="next" id="rNext"></div>
     <div class="grid">
-      <div class="tile main" id="tSpd"><span>Laju km/j</span><b id="rSpd">0.0</b><small id="rSpdT"></small></div>
-      <div class="tile main" id="tInc"><span>Tanjakan %</span><b id="rInc">0</b><small id="rIncT"></small></div>
-      <div class="tile" id="tHr"><span>Nadi bpm</span><b id="rHr">--</b><small id="rHrT"></small></div>
+      <div class="tile main" id="tSpd"><span>Speed km/j</span><b id="rSpd">0.0</b><small id="rSpdT"></small></div>
+      <div class="tile main" id="tInc"><span>Incline %</span><b id="rInc">0</b><small id="rIncT"></small></div>
+      <div class="tile" id="tHr"><span>Heart rate bpm</span><b id="rHr">--</b><small id="rHrT"></small></div>
       <div class="tile"><span>Jarak km</span><b id="rDist">0.00</b><small id="rDistT"></small></div>
       <div class="tile"><span>Kalori kcal</span><b id="rKcal">0</b><small id="rKcalT">anggaran</small></div>
       <div class="tile"><span>Mod</span><b class="s" id="rMode">Panduan</b><small id="rModeT"></small></div>
     </div>
     <div class="chart run" id="runChart"></div>
     <div class="adj">
-      <div><span>Laju <b id="rSo"></b></span><button data-adj="s-" aria-label="Kurangkan laju">−</button><button data-adj="s+" aria-label="Tambah laju">+</button></div>
-      <div><span>Tanjakan <b id="rIo"></b></span><button data-adj="i-" aria-label="Kurangkan tanjakan">−</button><button data-adj="i+" aria-label="Tambah tanjakan">+</button></div>
+      <div><span>Speed <b id="rSo"></b></span><button data-adj="s-" aria-label="Kurangkan speed">−</button><button data-adj="s+" aria-label="Tambah speed">+</button></div>
+      <div><span>Incline <b id="rIo"></b></span><button data-adj="i-" aria-label="Kurangkan incline">−</button><button data-adj="i+" aria-label="Tambah incline">+</button></div>
     </div>
     <div class="ctrl"><button id="rPause" class="btn xl">❚❚ Jeda</button><button id="rEnd" class="btn danger xl">■ Tamat</button></div>
     <div class="skip"><button id="rPrev" class="btn ghost">⏮ Sebelum</button><button id="rRot" class="btn ghost">⟳ Landskap</button><button id="rNextB" class="btn ghost">Seterusnya ⏭</button></div>
@@ -356,34 +357,35 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div id="btOff" class="note bad" hidden><b>Bluetooth telefon tertutup.</b> Leret ke bawah dari atas skrin dan tekan ikon <b>Bluetooth</b> untuk menghidupkannya. Butang akan kembali ke “Sambung” sendiri.</div>
     <div class="line"><i class="dotc" id="sTMd"></i><div><b>Treadmill (FTMS)</b><div class="mut small" id="sTM">Tidak bersambung</div></div></div>
     <div class="btns"><button id="tmCon" class="btn acc">Sambung treadmill</button><button id="tmConAll" class="btn">Semua peranti</button><button id="tmOff" class="btn ghost">Putus</button></div>
-    <div class="line" style="margin-top:8px"><i class="dotc" id="sHRd"></i><div><b>Monitor nadi</b><div class="mut small" id="sHR">Tidak bersambung</div></div></div>
-    <div class="btns"><button id="hrCon" class="btn acc">Sambung monitor nadi</button><button id="hrOff" class="btn ghost">Putus</button></div>
+    <div class="line" style="margin-top:8px"><i class="dotc" id="sHRd"></i><div><b>Monitor heart rate</b><div class="mut small" id="sHR">Tidak bersambung</div></div></div>
+    <div class="btns"><button id="hrCon" class="btn acc">Sambung monitor heart rate</button><button id="hrOff" class="btn ghost">Putus</button></div>
     <p class="mut small">Jika treadmill tak muncul, tekan <b>Semua peranti</b>. Tutup app lain (Zwift, Kinomap, app Johnson) yang mungkin sedang bersambung, dan hidupkan Bluetooth serta Lokasi/Peranti berdekatan pada telefon.</p>
   </div>
 
   <div class="card">
     <h2>Larian</h2>
     <div class="fr"><label>Nama<small>Dipaparkan pada ringkasan aktiviti</small></label><input type="text" data-set="uname" maxlength="40"></div>
-    <div class="fr"><label>Umur<small>Nadi maks (Tanaka) = 208 − 0.7 × umur</small></label><input type="text" inputmode="numeric" data-set="age" data-num min="10" max="100"></div>
-    <div class="fr"><label>Nadi rehat (bpm)<small>Ukur pagi selepas bangun tidur. 0 = tidak diketahui (Karvonen tidak digunakan)</small></label><input type="text" inputmode="numeric" data-set="hrRest" data-num min="0" max="120"></div>
-    <div class="btns" style="margin-top:0"><button id="hrRestNow" class="btn ghost">Guna nadi semasa sebagai nadi rehat</button></div>
-    <div class="fr"><label>Nadi maks sendiri (bpm)<small>Jika pernah diukur. 0 = guna formula Tanaka</small></label><input type="text" inputmode="numeric" data-set="hrMaxOwn" data-num min="0" max="230"></div>
-    <div class="fr"><label>Amaran nadi<small>Bunyi, getar &amp; banner merah bila nadi melepasi had</small></label><span class="sw"><input type="checkbox" data-set="hrWarn"><i></i></span></div>
-    <div class="fr"><label>Had amaran<small>Peratus daripada nadi maksimum</small></label><select data-set="hrPct" data-num>
+    <div class="fr"><label>Umur<small>Heart rate maks (Tanaka) = 208 − 0.7 × umur</small></label><input type="text" inputmode="numeric" data-set="age" data-num min="10" max="100"></div>
+    <div class="fr"><label>Heart rate rehat (bpm)<small>Ukur pagi selepas bangun tidur. 0 = tidak diketahui (Karvonen tidak digunakan)</small></label><input type="text" inputmode="numeric" data-set="hrRest" data-num min="0" max="120"></div>
+    <div class="btns" style="margin-top:0"><button id="hrRestNow" class="btn ghost">Guna heart rate semasa sebagai heart rate rehat</button></div>
+    <div class="fr"><label>Heart rate maks sendiri (bpm)<small>Jika pernah diukur. 0 = guna formula Tanaka</small></label><input type="text" inputmode="numeric" data-set="hrMaxOwn" data-num min="0" max="230"></div>
+    <div class="fr"><label>Amaran heart rate<small>Bunyi, getar &amp; banner merah bila heart rate melepasi had</small></label><span class="sw"><input type="checkbox" data-set="hrWarn"><i></i></span></div>
+    <div class="fr"><label>Had amaran<small>Peratus daripada heart rate maksimum</small></label><select data-set="hrPct" data-num>
       <option value="70">70% (ringan)</option><option value="75">75%</option><option value="80">80% (sederhana)</option><option value="85">85% (lasak)</option><option value="90">90% (sangat lasak)</option></select></div>
     <div class="note" id="hrInfo"></div>
     <div class="fr"><label>Berat badan (kg)<small>Untuk anggaran kalori</small></label><input type="text" inputmode="decimal" data-set="weight" data-num min="30" max="250"></div>
-    <div class="fr"><label>Jantina<small>Untuk kalori berasaskan nadi</small></label><select data-set="sex"><option value="m">Lelaki</option><option value="f">Perempuan</option></select></div>
+    <div class="fr"><label>Jantina<small>Untuk kalori berasaskan heart rate</small></label><select data-set="sex"><option value="m">Lelaki</option><option value="f">Perempuan</option></select></div>
     <div class="fr"><label>Mod kawalan<small>Auto: kawal treadmill jika ia benarkan, jika tidak jatuh balik ke panduan</small></label>
       <select data-set="mode"><option value="auto">Auto</option><option value="guide">Panduan sahaja</option></select></div>
-    <div class="fr"><label>Langkah laras laju</label><select data-set="spdStep" data-num><option value="0.1">0.1 km/j</option><option value="0.2">0.2 km/j</option><option value="0.5">0.5 km/j</option><option value="1">1.0 km/j</option></select></div>
-    <div class="fr"><label>Langkah laras tanjakan</label><select data-set="incStep" data-num><option value="0.5">0.5 %</option><option value="1">1 %</option></select></div>
-    <div class="fr"><label>Laju maksimum (km/j)<small>Horizon 7.0AT: 0.8–19</small></label><input type="text" inputmode="decimal" data-set="maxSpeed" data-num min="3" max="25"></div>
-    <div class="fr"><label>Tanjakan maksimum (%)<small>Horizon 7.0AT: 0–15</small></label><input type="text" inputmode="decimal" data-set="maxIncline" data-num min="1" max="30"></div>
+    <div class="fr"><label>Langkah laras speed</label><select data-set="spdStep" data-num><option value="0.1">0.1 km/j</option><option value="0.2">0.2 km/j</option><option value="0.5">0.5 km/j</option><option value="1">1.0 km/j</option></select></div>
+    <div class="fr"><label>Langkah laras incline</label><select data-set="incStep" data-num><option value="0.5">0.5 %</option><option value="1">1 %</option></select></div>
+    <div class="fr"><label>Speed maksimum (km/j)<small>Horizon 7.0AT: 0.8–19</small></label><input type="text" inputmode="decimal" data-set="maxSpeed" data-num min="3" max="25"></div>
+    <div class="fr"><label>Incline maksimum (%)<small>Horizon 7.0AT: 0–15</small></label><input type="text" inputmode="decimal" data-set="maxIncline" data-num min="1" max="30"></div>
     <div class="fr"><label>Bunyi</label><span class="sw"><input type="checkbox" data-set="sound"><i></i></span></div>
     <div class="fr"><label>Getaran</label><span class="sw"><input type="checkbox" data-set="vibrate"><i></i></span></div>
+    <div class="fr frr"><label>Kiraan detik mula larian<small>Saat sebelum larian bermula selepas tekan Mula larian (0 = terus mula)</small></label><div class="rng"><input type="range" min="0" max="10" step="1" data-set="startCd" data-num aria-label="Kiraan detik mula larian"><b id="startCdV"></b></div></div>
     <div class="fr"><label>Kiraan detik 3‑2‑1<small>Bip sebelum tukar segmen</small></label><span class="sw"><input type="checkbox" data-set="countdown"><i></i></span></div>
-    <div class="fr"><label>Suara<small>Sebut laju &amp; tanjakan baharu (jika telefon ada suara Melayu)</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
+    <div class="fr"><label>Suara<small>Sebut speed &amp; incline baharu (jika telefon ada suara Melayu)</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
     <div class="fr"><label>Bunyi klik butang<small>Bunyi “klik” ringkas setiap kali butang ditekan</small></label><span class="sw"><input type="checkbox" data-set="clickSnd"><i></i></span></div>
     <div class="fr"><label>Putaran pantas<small>Skrin bertukar potret/landskap dengan sedikit condong sahaja (app yang dipasang)</small></label><span class="sw"><input type="checkbox" data-set="fastRot"><i></i></span></div>
     <div class="btns"><button id="testSnd" class="btn ghost">Uji bunyi</button></div>
@@ -391,7 +393,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
   <div class="card" id="diag">
     <h2>Diagnostik treadmill</h2>
-    <p class="mut small">Semak service dan characteristic yang treadmill dedahkan, dan sama ada ia benarkan kawalan (laju/tanjakan) atau baca sahaja.</p>
+    <p class="mut small">Semak service dan characteristic yang treadmill dedahkan, dan sama ada ia benarkan kawalan (speed/incline) atau baca sahaja.</p>
     <div class="btns"><button id="dScan" class="btn acc">Imbas treadmill</button><button id="dScanAll" class="btn">Imbas semua peranti</button></div>
     <div id="dVerdict"></div>
     <ul class="ck" id="dChecks"></ul>
@@ -402,10 +404,10 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="note warn">⚠ Ujian bertanda kuning boleh menggerakkan tali sawat. Berdiri di atas rel sisi dan pastikan kunci keselamatan terpasang.</div>
     <div class="tests">
       <button class="btn" data-t="ctrl">Minta kawalan (0x00)</button>
-      <button class="btn" data-t="inc1">Set tanjakan 1% (0x03)</button>
-      <button class="btn" data-t="inc0">Set tanjakan 0% (0x03)</button>
+      <button class="btn" data-t="inc1">Set incline 1% (0x03)</button>
+      <button class="btn" data-t="inc0">Set incline 0% (0x03)</button>
       <button class="btn w" data-t="start">Mula (0x07)</button>
-      <button class="btn w" data-t="spd">Set laju 2 km/j (0x02)</button>
+      <button class="btn w" data-t="spd">Set speed 2 km/j (0x02)</button>
       <button class="btn" data-t="stop">Henti (0x08)</button>
     </div>
 
@@ -457,7 +459,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-17'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-18'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -474,7 +476,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false,fastRot:true,sex:'m',clickSnd:true};
+const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,startCd:3,voice:false,fastRot:true,sex:'m',clickSnd:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -497,12 +499,12 @@ const inclLim=()=>({min:Math.max(0,TM.incRange?TM.incRange.min:0),max:Math.min(S
 function kcalMin(kmh,grade,kg){ // ACSM, kcal/min
   if(kmh<0.5)return 0;const m=kmh*1000/60,g=Math.max(0,grade)/100;
   const vo2=kmh<=7?3.5+0.1*m+1.8*m*g:3.5+0.2*m+0.9*m*g;return vo2*kg/1000*5}
-/* Kalori berasaskan nadi (Keytel 2005), kcal/min; null bila nadi tiada/terlalu rendah */
+/* Kalori berasaskan heart rate (Keytel 2005), kcal/min; null bila heart rate tiada/terlalu rendah */
 function kcalHrMin(hr,kg,age,sex){if(!hr||hr<90)return null;const v=sex==='f'?(-20.4022+0.4472*hr-0.1263*kg+0.074*age):(-55.0969+0.6309*hr+0.1988*kg+0.2017*age);return v>0?v/4.184:null}
 function progStats(p){let sec=0,dist=0,kcal=0;for(const s of p.segs){sec+=s.min*60;dist+=s.speed*s.min/60;kcal+=kcalMin(s.speed,s.incl,S.weight)*s.min}return{sec,dist,kcal:Math.round(kcal),avg:sec?dist/(sec/3600):0}}
 function statsHTML(p){const t=progStats(p);return `<span><b>${fmtT(t.sec)}</b> masa</span><span><b>${t.dist.toFixed(2)}</b> km</span><span><b>~${t.kcal}</b> kcal</span><span><b>${t.avg.toFixed(1)}</b> km/j purata</span><span><b>${p.segs.length}</b> segmen</span>`}
 function inclColor(v){if(v<=0)return '#8a7767';const t=clamp(v/(S.maxIncline||15),0,1);return `hsl(${(46-44*t).toFixed(0)},95%,${(63-13*t).toFixed(0)}%)`}
-function legendHTML(){const st=[0.01,.25,.5,.75,1].map(t=>inclColor(t*S.maxIncline)).join(',');return `<span>Warna = tanjakan</span><span>0%</span><i style="background:linear-gradient(90deg,#8a7767 0 8%,${st})"></i><span>${S.maxIncline}%</span>`}
+function legendHTML(){const st=[0.01,.25,.5,.75,1].map(t=>inclColor(t*S.maxIncline)).join(',');return `<span>Warna = incline</span><span>0%</span><i style="background:linear-gradient(90deg,#8a7767 0 8%,${st})"></i><span>${S.maxIncline}%</span>`}
 function chartHTML(segs,o={}){
   const mx=Math.max(6,...segs.map(s=>s.speed));const tot=segs.reduce((a,s)=>a+s.min,0)||1;
   return segs.map((s,i)=>`<div class="bar" style="flex:${s.min} 1 0"><div class="fill" style="height:${clamp(s.speed/mx*100,4,100)}%;background:${inclColor(s.incl)}">${o.labels&&s.min/tot>.06?`<em>${s.speed.toFixed(1)}</em>`:''}</div></div>`).join('')+(o.pos?'<div class="pos"></div>':'')}
@@ -542,8 +544,8 @@ function ask(title,body,ok='OK',cancel='Batal',danger=false){if(modalDone)modalD
   modalDone=v=>{$('#modal').hidden=true;modalDone=null;res(v)};bo.onclick=()=>modalDone&&modalDone(true);bc.onclick=()=>modalDone&&modalDone(false)})}
 let flashT=null;
 function flash(top,main,sub,guide){const f=$('#flash');f.innerHTML=`<small>${esc(top)}</small><b>${esc(main)}</b>${sub?`<span>${esc(sub)}</span>`:''}`;f.className='flash'+(guide==='hr'?' hr':guide?' guide':'');f.hidden=false;clearTimeout(flashT);flashT=setTimeout(()=>f.hidden=true,guide?7000:3500)}
-/* heart-rate: HRmax = nadi maks sendiri, atau Tanaka (208 - 0.7 x umur);
-   had/zon = Karvonen jika nadi rehat diisi: rehat + (HRmax - rehat) x %, jika tidak HRmax x % */
+/* heart-rate: HRmax = heart rate maks sendiri, atau Tanaka (208 - 0.7 x umur);
+   had/zon = Karvonen jika heart rate rehat diisi: rehat + (HRmax - rehat) x %, jika tidak HRmax x % */
 const hrOwn=()=>{const v=+S.hrMaxOwn||0;return v>=100?v:0};
 const hrRest=()=>{const v=+S.hrRest||0;return v>=30&&v<hrMaxAge()-20?v:0};
 const hrMaxAge=()=>hrOwn()||Math.round(208-0.7*clamp(+S.age||35,10,100));
@@ -552,8 +554,8 @@ const hrLimit=()=>hrAt((+S.hrPct||85)/100);
 const ZN=[{n:'Zon 1 · Pemanasan',c:'#8fb3c9'},{n:'Zon 2 · Bakar lemak',c:'#58c98a'},{n:'Zon 3 · Aerobik',c:'#ffc24d'},{n:'Zon 4 · Anaerobik',c:'#ff8a2b'},{n:'Zon 5 · Maksimum',c:'#ff5b4d'}];
 function hrZone(b){return b<hrAt(.6)?0:b<hrAt(.7)?1:b<hrAt(.8)?2:b<hrAt(.9)?3:4}
 function renderHrInfo(){const m=hrMaxAge(),l=hrLimit(),r=hrRest(),z=[.5,.6,.7,.8,.9].map(hrAt);
-  const how=`${hrOwn()?'Nadi maks: nilai sendiri':`Nadi maks: Tanaka 208 − 0.7 × ${S.age}`} · ${r?`Had: Karvonen (rehat ${r} bpm)`:'Had: % nadi maks (isi nadi rehat untuk Karvonen)'}`;
-  $('#hrInfo').innerHTML=`Nadi maksimum: <b>${m} bpm</b> · Amaran pada <b>${l} bpm</b>${S.hrWarn?'':' <span class="mut">(amaran dimatikan)</span>'}
+  const how=`${hrOwn()?'Heart rate maks: nilai sendiri':`Heart rate maks: Tanaka 208 − 0.7 × ${S.age}`} · ${r?`Had: Karvonen (rehat ${r} bpm)`:'Had: % heart rate maks (isi heart rate rehat untuk Karvonen)'}`;
+  $('#hrInfo').innerHTML=`Heart rate maksimum: <b>${m} bpm</b> · Amaran pada <b>${l} bpm</b>${S.hrWarn?'':' <span class="mut">(amaran dimatikan)</span>'}
   <div class="mut small" style="margin-top:3px">${how}</div>
   <div class="zb">${ZN.map(x=>`<i style="background:${x.c}"></i>`).join('')}</div><div class="zl">${z.map(v=>`<span>${v}</span>`).join('')}<span>${m}</span></div>
   <div class="mut small" style="margin-top:4px">Z1 50–60% · Z2 60–70% · Z3 70–80% · Z4 80–90% · Z5 90–100%</div>`}
@@ -588,8 +590,8 @@ function renderEdChart(){const p=edProg();$('#edChart').innerHTML=chartHTML(p.se
 function renderSegList(){const p=edProg();$('#segList').innerHTML=p.segs.map((s,i)=>`<div class="seg" data-id="${s.id}" style="--c:${inclColor(s.incl)}">
   <span class="handle" title="Seret untuk susun">⋮⋮</span><span class="num">${i+1}</span>
   <input data-k="min" inputmode="decimal" enterkeyhint="next" value="${s.min}" aria-label="Minit segmen ${i+1}">
-  <input data-k="speed" inputmode="decimal" enterkeyhint="next" value="${s.speed}" aria-label="Laju segmen ${i+1}">
-  <input data-k="incl" inputmode="decimal" enterkeyhint="next" value="${s.incl}" aria-label="Tanjakan segmen ${i+1}">
+  <input data-k="speed" inputmode="decimal" enterkeyhint="next" value="${s.speed}" aria-label="Speed segmen ${i+1}">
+  <input data-k="incl" inputmode="decimal" enterkeyhint="next" value="${s.incl}" aria-label="Incline segmen ${i+1}">
   <button class="ico" data-a="dup" title="Duplikasi segmen" aria-label="Duplikasi segmen ${i+1}">⧉</button>
   <button class="ico del" data-a="del" title="Padam segmen" aria-label="Padam segmen ${i+1}">✕</button></div>`).join('')}
 function normSeg(k,v){if(k==='min')return clamp(r2(v),0.1,600);if(k==='speed')return clamp(r1(v),0.5,S.maxSpeed);return clamp(r1(v),0,S.maxIncline)}
@@ -641,7 +643,7 @@ const TM={dev:null,state:'off',ctrl:'unknown',ctrlWhy:'',cp:null,td:null,busy:fa
   feat:null,spdRange:null,incRange:null,canSpd:null,canInc:null,spd:null,spdAt:0,inc:null,incAt:0,dist:null,kcal:null,hr:null,hrAt:0,el:null,raw:'',flags:0,dataAt:0};
 const CPR={1:'Berjaya',2:'Op code tidak disokong',3:'Parameter tidak sah',4:'Operasi gagal',5:'Kawalan tidak dibenarkan','-1':'Tiada jawapan (tamat masa)','-2':'Sambungan terputus','-3':'Control Point tiada','-4':'Tulis gagal'};
 const cpText=r=>(CPR[r.code]||('Kod '+r.code))+(r.err?` (${r.err})`:'');
-const FMS={1:'Reset',2:'Dihentikan/dijeda',3:'Dihentikan oleh kunci keselamatan',4:'Dimulakan/disambung',5:'Sasaran laju berubah',6:'Sasaran tanjakan berubah',0xFF:'Kebenaran kawalan hilang'};
+const FMS={1:'Reset',2:'Dihentikan/dijeda',3:'Dihentikan oleh kunci keselamatan',4:'Dimulakan/disambung',5:'Sasaran speed berubah',6:'Sasaran incline berubah',0xFF:'Kebenaran kawalan hilang'};
 function setTM(st){TM.state=st;renderConn()}
 let BTON=null;
 function btGuard(){if(BTON!==false)return true;const b=$('#btOff');b.hidden=false;b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');buzz(60);toast('Hidupkan Bluetooth telefon dahulu','warn');return false}
@@ -758,18 +760,18 @@ async function connectHR(){
   try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:[0x180d]}]});
     if(HR.dev&&HR.dev!==dev)disconnectHR(true);HR.dev=dev;HR.userOff=false;HR.retry=0;
     if(!dev._hrL){dev.addEventListener('gattserverdisconnected',onHRLost);dev._hrL=1}
-    await setupHR();toast('Monitor nadi bersambung','ok')}
-  catch(e){const m=btErr(e);if(m)toast('Gagal sambung monitor nadi: '+m,'bad');if(HR.state==='connecting')setHR('off')}}
+    await setupHR();toast('Monitor heart rate bersambung','ok')}
+  catch(e){const m=btErr(e);if(m)toast('Gagal sambung monitor heart rate: '+m,'bad');if(HR.state==='connecting')setHR('off')}}
 async function setupHR(){if(HR.busy)return;HR.busy=true;try{setHR('connecting');const srv=await withTimeout(HR.dev.gatt.connect(),15000,'Tamat masa');
   const c=await (await srv.getPrimaryService(0x180d)).getCharacteristic(0x2a37);if(!LST.has(c)){c.addEventListener('characteristicvaluechanged',onHRM);LST.add(c)}
   await c.startNotifications();HR.retry=0;setHR('on');LS.set('tm.btHR',{id:HR.dev.id,name:HR.dev.name||''})}finally{HR.busy=false}}
 function onHRM(e){const dv=e.target.value;const f=dv.getUint8(0);HR.bpm=f&1?dv.getUint16(1,true):dv.getUint8(1);HR.at=Date.now();
   if(view!=='run')$('#chipHR span').textContent=HR.bpm+' bpm'}
-function onHRLost(e){if(e&&e.target!==HR.dev)return;if(HR.userOff){setHR('off');return}setHR('lost');toast('Monitor nadi terputus. Cuba sambung semula…','warn');scheduleHRRetry()}
-function scheduleHRRetry(){clearTimeout(HR.retryT);if(HR.retry>=(run?40:6)){setHR('off');toast('Gagal sambung semula monitor nadi','bad');return}
+function onHRLost(e){if(e&&e.target!==HR.dev)return;if(HR.userOff){setHR('off');return}setHR('lost');toast('Monitor heart rate terputus. Cuba sambung semula…','warn');scheduleHRRetry()}
+function scheduleHRRetry(){clearTimeout(HR.retryT);if(HR.retry>=(run?40:6)){setHR('off');toast('Gagal sambung semula monitor heart rate','bad');return}
   const d=Math.min(15000,1000*2**HR.retry);HR.retry++;
-  HR.retryT=setTimeout(async()=>{if(HR.userOff||!HR.dev)return;try{await setupHR();toast('Monitor nadi disambung semula ✓','ok')}catch(e){if(!HR.userOff){setHR('lost');scheduleHRRetry()}}},d)}
-function disconnectHR(silent){HR.userOff=true;clearTimeout(HR.retryT);try{HR.dev&&HR.dev.gatt.connected&&HR.dev.gatt.disconnect()}catch(e){}setHR('off');if(!silent){LS.del('tm.btHR');toast('Monitor nadi diputuskan')}}
+  HR.retryT=setTimeout(async()=>{if(HR.userOff||!HR.dev)return;try{await setupHR();toast('Monitor heart rate disambung semula ✓','ok')}catch(e){if(!HR.userOff){setHR('lost');scheduleHRRetry()}}},d)}
+function disconnectHR(silent){HR.userOff=true;clearTimeout(HR.retryT);try{HR.dev&&HR.dev.gatt.connected&&HR.dev.gatt.disconnect()}catch(e){}setHR('off');if(!silent){LS.del('tm.btHR');toast('Monitor heart rate diputuskan')}}
 function curHR(){const n=Date.now();if(HR.state==='on'&&n-HR.at<5000)return HR.bpm;if(TM.state==='on'&&TM.hr&&n-TM.hrAt<5000)return TM.hr;return null}
 
 /* ============================== CONNECTION UI ============================== */
@@ -780,14 +782,14 @@ const stCls=s=>({on:'on',connecting:'busy',lost:'lost'}[s]||'');
 function renderConn(){
   const tc=stCls(TM.state),hc=stCls(HR.state);
   $('#chipTM').className='chip '+tc;$('#chipTM span').textContent=TM.state==='on'?(controlling()?'Kawal':'Baca'):TM.state==='lost'?'Terputus':TM.state==='connecting'?'…':'Treadmill';
-  $('#chipHR').className='chip '+hc;$('#chipHR span').textContent=HR.state==='on'&&HR.bpm?HR.bpm+' bpm':HR.state==='lost'?'Terputus':'Nadi';
+  $('#chipHR').className='chip '+hc;$('#chipHR span').textContent=HR.state==='on'&&HR.bpm?HR.bpm+' bpm':HR.state==='lost'?'Terputus':'Heart rate';
   for(const p of ['i','s']){$('#'+p+'TM').textContent=tmText();$('#'+p+'TMd').className='dotc '+tc;$('#'+p+'HR').textContent=hrText();$('#'+p+'HRd').className='dotc '+hc}
   $('#iTMbtn').textContent=TM.state==='on'||TM.state==='lost'?'Putus':'Sambung';$('#iHRbtn').textContent=HR.state==='on'||HR.state==='lost'?'Putus':'Sambung';
   let m;
   if(S.mode!=='auto')m='<b>Mod panduan</b> (dipilih dalam Tetapan): app bunyikan isyarat dan papar sasaran, anda laras sendiri di treadmill.';
   else if(TM.state!=='on')m='<b>Mod panduan</b>: treadmill tidak bersambung. Anda masih boleh mula; app bunyikan isyarat setiap tukar segmen. Sambung treadmill untuk data sebenar / kawalan automatik.';
-  else if(TM.ctrl==='ok'||TM.ctrl==='unknown')m='<b>Kawalan automatik</b>: app akan cuba tetapkan laju &amp; tanjakan treadmill. Jika ditolak, ia jatuh balik ke mod panduan.';
-  else m='<b>Mod panduan</b>: treadmill '+esc(ctlLabel())+'. Data laju/jarak dibaca dari treadmill; anda laras sendiri.';
+  else if(TM.ctrl==='ok'||TM.ctrl==='unknown')m='<b>Kawalan automatik</b>: app akan cuba tetapkan speed &amp; incline treadmill. Jika ditolak, ia jatuh balik ke mod panduan.';
+  else m='<b>Mod panduan</b>: treadmill '+esc(ctlLabel())+'. Data speed/jarak dibaca dari treadmill; anda laras sendiri.';
   $('#iMode').innerHTML=m;
   $('#navLive').hidden=!run;
   if(run)renderRun();
@@ -830,7 +832,7 @@ function tgtIncl(){const s=curSeg(),l=inclLim();return r1(clamp(s.incl+run.io,l.
 function actual(){const n=Date.now(),on=TM.state==='on';return{spd:on&&n-TM.spdAt<3000?TM.spd:null,inc:on&&n-TM.incAt<3000?TM.inc:null}}
 function guideParts(){const c=controlling();return{spd:!(c&&TM.canSpd!==false),inc:!(c&&TM.canInc!==false)}}
 
-function countdown(){return new Promise(res=>{const o=$('#cd');let n=3;$('#cdN').textContent=n;o.hidden=false;SND.tick();buzz(40);
+function countdown(){return new Promise(res=>{const o=$('#cd');let n=clamp(Math.round(+S.startCd),0,10);if(!(n>0))return res(true);$('#cdN').textContent=n;o.hidden=false;SND.tick();buzz(40);
   const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);o.hidden=true;res(true)}else{$('#cdN').textContent=n;SND.tick();buzz(40)}},1000);
   $('#cdX').onclick=()=>{clearInterval(t);o.hidden=true;res(false)}})}
 
@@ -861,7 +863,7 @@ function tick(){
     if(TM.state==='on'&&TM.dev)r.device=TM.dev.name||r.device;if(controlling())r.ctlUsed=true;
     if(hr){const lim=hrLimit();if(hr>=lim){r.hrOver=(r.hrOver||0)+dt;r.hrAbove=(r.hrAbove||0)+dt;
       if(S.hrWarn&&r.hrAbove>=5&&r.elapsed-(r.hrLastWarn??-99)>=30){r.hrLastWarn=r.elapsed;r.hrHigh=true;hrAlarm(hr,lim)}}
-      else{r.hrAbove=0;if(r.hrHigh&&hr<lim-3){r.hrHigh=false;toast(`Nadi kembali di bawah had (${hr} bpm)`,'ok')}}}
+      else{r.hrAbove=0;if(r.hrHigh&&hr<lim-3){r.hrHigh=false;toast(`Heart rate kembali di bawah had (${hr} bpm)`,'ok')}}}
     if(r.elapsed-r.lastSmp>=2){r.lastSmp=r.elapsed;r.samples.push([Math.round(r.elapsed),r1(spd),r1(inc),hr||0])}
   }
   if(r.elapsed>=r.total){finishRun(true);return}
@@ -875,30 +877,30 @@ function onSegChange(i){
   const n=run.segs.length,ts=tgtSpeed(),ti=tgtIncl();
   if(controlling())applyTargets();
   const g=guideParts(),any=g.spd||g.inc;
-  const what=g.spd&&g.inc?'Laras laju & tanjakan di treadmill':g.spd?'Laras LAJU di treadmill':g.inc?'Laras TANJAKAN di treadmill':'Treadmill dilaras automatik';
+  const what=g.spd&&g.inc?'Laras speed & incline di treadmill':g.spd?'Laras SPEED di treadmill':g.inc?'Laras INCLINE di treadmill':'Treadmill dilaras automatik';
   flash(`${first?'Mula · ':''}Segmen ${i+1}/${n}`,`${ts.toFixed(1)} km/j · ${fmtI(ti)}%`,what,any);
   if(any){SND.guide();buzz([250,120,250,120,450])}else{SND.change();buzz([200,100,200])}
-  say(`Segmen ${i+1}. Laju ${sayNum(ts)}. Tanjakan ${sayNum(ti)} peratus.`);
+  say(`Segmen ${i+1}. Speed ${sayNum(ts)}. Incline ${sayNum(ti)} peratus.`);
   saveRun();
 }
 function hrAlarm(hr,lim){SND.hr();buzz([500,150,500,150,500]);
-  flash('⚠ Nadi melebihi had',`${hr} bpm`,`Had ${lim} bpm (${S.hrPct}% nadi maks) — perlahankan atau kurangkan tanjakan`,'hr');
-  say('Amaran. Nadi tinggi. Perlahankan.')}
+  flash('⚠ Heart rate melebihi had',`${hr} bpm`,`Had ${lim} bpm (${S.hrPct}% heart rate maks) — perlahankan atau kurangkan incline`,'hr');
+  say('Amaran. Heart rate tinggi. Perlahankan.')}
 let applyT=null;
 function scheduleApply(){clearTimeout(applyT);applyT=setTimeout(applyTargets,350)}
 async function applyTargets(){
   if(!run||run.paused||!controlling())return;
   const sp=tgtSpeed(),inc=tgtIncl();
-  if(TM.canSpd!==false&&sp!==run.sentSpd){run.sentSpd=sp;const r=await cpSend([0x02,...u16(Math.round(sp*100))]);dlog(`Set laju ${sp} → ${cpText(r)}`);if(!handleCtl(r,'spd'))return}
+  if(TM.canSpd!==false&&sp!==run.sentSpd){run.sentSpd=sp;const r=await cpSend([0x02,...u16(Math.round(sp*100))]);dlog(`Set speed ${sp} → ${cpText(r)}`);if(!handleCtl(r,'spd'))return}
   if(!run||!controlling())return;
-  if(TM.canInc!==false&&inc!==run.sentInc){run.sentInc=inc;const r=await cpSend([0x03,...i16(Math.round(inc*10))]);dlog(`Set tanjakan ${inc} → ${cpText(r)}`);handleCtl(r,'inc')}
+  if(TM.canInc!==false&&inc!==run.sentInc){run.sentInc=inc;const r=await cpSend([0x03,...i16(Math.round(inc*10))]);dlog(`Set incline ${inc} → ${cpText(r)}`);handleCtl(r,'inc')}
   renderConn();
 }
 function handleCtl(r,k){
   if(r.code===1){if(k==='spd')TM.canSpd=true;else TM.canInc=true;run&&(run.fails=0);return true}
   if(r.code===5){fallbackGuide(cpText(r));return false}
   if(r.code===2||r.code===3){if(k==='spd')TM.canSpd=false;else TM.canInc=false;
-    toast(`Treadmill tolak set ${k==='spd'?'laju':'tanjakan'} (${cpText(r)}) — laras sendiri`,'warn');
+    toast(`Treadmill tolak set ${k==='spd'?'speed':'incline'} (${cpText(r)}) — laras sendiri`,'warn');
     if(run){SND.guide();flash('Laras sendiri',k==='spd'?tgtSpeed().toFixed(1)+' km/j':fmtI(tgtIncl())+' %','Treadmill tidak terima arahan ini',true)}return true}
   if(r.code===-2)return false;
   if(run){if(k==='spd')run.sentSpd=null;else run.sentInc=null;run.fails++;
@@ -919,7 +921,7 @@ function renderRun(){
   $('#tSpd').classList.toggle('off',!r.paused&&a.spd!=null&&Math.abs(a.spd-ts)>0.25);
   $('#tInc').classList.toggle('off',!r.paused&&a.inc!=null&&Math.abs(a.inc-ti)>0.45);
   $('#rDist').textContent=r.dist.toFixed(2);$('#rDistT').textContent=a.spd!=null?'dari treadmill':'anggaran';
-  $('#rKcal').textContent=Math.round(r.kcal);$('#rKcalT').textContent=r.kcalByHr?'ikut nadi':'anggaran';
+  $('#rKcal').textContent=Math.round(r.kcal);$('#rKcalT').textContent=r.kcalByHr?'ikut heart rate':'anggaran';
   const hr=curHR(),lim=hrLimit(),hi=!!hr&&S.hrWarn&&hr>=lim;$('#rHr').textContent=hr||'--';$('#tHr').classList.toggle('hrhi',hi);
   $('#rHr').style.color=hr&&!hi?ZN[hrZone(hr)].c:'';
   $('#rHrT').textContent=hr?(hi?`⚠ melebihi had ${lim}`:`Z${hrZone(hr)+1} · had ${lim}`):HR.state==='lost'?'terputus':r.hrT>0?`purata ${Math.round(r.hrS/r.hrT)}`:'';
@@ -935,7 +937,7 @@ function renderRun(){
   // banner
   const lb=$('#lostBanner');let msg='';
   if(TM.state==='lost')msg=`⚠ Treadmill terputus — cuba sambung semula (#${TM.retry}). Larian diteruskan: ikut bunyi isyarat & laras sendiri.`;
-  else if(HR.state==='lost')msg=`⚠ Monitor nadi terputus — cuba sambung semula (#${HR.retry}).`;
+  else if(HR.state==='lost')msg=`⚠ Monitor heart rate terputus — cuba sambung semula (#${HR.retry}).`;
   lb.hidden=!msg;if(msg&&lb.textContent!==msg)lb.textContent=msg;
 }
 $$('[data-adj]').forEach(b=>b.onclick=()=>{if(!run||run.idx<0)return;const k=b.dataset.adj,s=curSeg();
@@ -966,8 +968,8 @@ function finishRun(done){
   const saved=r.elapsed>=30?saveActivity(r,done):null,rec=saved;
   ask(done?'Tahniah! Larian selesai 🎉':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p><div class="sum">
     <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
-    <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut nadi":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata laju</span><b>${avg.toFixed(1)} km/j</b></div>
-    <div><span>Nadi purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Nadi maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(v&&rec)openActivity(rec.id)})}
+    <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut heart rate":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata speed</span><b>${avg.toFixed(1)} km/j</b></div>
+    <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(v&&rec)openActivity(rec.id)})}
 const RUNX=['hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT'];
 function saveRun(){if(!run)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
 async function restoreRun(){const sv=LS.get('tm.run',null);if(!sv)return;
@@ -996,7 +998,7 @@ function renderHist(){
     <div class="chart mini">${chartHTML(a.segs)}</div></div>`).join(''):'<div class="card mut">Belum ada larian. Selesaikan satu larian dan ringkasan aktivitinya akan muncul di sini.</div>'}
 $('#histList').addEventListener('click',e=>{const c=e.target.closest('[data-act]');if(c)openActivity(c.dataset.act)});
 function closeActivity(){actId=null;$('#actView').hidden=true;$('#histWrap').hidden=false;renderHist()}
-const SER=[{k:1,n:'Laju',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:2,n:'Tanjakan',u:'%',c:'#ffc24d',step:1,dec:1},{k:3,n:'Nadi',u:'bpm',c:'#ff5b4d',step:0,dec:0}];
+const SER=[{k:1,n:'Speed',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:2,n:'Incline',u:'%',c:'#ffc24d',step:1,dec:1},{k:3,n:'Heart rate',u:'bpm',c:'#ff5b4d',step:0,dec:0}];
 function openActivity(id){
   actId=id;if(view!=='hist'){show('hist');return}
   const a=H.find(x=>x.id===id);if(!a)return closeActivity();
@@ -1021,14 +1023,14 @@ function openActivity(id){
       <div class="card"><h2>Analisis aktiviti</h2>${ser}</div>
     </div>
     <div class="actside"><div class="card"><table class="kv">
-      ${row('Laju',a.avgSpd.toFixed(1)+' km/j',a.maxSpd.toFixed(1)+' km/j')}
-      ${row('Tanjakan',fmtI(a.avgInc)+' %',fmtI(a.maxInc)+' %')}
-      ${row('Nadi',hasHr?a.avgHr+' bpm':'—',hasHr?a.maxHr+' bpm':'—')}
-      ${hasHr&&a.hrLim?row('Atas had nadi',fmtT(a.hrOver||0)+` <span class="mut">(had ${a.hrLim} bpm)</span>`):''}
+      ${row('Speed',a.avgSpd.toFixed(1)+' km/j',a.maxSpd.toFixed(1)+' km/j')}
+      ${row('Incline',fmtI(a.avgInc)+' %',fmtI(a.maxInc)+' %')}
+      ${row('Heart rate',hasHr?a.avgHr+' bpm':'—',hasHr?a.maxHr+' bpm':'—')}
+      ${hasHr&&a.hrLim?row('Atas had heart rate',fmtT(a.hrOver||0)+` <span class="mut">(had ${a.hrLim} bpm)</span>`):''}
       ${row('Jarak',a.dist.toFixed(2)+' km')}
       ${row('Pendakian',a.elev+' m')}
       ${row('Tempoh',fmtT(a.dur)+` <span class="mut">/ ${fmtT(a.total)}</span>`)}
-      ${row('Kalori',a.kcal+' kcal <span class="mut">('+(a.kcalSrc==='hr'?'ikut nadi':'anggaran')+')</span>')}
+      ${row('Kalori',a.kcal+' kcal <span class="mut">('+(a.kcalSrc==='hr'?'ikut heart rate':'anggaran')+')</span>')}
       ${row('Segmen',segDone+' / '+a.segs.length)}
       ${row('Mod',a.ctl?'Kawalan automatik':'Panduan')}
       ${row('Peralatan','Horizon 7.0AT'+(a.device?` <span class="mut">(${esc(a.device)})</span>`:' <span class="mut">(tiada Bluetooth)</span>'))}
@@ -1080,12 +1082,12 @@ function shareCard(a){
     }else{g.textAlign='center';g.fillText('Tiada data',P+CW/2,(T+B)/2)}
     y+=gh+gap});
   // baris statistik
-  const st=[['Tanjakan maks',fmtI(a.maxInc)+' %'],['Pendakian',a.elev+' m'],[hasHr?'Nadi purata':'Laju maks',hasHr?a.avgHr+' bpm':a.maxSpd.toFixed(1)+' km/j']];
+  const st=[['Incline maks',fmtI(a.maxInc)+' %'],['Pendakian',a.elev+' m'],[hasHr?'Heart rate purata':'Speed maks',hasHr?a.avgHr+' bpm':a.maxSpd.toFixed(1)+' km/j']];
   const sh=Hc-y-110;if(sh>70){rr(P,y,CW,sh,28);g.fillStyle='#271d18';g.fill();
     st.forEach((k,i)=>{const cx=P+CW/6+i*CW/3;g.textAlign='center';g.font=F(800,40);g.fillStyle='#f4ebe3';g.fillText(k[1],cx,y+sh/2+6);
       g.font=F(500,24);g.fillStyle='#ad998a';g.fillText(k[0],cx,y+sh/2+44)})}
   g.textAlign='center';g.font=F(500,24);g.fillStyle='#8a7767';
-  g.fillText(`Kalori ${a.kcalSrc==='hr'?'ikut nadi':'anggaran'} · ${a.dur>=60?Math.round(a.dur/60)+' min':fmtT(a.dur)}`,W/2,Hc-48);
+  g.fillText(`Kalori ${a.kcalSrc==='hr'?'ikut heart rate':'anggaran'} · ${a.dur>=60?Math.round(a.dur/60)+' min':fmtT(a.dur)}`,W/2,Hc-48);
   return cv}
 function jpegPdf(jpg,wPx,hPx){
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;
@@ -1127,7 +1129,7 @@ function drawActCharts(){$$('#actView .cv').forEach(box=>{
   const G=seriesGeom(box),{s,pts,W,Hh,L,R,T,B,mn,top,st,dur,X,Y}=G,cv=box.querySelector('canvas'),dpr=window.devicePixelRatio||1;
   cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
   g.font='11px system-ui,sans-serif';g.fillStyle='#ad998a';g.strokeStyle='#3a2c24';g.lineWidth=1;
-  if(pts.length<2){g.textAlign='center';g.fillText(s.k===3?'Tiada data nadi (sambung monitor nadi)':'Tiada data',W/2,Hh/2);return}
+  if(pts.length<2){g.textAlign='center';g.fillText(s.k===3?'Tiada data heart rate (sambung monitor heart rate)':'Tiada data',W/2,Hh/2);return}
   g.textAlign='right';g.textBaseline='middle';
   for(let v=mn;v<=top+1e-9;v+=st){const y=Math.round(Y(v))+.5;g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillText(String(+v.toFixed(1)),L-5,y)}
   const n=W>760?10:W>480?6:4;g.textBaseline='top';
@@ -1148,8 +1150,8 @@ let rsT=null;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTime
 /* ============================== DIAGNOSTICS ============================== */
 const D={log:LS.get('tm.diagLog',[]),rep:LS.get('tm.diag',null)};
 function dlog(m){const t=new Date().toLocaleTimeString('en-GB',{hour12:false});D.log.push(`[${t}] ${m}`);if(D.log.length>200)D.log.splice(0,D.log.length-200);LS.set('tm.diagLog',D.log);if(view==='set')$('#dLog').textContent=D.log.join('\n')||'—'}
-const MF=['Purata laju','Kadens','Jumlah jarak','Tanjakan','Elevation gain','Pace','Kiraan langkah','Rintangan','Kiraan stride','Tenaga (kcal)','Nadi','MET','Masa berlalu','Baki masa','Kuasa','Daya pada tali sawat','Simpan data pengguna'];
-const TF=['Sasaran laju','Sasaran tanjakan','Sasaran rintangan','Sasaran kuasa','Sasaran nadi','Sasaran tenaga','Sasaran langkah','Sasaran stride','Sasaran jarak','Sasaran masa'];
+const MF=['Purata speed','Kadens','Jumlah jarak','Incline','Elevation gain','Pace','Kiraan langkah','Rintangan','Kiraan stride','Tenaga (kcal)','Heart rate','MET','Masa berlalu','Baki masa','Kuasa','Daya pada tali sawat','Simpan data pengguna'];
+const TF=['Sasaran speed','Sasaran incline','Sasaran rintangan','Sasaran kuasa','Sasaran heart rate','Sasaran tenaga','Sasaran langkah','Sasaran stride','Sasaran jarak','Sasaran masa'];
 const bitsList=(v,names)=>names.filter((_,i)=>(v>>i)&1);
 async function diagScan(all){
   if(!btGuard())return;
@@ -1182,8 +1184,8 @@ async function diagScan(all){
     if(rep.cp&&TM.state==='on'&&TM.dev===dev)await diagTest('ctrl',true);
   }catch(e){const m=btErr(e);if(m){dlog('Ralat imbasan: '+m);toast('Imbasan gagal: '+m,'bad')}renderDiag()}
 }
-const TESTS={ctrl:{n:'Minta kawalan',b:[0x00]},inc1:{n:'Set tanjakan 1%',b:[0x03,...i16(10)]},inc0:{n:'Set tanjakan 0%',b:[0x03,...i16(0)]},
-  start:{n:'Mula / sambung',b:[0x07],w:1},spd:{n:'Set laju 2.0 km/j',b:[0x02,...u16(200)],w:1},stop:{n:'Henti',b:[0x08,0x01]}};
+const TESTS={ctrl:{n:'Minta kawalan',b:[0x00]},inc1:{n:'Set incline 1%',b:[0x03,...i16(10)]},inc0:{n:'Set incline 0%',b:[0x03,...i16(0)]},
+  start:{n:'Mula / sambung',b:[0x07],w:1},spd:{n:'Set speed 2.0 km/j',b:[0x02,...u16(200)],w:1},stop:{n:'Henti',b:[0x08,0x01]}};
 async function diagTest(k,auto){
   const t=TESTS[k];
   if(TM.state!=='on'){toast('Sambung treadmill dahulu (Imbas treadmill)','warn');return}
@@ -1201,15 +1203,15 @@ function saveDiag(){LS.set('tm.diag',D.rep)}
 function verdict(rep){
   if(!rep||!rep.services)return['q','Belum diimbas','Tekan “Imbas treadmill”. Jika treadmill tak muncul, cuba “Imbas semua peranti”.'];
   if(!rep.ftms)return['n','Tiada FTMS','Peranti ini tidak dedahkan Fitness Machine Service (0x1826) kepada pelayar. App tak boleh baca atau kawal melalui Web Bluetooth — guna mod panduan.'];
-  if(!rep.cp)return['n','Baca sahaja',rep.td?'Treadmill hantar data (laju, jarak, tanjakan) tetapi tiada Control Point. Mod panduan akan digunakan.':'FTMS wujud tetapi tiada Treadmill Data atau Control Point.'];
+  if(!rep.cp)return['n','Baca sahaja',rep.td?'Treadmill hantar data (speed, jarak, incline) tetapi tiada Control Point. Mod panduan akan digunakan.':'FTMS wujud tetapi tiada Treadmill Data atau Control Point.'];
   const t=rep.tests||{},ok=c=>c===1,set=[t.spd,t.inc1,t.inc0];
   if(t.ctrl==null)return['q','Control Point wujud — belum diuji','Tekan “Minta kawalan” untuk sahkan sama ada treadmill benarkan kawalan.'];
   if(!ok(t.ctrl))return['n','Baca sahaja — kawalan ditolak',`Minta kawalan: ${cpText({code:t.ctrl})}. Mod panduan akan digunakan.`];
   const sOK=ok(t.spd),iOK=ok(t.inc1)||ok(t.inc0);
-  if(sOK&&iOK)return['y','Kawalan penuh ✓','Treadmill terima arahan laju dan tanjakan. Mod Auto akan kawal treadmill semasa larian.'];
-  if(sOK||iOK)return['q','Kawalan separa',`${sOK?'Laju':'Tanjakan'} boleh dikawal; ${sOK?'tanjakan':'laju'} ${set.some(c=>c!=null)?'ditolak/belum diuji':'belum diuji'}. Yang tidak disokong akan dipandu dengan isyarat.`];
-  if(set.some(c=>c!=null))return['n','Kawalan dibenarkan tetapi arahan ditolak',`Laju: ${t.spd!=null?cpText({code:t.spd}):'belum diuji'} · Tanjakan: ${t.inc1!=null?cpText({code:t.inc1}):t.inc0!=null?cpText({code:t.inc0}):'belum diuji'}. Sesetengah treadmill hanya terima arahan selepas tali sawat bergerak (Mula 0x07).`];
-  return['q','Kawalan dibenarkan — uji set laju/tanjakan','“Minta kawalan” berjaya. Uji “Set tanjakan 1%” dan (dengan berhati-hati) “Mula” + “Set laju” untuk sahkan kawalan penuh.']}
+  if(sOK&&iOK)return['y','Kawalan penuh ✓','Treadmill terima arahan speed dan incline. Mod Auto akan kawal treadmill semasa larian.'];
+  if(sOK||iOK)return['q','Kawalan separa',`${sOK?'Speed':'Incline'} boleh dikawal; ${sOK?'incline':'speed'} ${set.some(c=>c!=null)?'ditolak/belum diuji':'belum diuji'}. Yang tidak disokong akan dipandu dengan isyarat.`];
+  if(set.some(c=>c!=null))return['n','Kawalan dibenarkan tetapi arahan ditolak',`Speed: ${t.spd!=null?cpText({code:t.spd}):'belum diuji'} · Incline: ${t.inc1!=null?cpText({code:t.inc1}):t.inc0!=null?cpText({code:t.inc0}):'belum diuji'}. Sesetengah treadmill hanya terima arahan selepas tali sawat bergerak (Mula 0x07).`];
+  return['q','Kawalan dibenarkan — uji set speed/incline','“Minta kawalan” berjaya. Uji “Set incline 1%” dan (dengan berhati-hati) “Mula” + “Set speed” untuk sahkan kawalan penuh.']}
 function renderDiag(){
   const rep=D.rep,[c,t,s]=verdict(rep);
   $('#dVerdict').innerHTML=`<div class="verdict ${c}">${esc(t)}<small>${esc(s)}</small></div>`;
@@ -1218,11 +1220,11 @@ function renderDiag(){
     const ft=rep.feat;
     $('#dChecks').innerHTML=ck(rep.ftms,'Fitness Machine Service (0x1826)')+ck(rep.td,'Treadmill Data (0x2ACD)')+
       ck(rep.cp,'Control Point (0x2AD9)',rep.cp?'['+rep.cpProps.join(', ')+']':'')+
-      (ft?ck(!!(ft.t&1),'Feature: sasaran laju disokong')+ck(!!(ft.t&2),'Feature: sasaran tanjakan disokong'):'')+
-      (rep.cp?ck(tc('ctrl'),'Ujian minta kawalan',tt('ctrl'))+ck(tc('inc1')||tc('inc0'),'Ujian set tanjakan',T.inc1!=null?tt('inc1'):tt('inc0'))+ck(tc('spd'),'Ujian set laju',tt('spd')):'');
+      (ft?ck(!!(ft.t&1),'Feature: sasaran speed disokong')+ck(!!(ft.t&2),'Feature: sasaran incline disokong'):'')+
+      (rep.cp?ck(tc('ctrl'),'Ujian minta kawalan',tt('ctrl'))+ck(tc('inc1')||tc('inc0'),'Ujian set incline',T.inc1!=null?tt('inc1'):tt('inc0'))+ck(tc('spd'),'Ujian set speed',tt('spd')):'');
     let info=`<p><b>${esc(rep.name)}</b> · diimbas ${esc(rep.at||'')}</p>`;
     if(ft)info+=`<p>Data dilaporkan: ${esc(bitsList(ft.m,MF).join(', ')||'—')}<br>Sasaran boleh diset: ${esc(bitsList(ft.t,TF).join(', ')||'tiada')}</p>`;
-    if(rep.spdRange)info+=`<p>Julat laju: ${rep.spdRange.min}–${rep.spdRange.max} km/j (langkah ${rep.spdRange.inc})`+(rep.incRange?` · Julat tanjakan: ${rep.incRange.min}–${rep.incRange.max}% (langkah ${rep.incRange.inc})`:'')+'</p>';
+    if(rep.spdRange)info+=`<p>Julat speed: ${rep.spdRange.min}–${rep.spdRange.max} km/j (langkah ${rep.spdRange.inc})`+(rep.incRange?` · Julat incline: ${rep.incRange.min}–${rep.incRange.max}% (langkah ${rep.incRange.inc})`:'')+'</p>';
     $('#dInfo').innerHTML=info;
     $('#dSvc').innerHTML=rep.services.length?rep.services.map(s=>`<details${s.uuid==='0x1826'?' open':''}><summary><b>${esc(s.name||'Service tidak dikenali')}</b> <code>${esc(s.uuid)}</code></summary><ul>${s.chars.map(c=>`<li>${esc(c.name||'Tidak dikenali')} <code>${esc(c.uuid)}</code>${c.value?` — <b>${esc(c.value)}</b>`:''}<em>${esc(c.props.join(', '))}</em></li>`).join('')}${s.err?`<li class="mut">${esc(s.err)}</li>`:''}</ul></details>`).join('')+
       '<p class="mut small">Nota: Web Bluetooth hanya boleh lihat service yang disenaraikan oleh app (FTMS, Device Info, Battery, HR, RSC, CSC, Power). Service vendor khas tidak dipaparkan.</p>':'<p class="mut small">Tiada service boleh dibaca.</p>';
@@ -1231,8 +1233,8 @@ function renderDiag(){
 function renderLive(){const el=$('#dLive');if(TM.state!=='on'||!TM.dataAt){el.textContent=TM.state==='on'?'Bersambung — menunggu data… (gerakkan tali sawat jika perlu)':'Tiada data. Sambung treadmill dahulu.';return}
   const r=TM.lastParsed||{},age=((Date.now()-TM.dataAt)/1000).toFixed(1);
   el.textContent=`Flags 0x${TM.flags.toString(16).padStart(4,'0')} · ${age}s lalu\nRaw: ${TM.raw}\n`+
-    `Laju: ${TM.spd!=null?TM.spd.toFixed(2)+' km/j':'—'}   Tanjakan: ${TM.inc!=null?TM.inc+' %':'—'}\n`+
-    `Jarak: ${TM.dist!=null?TM.dist+' m':'—'}   Tenaga: ${TM.kcal!=null?TM.kcal+' kcal':'—'}   Nadi: ${TM.hr||'—'}\n`+
+    `Speed: ${TM.spd!=null?TM.spd.toFixed(2)+' km/j':'—'}   Incline: ${TM.inc!=null?TM.inc+' %':'—'}\n`+
+    `Jarak: ${TM.dist!=null?TM.dist+' m':'—'}   Tenaga: ${TM.kcal!=null?TM.kcal+' kcal':'—'}   Heart rate: ${TM.hr||'—'}\n`+
     `Masa (treadmill): ${TM.el!=null?fmtT(TM.el):'—'}${r.met!=null?'   MET: '+r.met:''}${r.power!=null?'   Kuasa: '+r.power+' W':''}`}
 setInterval(()=>{if(view==='set')renderLive()},1000);
 function reportText(){const rep=D.rep,[,t,s]=verdict(rep);let o=`LAPORAN DIAGNOSTIK TREADMILL\n${navigator.userAgent}\n\nKeputusan: ${t}\n${s}\n`;
@@ -1246,18 +1248,20 @@ $('#dCopy').onclick=async()=>{const t=reportText();try{await navigator.clipboard
 $('#dClear').onclick=()=>{D.log=[];LS.set('tm.diagLog',D.log);$('#dLog').textContent='—'};
 
 /* ============================== SETTINGS / DATA ============================== */
+const cdLbl=()=>{$('#startCdV').textContent=(+S.startCd||0)+' s'};cdLbl();
+$('[data-set="startCd"]').addEventListener('input',e=>{$('#startCdV').textContent=e.target.value+' s'});
 $$('[data-set]').forEach(el=>{const k=el.dataset.set;
   if(el.type==='checkbox')el.checked=!!S[k];else el.value=String(S[k]);
   el.addEventListener('change',()=>{let v;
     if(el.type==='checkbox')v=el.checked;
     else if('num' in el.dataset){v=num(el.value);if(v==null){el.value=S[k];return}if(el.min)v=clamp(v,+el.min,+el.max);el.value=v}
     else v=el.value;
-    S[k]=v;LS.set('tm.settings',S);renderHrInfo();
+    S[k]=v;LS.set('tm.settings',S);renderHrInfo();cdLbl();
     if(k==='mode'&&run){if(v==='auto'&&TM.state==='on')ensureControl().then(ok=>{if(ok&&run){run.sentSpd=run.sentInc=null;applyTargets()}});else toast('Mod panduan: laras sendiri di treadmill','warn')}
     renderConn()})});
-$('#hrRestNow').onclick=()=>{const b=curHR();if(!b){toast('Sambung monitor nadi dahulu, kemudian duduk/baring tenang 2–3 minit','warn');return}
-  S.hrRest=b;LS.set('tm.settings',S);$('[data-set="hrRest"]').value=b;renderHrInfo();toast(`Nadi rehat ditetapkan: ${b} bpm`,'ok')};
-$('#testSnd').onclick=()=>{audio();SND.guide();buzz([200,100,200]);say('Laju lima perpuluhan lima. Tanjakan dua peratus.')};
+$('#hrRestNow').onclick=()=>{const b=curHR();if(!b){toast('Sambung monitor heart rate dahulu, kemudian duduk/baring tenang 2–3 minit','warn');return}
+  S.hrRest=b;LS.set('tm.settings',S);$('[data-set="hrRest"]').value=b;renderHrInfo();toast(`Heart rate rehat ditetapkan: ${b} bpm`,'ok')};
+$('#testSnd').onclick=()=>{audio();SND.guide();buzz([200,100,200]);say('Speed lima perpuluhan lima. Incline dua peratus.')};
 $('#expBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'treadmill-program',v:1,programs:P.map(p=>({name:p.name,segs:p.segs.map(({min,speed,incl})=>({min,speed,incl}))}))},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='program-treadmill.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 $('#impBtn').onclick=()=>$('#impFile').click();
@@ -1287,8 +1291,8 @@ async function autoReconnect(){
     else want.push('treadmill')}
   if(sHR&&HR.state==='off'){const d=await knownDev(sHR.id);if(d){HR.dev=d;HR.userOff=false;if(!d._hrL){d.addEventListener('gattserverdisconnected',onHRLost);d._hrL=1}
       let ok=false;for(let i=0;i<3&&!ok&&!HR.userOff;i++){try{if(i)await waitAdv(d,8000);await setupHR();ok=HR.state==='on'}catch(e){}}
-      if(ok)toast('Monitor nadi disambung semula ✓','ok');else{setHR('off');want.push('monitor nadi')}}
-    else want.push('monitor nadi')}
+      if(ok)toast('Monitor heart rate disambung semula ✓','ok');else{setHR('off');want.push('monitor heart rate')}}
+    else want.push('monitor heart rate')}
   if(want.length){$('#btBarTxt').textContent='Sambung semula '+want.join(' & ');$('#btBar').hidden=false;$('#btBar').dataset.w=want.join(',')}
 }
 $('#btBarBtn').onclick=async()=>{const w=($('#btBar').dataset.w||'').split(',').filter(Boolean);$('#btBar').hidden=true;if(!w.length)return;
@@ -1299,7 +1303,7 @@ if(hasBT())setTimeout(autoReconnect,500);
 /* Bluetooth telefon hidup/mati: tukar butang Sambung kepada "Hidupkan Bluetooth" */
 function renderBtAvail(){const off=BTON===false;$('#btOff').hidden=!off;
   $('#tmCon').textContent=off?'Hidupkan Bluetooth untuk treadmill':'Sambung treadmill';
-  $('#hrCon').textContent=off?'Hidupkan Bluetooth untuk nadi':'Sambung monitor nadi';
+  $('#hrCon').textContent=off?'Hidupkan Bluetooth untuk heart rate':'Sambung monitor heart rate';
   $('#tmConAll').hidden=off}
 if(hasBT()&&navigator.bluetooth.getAvailability){
   navigator.bluetooth.getAvailability().then(v=>{BTON=v;renderBtAvail()}).catch(()=>{});
