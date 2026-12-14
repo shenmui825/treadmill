@@ -182,6 +182,7 @@ details li em{display:block;font-style:normal;color:var(--mut);font-size:12px}
 .updbar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:75;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#3a2c24;border:1px solid var(--acc);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px #000b;animation:pop .25s;font-size:14px}
 .updbar span{flex:1}.updbar .btn{min-height:40px;padding:6px 12px}
 body.runlive .updbar{display:none}
+#btBar.updbar{top:calc(62px + env(safe-area-inset-top));bottom:auto!important}
 nav{transition:transform .25s ease}.updbar{transition:bottom .25s ease}
 body.navhide nav{transform:translateY(105%)}
 body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
@@ -441,6 +442,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Tetapan</button>
 </nav>
 
+<div id="btBar" class="updbar" hidden><span id="btBarTxt">Sambung semula peranti Bluetooth</span><button id="btBarBtn" class="btn acc">Sambung</button><button id="btBarX" class="btn ghost" aria-label="Tutup">✕</button></div>
 <div id="updBar" class="updbar" hidden><span>⬆ Versi baru tersedia <b id="updVer"></b></span><button id="updBtn" class="btn acc">Kemas kini</button><button id="updX" class="btn ghost" aria-label="Tutup">✕</button></div>
 <div id="flash" class="flash" hidden></div>
 <div id="cd" class="cd" hidden><span class="mut">Bersedia…</span><b id="cdN">3</b><button id="cdX" class="btn ghost">Batal</button></div>
@@ -449,7 +451,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-6'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-8'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -659,7 +661,7 @@ async function setupTM(){
     try{const c=await svc.getCharacteristic(0x2ad9);if(!LST.has(c)){c.addEventListener('characteristicvaluechanged',onCP);LST.add(c)}await c.startNotifications();TM.cp=c}catch(e){TM.cp=null;TM.ctrl='none';TM.ctrlWhy='Control Point tiada';dlog('Control Point (0x2AD9) tiada/gagal: '+e.message)}
     try{const c=await svc.getCharacteristic(0x2ada);if(!LST.has(c)){c.addEventListener('characteristicvaluechanged',onFMStatus);LST.add(c)}await c.startNotifications()}catch(e){}
     await readFtmsInfo(svc);
-    TM.retry=0;setTM('on');
+    TM.retry=0;setTM('on');LS.set('tm.btTM',{id:TM.dev.id,name:TM.dev.name||''});
     if(run&&S.mode==='auto'&&TM.cp){if(await ensureControl()){if(!run.paused)await cpSend([0x07]);run.sentSpd=run.sentInc=null;applyTargets()}}
   }finally{TM.busy=false}
 }
@@ -668,7 +670,7 @@ async function readFtmsInfo(svc){
   try{const dv=await (await svc.getCharacteristic(0x2ad4)).readValue();TM.spdRange={min:dv.getUint16(0,true)/100,max:dv.getUint16(2,true)/100,inc:dv.getUint16(4,true)/100}}catch(e){}
   try{const dv=await (await svc.getCharacteristic(0x2ad5)).readValue();TM.incRange={min:dv.getInt16(0,true)/10,max:dv.getInt16(2,true)/10,inc:dv.getUint16(4,true)/10}}catch(e){}
 }
-function disconnectTM(silent){TM.userOff=true;clearTimeout(TM.retryT);try{TM.dev&&TM.dev.gatt.connected&&TM.dev.gatt.disconnect()}catch(e){}TM.td=TM.cp=null;TM.ctrl='unknown';setTM('off');if(!silent)toast('Treadmill diputuskan')}
+function disconnectTM(silent){TM.userOff=true;clearTimeout(TM.retryT);try{TM.dev&&TM.dev.gatt.connected&&TM.dev.gatt.disconnect()}catch(e){}TM.td=TM.cp=null;TM.ctrl='unknown';setTM('off');if(!silent){LS.del('tm.btTM');toast('Treadmill diputuskan')}}
 function onTMLost(e){
   if(e&&e.target!==TM.dev)return;
   TM.td=TM.cp=null;TM.ctrl='unknown';if(TM.pending){const p=TM.pending;TM.pending=null;clearTimeout(p.t);p.res({op:p.op,code:-2})}
@@ -748,14 +750,14 @@ async function connectHR(){
   catch(e){const m=btErr(e);if(m)toast('Gagal sambung monitor nadi: '+m,'bad');if(HR.state==='connecting')setHR('off')}}
 async function setupHR(){if(HR.busy)return;HR.busy=true;try{setHR('connecting');const srv=await withTimeout(HR.dev.gatt.connect(),15000,'Tamat masa');
   const c=await (await srv.getPrimaryService(0x180d)).getCharacteristic(0x2a37);if(!LST.has(c)){c.addEventListener('characteristicvaluechanged',onHRM);LST.add(c)}
-  await c.startNotifications();HR.retry=0;setHR('on')}finally{HR.busy=false}}
+  await c.startNotifications();HR.retry=0;setHR('on');LS.set('tm.btHR',{id:HR.dev.id,name:HR.dev.name||''})}finally{HR.busy=false}}
 function onHRM(e){const dv=e.target.value;const f=dv.getUint8(0);HR.bpm=f&1?dv.getUint16(1,true):dv.getUint8(1);HR.at=Date.now();
   if(view!=='run')$('#chipHR span').textContent=HR.bpm+' bpm'}
 function onHRLost(e){if(e&&e.target!==HR.dev)return;if(HR.userOff){setHR('off');return}setHR('lost');toast('Monitor nadi terputus. Cuba sambung semula…','warn');scheduleHRRetry()}
 function scheduleHRRetry(){clearTimeout(HR.retryT);if(HR.retry>=(run?40:6)){setHR('off');toast('Gagal sambung semula monitor nadi','bad');return}
   const d=Math.min(15000,1000*2**HR.retry);HR.retry++;
   HR.retryT=setTimeout(async()=>{if(HR.userOff||!HR.dev)return;try{await setupHR();toast('Monitor nadi disambung semula ✓','ok')}catch(e){if(!HR.userOff){setHR('lost');scheduleHRRetry()}}},d)}
-function disconnectHR(silent){HR.userOff=true;clearTimeout(HR.retryT);try{HR.dev&&HR.dev.gatt.connected&&HR.dev.gatt.disconnect()}catch(e){}setHR('off');if(!silent)toast('Monitor nadi diputuskan')}
+function disconnectHR(silent){HR.userOff=true;clearTimeout(HR.retryT);try{HR.dev&&HR.dev.gatt.connected&&HR.dev.gatt.disconnect()}catch(e){}setHR('off');if(!silent){LS.del('tm.btHR');toast('Monitor nadi diputuskan')}}
 function curHR(){const n=Date.now();if(HR.state==='on'&&n-HR.at<5000)return HR.bpm;if(TM.state==='on'&&TM.hr&&n-TM.hrAt<5000)return TM.hr;return null}
 
 /* ============================== CONNECTION UI ============================== */
@@ -1182,6 +1184,28 @@ if(!hasBT()){const w=$('#btWarn');w.hidden=false;w.textContent=!window.isSecureC
 else if(navigator.bluetooth.getAvailability)navigator.bluetooth.getAvailability().then(a=>{if(!a){const w=$('#btWarn');w.hidden=false;w.textContent='Bluetooth tidak tersedia. Hidupkan Bluetooth pada telefon.'}}).catch(()=>{});
 renderHrInfo();renderProgList();renderConn();
 restoreRun();
+/* Bluetooth: sambung semula sendiri selepas app dimuat semula (cth. selepas Kemas kini) */
+async function knownDev(id){try{if(!navigator.bluetooth||!navigator.bluetooth.getDevices)return null;return (await navigator.bluetooth.getDevices()).find(d=>d.id===id)||null}catch(e){return null}}
+function waitAdv(dev,ms){return new Promise(res=>{if(!dev.watchAdvertisements)return res();let done=false;const ac=new AbortController();
+  const fin=()=>{if(done)return;done=true;try{ac.abort()}catch(e){}res()};
+  dev.addEventListener('advertisementreceived',fin,{once:true});dev.watchAdvertisements({signal:ac.signal}).catch(fin);setTimeout(fin,ms)})}
+async function autoReconnect(){
+  const want=[];const sTM=LS.get('tm.btTM',null),sHR=LS.get('tm.btHR',null);
+  if(sTM&&TM.state==='off'){const d=await knownDev(sTM.id);if(d){TM.dev=d;TM.userOff=false;if(!d._tmL){d.addEventListener('gattserverdisconnected',onTMLost);d._tmL=1}
+      let ok=false;for(let i=0;i<3&&!ok&&!TM.userOff;i++){try{if(i)await waitAdv(d,8000);await setupTM();ok=true}catch(e){dlog('Auto-sambung treadmill #'+(i+1)+' gagal: '+e.message)}}
+      if(ok)toast('Treadmill disambung semula ✓','ok');else{setTM('off');want.push('treadmill')}}
+    else want.push('treadmill')}
+  if(sHR&&HR.state==='off'){const d=await knownDev(sHR.id);if(d){HR.dev=d;HR.userOff=false;if(!d._hrL){d.addEventListener('gattserverdisconnected',onHRLost);d._hrL=1}
+      let ok=false;for(let i=0;i<3&&!ok&&!HR.userOff;i++){try{if(i)await waitAdv(d,8000);await setupHR();ok=HR.state==='on'}catch(e){}}
+      if(ok)toast('Monitor nadi disambung semula ✓','ok');else{setHR('off');want.push('monitor nadi')}}
+    else want.push('monitor nadi')}
+  if(want.length){$('#btBarTxt').textContent='Sambung semula '+want.join(' & ');$('#btBar').hidden=false;$('#btBar').dataset.w=want.join(',')}
+}
+$('#btBarBtn').onclick=async()=>{const w=($('#btBar').dataset.w||'').split(',').filter(Boolean);$('#btBar').hidden=true;if(!w.length)return;
+  const first=w.shift();if(first==='treadmill')await connectTM(false);else await connectHR();
+  if(w.length){$('#btBarTxt').textContent='Sambung semula '+w.join(' & ');$('#btBar').dataset.w=w.join(',');$('#btBar').hidden=false}};
+$('#btBarX').onclick=()=>{$('#btBar').hidden=true};
+if(hasBT())setTimeout(autoReconnect,500);
 /* PWA: service worker + butang pasang */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let installEvt=null;
