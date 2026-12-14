@@ -177,6 +177,9 @@ details li em{display:block;font-style:normal;color:var(--mut);font-size:12px}
 .updbar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:75;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#3a2c24;border:1px solid var(--acc);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px #000b;animation:pop .25s;font-size:14px}
 .updbar span{flex:1}.updbar .btn{min-height:40px;padding:6px 12px}
 body.runlive .updbar{display:none}
+nav{transition:transform .25s ease}.updbar{transition:bottom .25s ease}
+body.navhide nav{transform:translateY(105%)}
+body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
 /* larian: landskap telefon (skrin diputar) */
 @media (orientation:landscape) and (max-height:540px){
   body.runlive{padding-bottom:0}
@@ -428,7 +431,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-3'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-4'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -922,7 +925,7 @@ function skipSeg(d){if(!run)return;const i=Math.max(0,run.idx),st=i?run.ends[i-1
   run.warnKey='';tick()}
 $('#rPrev').onclick=()=>skipSeg(-1);$('#rNextB').onclick=()=>skipSeg(1);
 function finishRun(done){
-  if(!run)return;const r=run;run=null;clearInterval(tickT);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);LS.del('tm.run');wakeOff();
+  if(!run)return;const r=run;run=null;clearInterval(tickT);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);LS.del('tm.run');if(isWide())wakeOff();
   if(controlling())cpSend([0x08,0x01]).then(x=>dlog('Henti (0x08 01) → '+cpText(x)));
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
   renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive()}
@@ -1166,6 +1169,18 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 let installEvt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#installCard').hidden=false});
 window.addEventListener('appinstalled',()=>{installEvt=null;$('#installCard').hidden=true;toast('App Treadmill dipasang ✓ Buka melalui ikon di skrin utama','ok')});
+/* Telefon: skrin sentiasa hidup + bar navigasi sorok sendiri */
+const isPhone=()=>!isWide();
+function keepAwake(){if(isPhone()&&document.visibilityState==='visible')wakeOn()}
+document.addEventListener('visibilitychange',keepAwake);
+['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,keepAwake,{passive:true}));
+keepAwake();
+let navT=null,lastY=window.scrollY;
+function navShow(){document.body.classList.remove('navhide');clearTimeout(navT);if(isPhone())navT=setTimeout(()=>document.body.classList.add('navhide'),4000)}
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,navShow,{passive:true}));
+window.addEventListener('scroll',()=>{const y=window.scrollY;if(isPhone()&&y>lastY+8){clearTimeout(navT);document.body.classList.add('navhide')}else if(y<lastY-8)navShow();lastY=y},{passive:true});
+WIDE.addEventListener('change',()=>{if(!isPhone()){clearTimeout(navT);document.body.classList.remove('navhide')}else{navShow();keepAwake()}});
+navShow();
 /* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
 let newVer=null,updHidden=false;
 $('#verNow').textContent=APP_VERSION;
