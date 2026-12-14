@@ -227,10 +227,22 @@ body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
   body.runidle #idleStats{grid-area:stats;margin:4px 2px}
   body.runidle #runStart{grid-area:start;align-self:end}
   body.runidle #runIdle>p{grid-area:note;margin:0;font-size:11px}
+  body.runidle #hrCtlNote{display:none}
 }
 /* history + activity summary */
 body.wide main{max-width:1240px}
 .hlist .pcard{cursor:pointer}
+.seg2{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px}.seg2 button{flex:1;background:none;border:0;border-radius:7px;padding:6px 10px;color:var(--mut);font-weight:700;font-size:13px}.seg2 button.act{background:var(--card2);color:var(--tx)}.seg2.full{margin:4px 0 10px}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:13px}
+.sbars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px;margin-bottom:8px}.sb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;position:relative}.sb i{width:100%;max-width:38px;background:#5a4436;border-radius:6px 6px 2px 2px}.sb.cur i{background:var(--acc)}.sb em{font-style:normal;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}.sb span{font-size:11px;color:var(--mut)}
+table.cmp i{font-style:normal;font-weight:700;font-size:12.5px}.up{color:var(--ok)}.dn{color:var(--bad)}
+.goal h3{margin:0;font-size:16px}.goal .rowh{margin-bottom:8px}.okt{color:var(--ok);font-size:13px}.grow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gring{display:flex;align-items:center;gap:8px}.gring svg{width:58px;height:58px}.gring b{display:block;font-size:20px}.gring b small{font-size:13px;color:var(--mut);font-weight:600}.gring span{font-size:12px;color:var(--mut)}.gx{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.gx b{font-size:17px}
+.goal.compact{padding:10px 14px;margin-bottom:12px}.goal.compact .gring svg{width:46px;height:46px}.goal.compact .gring b{font-size:17px}
+.wnow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.wnow b{font-size:24px}.wnow span{font-size:13px;font-weight:700}.wsvg{width:100%;height:90px;margin-top:6px;display:block}
+.pbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:6px}.pbr{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.pbr span{font-size:12px;color:var(--mut)}.pbr b{font-size:18px;color:var(--acc);font-variant-numeric:tabular-nums}.pbr small{font-size:11px;color:var(--mut)}.pbr.lnk{cursor:pointer}
+.zr{display:grid;grid-template-columns:92px 1fr 52px 36px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.zn{display:flex;align-items:center;gap:6px;font-weight:700}.zn i{width:10px;height:10px;border-radius:3px}.zn small{font-weight:500;color:var(--mut);font-size:10.5px}.zb{height:10px;background:var(--bg2);border-radius:9px;overflow:hidden}.zb i{display:block;height:100%;border-radius:9px}.zr b{text-align:right;font-variant-numeric:tabular-nums}.zr>small{color:var(--mut);text-align:right}
+.bigin{width:120px;font-size:26px;text-align:center;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px}
+#hrCtlNote{margin:10px 0 0}
 .dnf{display:inline-block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--bad);border-radius:5px;padding:2px 6px;margin-right:7px;vertical-align:2px}.dnft{color:var(--bad)}
 .htabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
 .htabs button{flex:1;background:none;border:0;border-radius:9px;padding:9px 6px;color:var(--mut);font-weight:700;font-size:15px}
@@ -293,7 +305,8 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 <!-- ================= PROGRAM ================= -->
 <section id="v-prog">
   <div id="progListWrap">
-    <div class="rowh"><h2>Program saya</h2><div class="rowb"><button id="progPaste" class="btn">📋 Tampal</button><button id="progNew" class="btn acc">+ Program baru</button></div></div>
+    <div class="rowh"><h2>Program saya</h2><div class="rowb"><button id="progGen" class="btn">✨ Jana</button><button id="progPaste" class="btn">📋 Tampal</button><button id="progNew" class="btn acc">+ Baru</button></div></div>
+    <div id="goalBar"></div>
     <div id="progList"></div>
   </div>
   <div id="editor" hidden>
@@ -325,6 +338,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
       <div class="line"><i class="dotc" id="iHRd"></i><div><b>Monitor heart rate</b><div class="mut small" id="iHR">Tidak bersambung</div></div><button class="btn" id="iHRbtn">Sambung</button></div>
       <div class="mode" id="iMode"></div>
     </div>
+    <div class="note" id="hrCtlNote" hidden></div>
     <button id="runStart" class="btn acc xl wide">▶ Mula larian</button>
     <p class="mut small">Pastikan kunci keselamatan treadmill terpasang. Skrin akan kekal hidup sepanjang larian.</p>
   </div>
@@ -359,9 +373,10 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 <section id="v-hist" hidden>
   <div id="histWrap">
     <div class="rowh"><h2>Ringkasan aktiviti</h2><span class="mut small" id="histCount"></span></div>
-    <div class="htabs" id="histTabs"><button data-ht="list" class="act">Sejarah</button><button data-ht="badge">🏅 Lencana <b id="bdgN"></b></button></div>
+    <div class="htabs" id="histTabs"><button data-ht="list" class="act">Sejarah</button><button data-ht="badge">🏅 Lencana <b id="bdgN"></b></button><button data-ht="stat">📊 Statistik</button></div>
     <div id="histList" class="hlist"></div>
     <div id="badgeWrap" hidden><p class="mut small" id="bdgHead"></p><div id="badgeList"></div></div>
+    <div id="statWrap" hidden></div>
   </div>
   <div id="actView" hidden></div>
 </section>
@@ -389,6 +404,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="fr"><label>Amaran heart rate<small>Bunyi, getar &amp; banner merah bila heart rate melepasi had</small></label><span class="sw"><input type="checkbox" data-set="hrWarn"><i></i></span></div>
     <div class="fr"><label>Had amaran<small>Peratus daripada heart rate maksimum</small></label><select data-set="hrPct" data-num>
       <option value="70">70% (ringan)</option><option value="75">75%</option><option value="80">80% (sederhana)</option><option value="85">85% (lasak)</option><option value="90">90% (sangat lasak)</option></select></div>
+    <div class="fr"><label>Kawalan ikut heart rate<small>App laras speed sendiri supaya heart rate kekal dalam zon (perlu monitor heart rate)</small></label><select data-set="hrCtl"><option value="off">Tutup</option><option value="z2">Zon 2 · Bakar lemak</option><option value="z3">Zon 3 · Aerobik</option><option value="z4">Zon 4 · Anaerobik</option></select></div>
     <div class="note" id="hrInfo"></div>
     <div class="fr"><label>Berat badan (kg)<small>Untuk anggaran kalori</small></label><input type="text" inputmode="decimal" data-set="weight" data-num min="30" max="250"></div>
     <div class="fr"><label>Jantina<small>Untuk kalori berasaskan heart rate</small></label><select data-set="sex"><option value="m">Lelaki</option><option value="f">Perempuan</option></select></div>
@@ -443,7 +459,9 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   </div>
   <div class="card">
     <h2>Data</h2>
-    <p class="mut small">Program disimpan dalam pelayar ini (localStorage). Eksport untuk sandaran atau pindah ke telefon lain.</p>
+    <p class="mut small">Semua data (program, sejarah, lencana, berat, tetapan) disimpan dalam telefon ini sahaja. Buat <b>sandaran penuh</b> dan simpan fail itu di Google Drive atau e-mel, supaya data tidak hilang bila cache dibersihkan atau tukar telefon.</p>
+    <div class="note" id="bkInfo"></div>
+    <div class="btns"><button id="bkExp" class="btn acc">💾 Sandaran penuh</button><button id="bkImp" class="btn">📂 Pulih sandaran</button></div>
     <div class="btns">
       <button id="expBtn" class="btn">Eksport program</button>
       <button id="impBtn" class="btn">Import program</button>
@@ -476,7 +494,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-32'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-33'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -493,7 +511,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,voice:false,fastRot:true,sex:'m',clickSnd:true};
+const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,goalMin:150,goalSes:3,hrCtl:'off',voice:false,fastRot:true,sex:'m',clickSnd:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -840,7 +858,7 @@ $('#tmCon').onclick=()=>connectTM(false);$('#tmConAll').onclick=()=>connectTM(tr
 $('#hrCon').onclick=()=>connectHR();$('#hrOff').onclick=()=>disconnectHR();
 
 /* ============================== RUN ============================== */
-function renderRunIdle(){$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive();
+function renderRunIdle(){$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive();if(window.renderHrCtlNote)renderHrCtlNote();
   $('#runSel').innerHTML=P.map(p=>`<option value="${p.id}"${p.id===curPid?' selected':''}>${esc(p.name)}</option>`).join('');
   const p=curProg();$('#idleChart').innerHTML=chartHTML(p.segs,{labels:1});$('#idleLegend').innerHTML=legendHTML();$('#idleStats').innerHTML=statsHTML(p);renderConn()}
 $('#runSel').onchange=e=>{selectProg(e.target.value);renderRunIdle()};
@@ -906,7 +924,7 @@ function tick(){
   const r=run;if(!r)return;const now=performance.now(),dt=Math.max(0,(now-r.last)/1000);r.last=now;
   if(!r.paused&&r.idx>=0){
     r.elapsed+=dt;const a=actual();const spd=a.spd!=null?a.spd:tgtSpeed(),inc=a.inc!=null?a.inc:tgtIncl();
-    const hr=curHR();if(hr){r.hrS+=hr*dt;r.hrT+=dt;r.hrMax=Math.max(r.hrMax,hr)}
+    const hr=curHR();if(hr){r.hrS+=hr*dt;r.hrT+=dt;r.hrMax=Math.max(r.hrMax,hr)}hrCtlTick(r);
     const kh=kcalHrMin(hr,+S.weight||70,clamp(+S.age||35,10,100),S.sex);
     r.dist+=spd*dt/3600;r.kcal+=(kh!=null?kh:kcalMin(spd,inc,S.weight))*dt/60;if(kh!=null)r.kcalHrT=(r.kcalHrT||0)+dt;r.kcalByHr=kh!=null;
     r.incS+=inc*dt;r.elev+=Math.max(0,inc)/100*spd*dt/3.6;r.maxSpd=Math.max(r.maxSpd,spd);r.maxInc=Math.max(r.maxInc,inc);
@@ -923,7 +941,7 @@ function tick(){
   if(now-r.saved>5000){r.saved=now;saveRun()}
 }
 function onSegChange(i){
-  const first=run.idx<0;run.idx=i;run.so=0;run.io=0;run.warnKey='';run.fails=0;
+  const first=run.idx<0;run.idx=i;run.so=hrCtlOn()?run.so:0;run.io=0;run.warnKey='';run.fails=0;
   const n=run.segs.length,ts=tgtSpeed(),ti=tgtIncl();
   if(controlling())applyTargets();
   const g=guideParts(),any=g.spd||g.inc;
@@ -1039,10 +1057,11 @@ function saveActivity(r,done){
   const t=r.elapsed||1;
   const rec={id:uid(),name:r.name,at:r.startAt,dur:Math.round(r.elapsed),total:r.total,dist:Math.round(r.dist*1000)/1000,kcal:Math.round(r.kcal),kcalSrc:(r.kcalHrT||0)>r.elapsed/2?'hr':'est',elev:Math.round(r.elev),
     avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,kg:+S.weight||70,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done};
-  rec.badges=statAdd(ST,rec);LS.set('tm.stats',ST);
+  const gb=weekSum(weekStart());rec.badges=statAdd(ST,rec);const pbN=pbAdd(ST,rec);LS.set('tm.stats',ST);
+  if(pbN.length)setTimeout(()=>pbN.forEach(k=>toast('🏆 Rekod peribadi baru: '+PBDEF.find(d=>d.k===k).n,'ok')),2400);
   if(rec.badges.length)setTimeout(()=>{SND.ok();buzz([80,60,160]);rec.badges.forEach(id=>{const b=BADGES.find(x=>x.id===id);
     toast('🏅 Lencana baru: '+b.n,'ok',{label:'Lihat',fn:()=>{show('hist');closeActivity();histTab('badge');badgeInfo(id)}})})},900);
-  H.unshift(rec);if(H.length>60)H.length=60;saveHist();return rec}
+  H.unshift(rec);if(H.length>60)H.length=60;saveHist();goalCheck(gb);renderGoalBar();return rec}
 /* ============================== LENCANA (REWARD) ============================== */
 /* statistik kekal (tidak terjejas bila sejarah dipadam / dipangkas 60 rekod) */
 const BG={a:['#ff8a2b','#ffc58f'],d:['#ffc24d','#ffe7a8'],m:['#58c98a','#b4ecc9'],p:['#ff5b4d','#ffb1a9']};
@@ -1143,7 +1162,7 @@ function badgeInfo(id){const b=BADGES.find(x=>x.id===id);if(!b)return;const on=S
   ask(b.n,`<div class="binfo">${badgeSVG(b,!!on,120)}<p class="btier t${b.t}">${TIER[b.t]}</p><p>${esc(b.d)}</p>${on?`<p class="ok">✓ Dibuka ${esc(fmtDate(on))}</p>`:
     `<div class="bpr big"><i style="width:${Math.round(bProg(b)*100)}%"></i></div><p class="mut">${fmtBV(v,b)} / ${fmtBV(b.goal,b)}${b.u?' '+b.u:''}</p>`}</div>`,'Tutup',null)}
 $('#badgeList').addEventListener('click',e=>{const c=e.target.closest('[data-b]');if(c)badgeInfo(c.dataset.b)});
-function histTab(t){$$('#histTabs button').forEach(b=>b.classList.toggle('act',b.dataset.ht===t));$('#histList').hidden=t!=='list';$('#badgeWrap').hidden=t!=='badge';if(t==='badge')renderBadges()}
+function histTab(t){$$('#histTabs button').forEach(b=>b.classList.toggle('act',b.dataset.ht===t));$('#histList').hidden=t!=='list';$('#badgeWrap').hidden=t!=='badge';$('#statWrap').hidden=t!=='stat';if(t==='badge')renderBadges();if(t==='stat')renderStats()}
 $$('#histTabs button').forEach(b=>b.onclick=()=>histTab(b.dataset.ht));
 function renderHist(){
   $('#histCount').textContent=H.length?H.length+' larian':'';$('#bdgN').textContent=Object.keys(ST.un).length;if(!$('#badgeWrap').hidden)renderBadges();
@@ -1195,7 +1214,7 @@ function openActivity(id){
       ${row('Mod',a.ctl?'Kawalan automatik':'Panduan')}
       ${row('Peralatan','Horizon 7.0AT'+(a.device?` <span class="mut">(${esc(a.device)})</span>`:' <span class="mut">(tiada Bluetooth)</span>'))}
       ${row('Program',esc(a.name))}
-    </table></div></div>
+    </table></div>${hasHr?zoneHTML(a):""}</div>
   </div>`;
   $('#actBack').onclick=closeActivity;$$('.actb [data-b]',v).forEach(b=>b.onclick=()=>badgeInfo(b.dataset.b));$('#actShare').onclick=()=>sharePick(a);
   $('#actDel').onclick=async()=>{if(!await ask('Padam aktiviti?','<p>Ringkasan larian ini akan dipadam terus.</p>','Padam','Batal',true))return;H=H.filter(x=>x.id!==id);saveHist();closeActivity();toast('Aktiviti dipadam')};
@@ -1500,7 +1519,7 @@ $$('[data-set]').forEach(el=>{const k=el.dataset.set;
     if(el.type==='checkbox')v=el.checked;
     else if('num' in el.dataset){v=num(el.value);if(v==null){el.value=S[k];return}if(el.min)v=clamp(v,+el.min,+el.max);el.value=v}
     else v=el.value;
-    S[k]=v;LS.set('tm.settings',S);renderHrInfo();
+    S[k]=v;LS.set('tm.settings',S);renderHrInfo();if(k==='weight')wlogAdd(v);if(k==='hrCtl'||k==='age'||k==='hrRest'||k==='hrMaxOwn')renderHrCtlNote();
     if(k==='mode'&&run){if(v==='auto'&&TM.state==='on')ensureControl().then(ok=>{if(ok&&run){run.sentSpd=run.sentInc=null;applyTargets()}});else toast('Mod panduan: laras sendiri di treadmill','warn')}
     renderConn()})});
 $('#hrRestNow').onclick=()=>{const b=curHR();if(!b){toast('Sambung monitor heart rate dahulu, kemudian duduk/baring tenang 2–3 minit','warn');return}
@@ -1510,11 +1529,11 @@ $('#expBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'treadmill-pr
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='program-treadmill.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 $('#impBtn').onclick=()=>$('#impFile').click();
 $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text());const list=(Array.isArray(j)?j:j.programs||[]).filter(validProg);if(!list.length)throw new Error('Tiada program sah dalam fail');
+  try{const j=JSON.parse(await f.text());if(j&&j.app==='treadmill-backup'){await restoreBackup(j);return}const list=(Array.isArray(j)?j:j.programs||[]).filter(validProg);if(!list.length)throw new Error('Tiada program sah dalam fail');
     list.forEach(p=>P.push({id:uid(),name:String(p.name).slice(0,60),segs:p.segs.map(s=>({id:uid(),min:clamp(+s.min,0.1,600),speed:clamp(+s.speed,0.5,25),incl:clamp(+s.incl,0,30)}))}));
     saveProgs(1);renderProgList();toast(`${list.length} program diimport`,'ok')}catch(err){toast('Import gagal: '+err.message,'bad')}};
 $('#rstBtn').onclick=async()=>{if(!await ask('Set semula semua?','<p>Semua program dan tetapan akan dipadam dan diganti dengan contoh asal.</p>','Set semula','Batal',true))return;
-  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats'].forEach(LS.del);location.reload()};
+  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats','tm.wlog','tm.lastBackup'].forEach(LS.del);location.reload()};
 
 /* ============================== INIT ============================== */
 if(!hasBT()){const w=$('#btWarn');w.hidden=false;w.textContent=!window.isSecureContext?'Halaman ini bukan https — Web Bluetooth dimatikan. Buka melalui GitHub Pages (https).':'Pelayar ini tiada Web Bluetooth. Guna Chrome di Android. App masih boleh digunakan dalam mod panduan.';
@@ -1599,6 +1618,136 @@ function navShow(){document.body.classList.remove('navhide');clearTimeout(navT);
 window.addEventListener('scroll',()=>{const y=window.scrollY;if(isPhone()&&y>lastY+8){clearTimeout(navT);document.body.classList.add('navhide')}else if(y<lastY-8)navShow();lastY=y},{passive:true});
 WIDE.addEventListener('change',()=>{if(!isPhone()){clearTimeout(navT);document.body.classList.remove('navhide')}else{navShow();keepAwake()}});
 navShow();
+/* ============================== SANDARAN & PULIH ============================== */
+const BK_KEYS=['tm.programs','tm.settings','tm.cur','tm.hist','tm.stats','tm.wlog'];
+function renderBkInfo(){const t=LS.get('tm.lastBackup',0);$('#bkInfo').innerHTML=t?`Sandaran terakhir: <b>${esc(fmtDate(t))}</b>`:'Belum pernah buat sandaran.'+(H.length?' <b class="dnft">Disyorkan buat sekarang.</b>':'')}
+$('#bkExp').onclick=async()=>{const data={};BK_KEYS.forEach(k=>{const v=LS.get(k,null);if(v!=null)data[k]=v});
+  const now=Date.now(),d=new Date(now),pad=n=>String(n).padStart(2,'0'),fn=`treadmill-sandaran-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+  const file=new File([JSON.stringify({app:'treadmill-backup',v:1,at:now,ver:APP_VERSION,data})],fn,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sandaran Treadmill'})}
+    else{const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    LS.set('tm.lastBackup',now);renderBkInfo();toast('Sandaran dibuat ✓ — simpan fail itu di Drive/e-mel','ok')}
+  catch(e){if(e.name!=='AbortError')toast('Sandaran gagal: '+(e.message||e),'bad')}};
+$('#bkImp').onclick=()=>$('#impFile').click();
+async function restoreBackup(j){const d=j.data||{};const n=Array.isArray(d['tm.hist'])?d['tm.hist'].length:0,np=Array.isArray(d['tm.programs'])?d['tm.programs'].length:0;
+  if(!await ask('Pulih sandaran?',`<p>Sandaran bertarikh <b>${esc(fmtDate(j.at||0))}</b>: ${np} program, ${n} aktiviti.</p><p>Semua data dalam telefon ini akan <b>diganti</b> dengan isi sandaran.</p>`,'Pulih','Batal',true))return;
+  if(run){toast('Tamatkan larian dahulu','warn');return}
+  BK_KEYS.forEach(k=>{if(k in d)LS.set(k,d[k]);else LS.del(k)});toast('Sandaran dipulihkan — memuat semula…','ok');setTimeout(()=>location.reload(),700)}
+
+/* ============================== LOG BERAT BADAN ============================== */
+let WLOG=LS.get('tm.wlog',[]);if(!Array.isArray(WLOG))WLOG=[];
+function wlogAdd(kg,t=Date.now()){kg=+kg;if(!(kg>=30&&kg<=250))return;const k=dayKey(t);WLOG=WLOG.filter(e=>dayKey(e.t)!==k);WLOG.push({t,kg:r1(kg)});WLOG.sort((a,b)=>a.t-b.t);if(WLOG.length>400)WLOG=WLOG.slice(-400);LS.set('tm.wlog',WLOG)}
+if(!WLOG.length&&+S.weight)wlogAdd(S.weight);
+async function askWeight(){const p=ask('Rekod berat badan',`<p class="mut small">Berat hari ini. Ia juga mengemas kini berat di Tetapan (untuk kalori &amp; power).</p><input id="wIn" class="bigin" type="text" inputmode="decimal" value="${+S.weight||''}"> <b>kg</b>`,'Simpan','Batal');
+  setTimeout(()=>{const i=$('#wIn');i&&(i.focus(),i.select())},60);const box=$('#wIn');if(!await p)return;
+  const v=num(box.value);if(v==null||v<30||v>250){toast('Berat tidak sah','bad');return}
+  S.weight=r1(v);LS.set('tm.settings',S);const f=$('[data-set="weight"]');if(f)f.value=S.weight;wlogAdd(S.weight);toast(`Berat ${S.weight} kg direkod ✓`,'ok');renderStats()}
+
+/* ============================== REKOD PERIBADI ============================== */
+function bestSpan(sm,km){if(!sm||sm.length<2)return null;const d=[0];for(let i=1;i<sm.length;i++)d[i]=d[i-1]+sm[i][1]*(sm[i][0]-sm[i-1][0])/3600;
+  if(d[d.length-1]<km)return null;let best=Infinity,j=0;for(let i=0;i<sm.length;i++){while(j<sm.length&&d[j]-d[i]<km)j++;if(j>=sm.length)break;
+    const over=d[j]-d[i]-km,dt=sm[j][0]-sm[j-1][0],frac=dt&&d[j]-d[j-1]>0?over/(d[j]-d[j-1]):0,t=sm[j][0]-frac*dt-sm[i][0];if(t<best)best=t}
+  return isFinite(best)?best:null}
+const PBDEF=[{k:'k1',n:'1 km terpantas',f:v=>fmtT(v),lo:1},{k:'k5',n:'5 km terpantas',f:v=>fmtT(v),lo:1},{k:'k10',n:'10 km terpantas',f:v=>fmtT(v),lo:1},
+  {k:'dist',n:'Jarak terjauh',f:v=>v.toFixed(2)+' km'},{k:'dur',n:'Aktiviti terlama',f:v=>fmtT(v)},{k:'elev',n:'Pendakian terbanyak',f:v=>Math.round(v)+' m'},
+  {k:'spd',n:'Speed purata tertinggi (≥20 min)',f:v=>v.toFixed(1)+' km/j'},{k:'kcal',n:'Kalori terbanyak',f:v=>Math.round(v)+' kcal'}];
+function pbAdd(s,a){if(!s.pb)s.pb={};if((a.dur||0)<MIN_ACT)return[];const got=[],put=(k,v,lo)=>{if(v==null||!(v>0))return;const o=s.pb[k];if(!o||(lo?v<o.v:v>o.v)){const first=!o;s.pb[k]={v,at:a.at,id:a.id};if(!first)got.push(k)}};
+  put('k1',bestSpan(a.samples,1),1);put('k5',bestSpan(a.samples,5),1);put('k10',bestSpan(a.samples,10),1);
+  put('dist',a.dist);put('dur',a.dur);put('elev',a.elev);if(a.dur>=1200)put('spd',a.avgSpd);put('kcal',a.kcal);return got}
+if(!ST.pb){ST.pb={};[...H].sort((x,y)=>x.at-y.at).forEach(a=>pbAdd(ST,a));LS.set('tm.stats',ST)}
+
+/* ============================== MATLAMAT MINGGUAN ============================== */
+const weekStart=(t=Date.now())=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+function weekSum(ws){const we=ws+7*864e5,o={min:0,n:0,km:0,kcal:0};H.forEach(a=>{if(a.at>=ws&&a.at<we){o.min+=a.dur/60;o.n++;o.km+=a.dist;o.kcal+=a.kcal}});return o}
+function goalHTML(compact){const w=weekSum(weekStart()),gm=+S.goalMin||150,gs=+S.goalSes||3,pm=Math.min(1,w.min/gm),ps=Math.min(1,w.n/gs);
+  const ring=(p,c,big,lbl)=>`<div class="gring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#3a2c24" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(p*113.1).toFixed(1)} 113.1" transform="rotate(-90 22 22)"/></svg><div><b>${big}</b><span>${lbl}</span></div></div>`;
+  const done=pm>=1&&ps>=1;
+  return `<div class="card goal${compact?' compact':''}"><div class="rowh"><h3>🎯 Matlamat minggu ini${done?' <span class="okt">✓ tercapai</span>':''}</h3><button class="btn ghost sm" data-goal-edit>Ubah</button></div>
+    <div class="grow">${ring(pm,'#ff8a2b',`${Math.round(w.min)}<small>/${gm}</small>`,'minit')}${ring(ps,'#58c98a',`${w.n}<small>/${gs}</small>`,'sesi')}
+    ${compact?'':`<div class="gx"><div><b>${w.km.toFixed(1)}</b> km</div><div><b>${Math.round(w.kcal)}</b> kcal</div><div class="mut small">Minggu bermula Isnin</div></div>`}</div></div>`}
+async function editGoal(){const p=ask('Matlamat mingguan',`<div class="fr"><label>Minit seminggu<small>WHO: 150–300 min aktiviti sederhana</small></label><input id="gMin" type="text" inputmode="numeric" value="${+S.goalMin||150}"></div>
+  <div class="fr"><label>Sesi seminggu</label><input id="gSes" type="text" inputmode="numeric" value="${+S.goalSes||3}"></div>`,'Simpan','Batal');
+  const a=$('#gMin'),b=$('#gSes');if(!await p)return;const m=num(a.value),s=num(b.value);
+  if(m==null||m<10||m>3000||s==null||s<1||s>21){toast('Nilai tidak sah','bad');return}
+  S.goalMin=Math.round(m);S.goalSes=Math.round(s);LS.set('tm.settings',S);renderGoalBar();renderStats();toast('Matlamat dikemas kini ✓','ok')}
+function renderGoalBar(){const el=$('#goalBar');if(el)el.innerHTML=goalHTML(true)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-goal-edit]'))editGoal()});
+function goalCheck(before){const w=weekSum(weekStart()),gm=+S.goalMin||150,gs=+S.goalSes||3;
+  if(!(before.min>=gm&&before.n>=gs)&&w.min>=gm&&w.n>=gs)setTimeout(()=>{SND.done();toast('🎯 Matlamat minggu ini tercapai! Tahniah','ok')},1600)}
+
+/* ============================== STATISTIK ============================== */
+let stP='w',stM='km';
+function periods(){const out=[];if(stP==='w'){let ws=weekStart();for(let i=0;i<8;i++){const s=ws-i*7*864e5;const d=new Date(s);out.unshift({s,e:s+7*864e5,l:`${d.getDate()}/${d.getMonth()+1}`})}}
+  else{const n=new Date();for(let i=0;i<6;i++){const d=new Date(n.getFullYear(),n.getMonth()-i,1),e=new Date(n.getFullYear(),n.getMonth()-i+1,1);out.unshift({s:d.getTime(),e:e.getTime(),l:d.toLocaleString('ms-MY',{month:'short'})})}}
+  out.forEach(p=>{p.km=0;p.min=0;p.kcal=0;p.n=0;H.forEach(a=>{if(a.at>=p.s&&a.at<p.e){p.km+=a.dist;p.min+=a.dur/60;p.kcal+=a.kcal;p.n++}})});return out}
+function renderStats(){const el=$('#statWrap');if(!el||el.hidden)return;
+  const ps=periods(),mx=Math.max(1,...ps.map(p=>p[stM])),cur=ps[ps.length-1],prev=ps[ps.length-2],u={km:'km',min:'min',kcal:'kcal',n:'sesi'};
+  const fv=(v,k)=>k==='km'?v.toFixed(1):Math.round(v),chg=(a,b)=>!b?(a?'<i class="up">baru</i>':'—'):`<i class="${a>=b?'up':'dn'}">${a>=b?'▲':'▼'} ${Math.abs(Math.round((a-b)/b*100))}%</i>`;
+  const pl=stP==='w'?['Minggu ini','minggu lepas']:['Bulan ini','bulan lepas'];
+  // berat
+  const wl=WLOG.slice(-60),wHTML=wl.length?(()=>{const W=320,Hh=90,mn=Math.min(...wl.map(e=>e.kg))-1,mxw=Math.max(...wl.map(e=>e.kg))+1,t0=wl[0].t,t1=Math.max(wl[wl.length-1].t,t0+1);
+    const pts=wl.map(e=>`${(wl.length===1?W/2:(e.t-t0)/(t1-t0)*(W-16)+8).toFixed(1)},${(Hh-8-(e.kg-mn)/(mxw-mn)*(Hh-16)).toFixed(1)}`).join(' ');
+    const d=wl[wl.length-1].kg-WLOG[0].kg;
+    return `<div class="wnow"><b>${wl[wl.length-1].kg} kg</b><span class="${d<=0?'up':'dn'}">${d===0?'tiada perubahan':(d<0?'▼ ':'▲ ')+Math.abs(r1(d))+' kg sejak '+esc(new Date(WLOG[0].t).toLocaleDateString('ms-MY',{day:'numeric',month:'short'}))}</span></div>
+      <svg class="wsvg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#58c98a" stroke-width="2.5" stroke-linejoin="round"/>${wl.map((e,i)=>i===wl.length-1?`<circle cx="${pts.split(' ')[i].split(',')[0]}" cy="${pts.split(' ')[i].split(',')[1]}" r="4" fill="#58c98a"/>`:'').join('')}</svg>`})():'<p class="mut small">Belum ada rekod.</p>';
+  const pbs=PBDEF.map(d=>{const o=ST.pb&&ST.pb[d.k];return `<div class="pbr${o&&H.some(a=>a.id===o.id)?' lnk':''}" ${o?`data-pb="${o.id}"`:''}><span>${d.n}</span><b>${o?d.f(o.v):'—'}</b><small>${o?esc(new Date(o.at).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'})):'belum'}</small></div>`}).join('');
+  el.innerHTML=`${goalHTML(false)}
+  <div class="card"><div class="rowh"><h3>Ringkasan ${stP==='w'?'mingguan':'bulanan'}</h3><div class="seg2">${[['w','Minggu'],['m','Bulan']].map(([k,l])=>`<button data-sp="${k}" class="${stP===k?'act':''}">${l}</button>`).join('')}</div></div>
+    <div class="seg2 full">${[['km','Jarak'],['min','Minit'],['kcal','Kalori'],['n','Sesi']].map(([k,l])=>`<button data-sm="${k}" class="${stM===k?'act':''}">${l}</button>`).join('')}</div>
+    <div class="sbars">${ps.map((p,i)=>`<div class="sb${i===ps.length-1?' cur':''}"><em>${p[stM]?fv(p[stM],stM):''}</em><i style="height:${Math.max(2,p[stM]/mx*100)}%"></i><span>${p.l}</span></div>`).join('')}</div>
+    <table class="kv cmp"><tr><td></td><td><small>${pl[0]}</small></td><td><small>vs ${pl[1]}</small></td></tr>
+      ${['km','min','kcal','n'].map(k=>`<tr><td>${{km:'Jarak',min:'Masa',kcal:'Kalori',n:'Sesi'}[k]}</td><td><b>${fv(cur[k],k)} ${u[k]}</b></td><td>${chg(cur[k],prev[k])}</td></tr>`).join('')}</table></div>
+  <div class="card"><div class="rowh"><h3>⚖️ Berat badan</h3><button class="btn sm" id="wAdd">+ Rekod berat</button></div>${wHTML}</div>
+  <div class="card"><h3>🏆 Rekod peribadi</h3><div class="pbl">${pbs}</div><p class="mut small">Aktiviti sekurang-kurangnya 10 minit. Masa 1/5/10 km dikira daripada bahagian terpantas dalam satu aktiviti.</p></div>
+  <p class="mut small">Graf mingguan/bulanan dikira daripada ${H.length} aktiviti dalam sejarah (maks 60 terkini).</p>`;
+  $$('[data-sp]',el).forEach(b=>b.onclick=()=>{stP=b.dataset.sp;renderStats()});$$('[data-sm]',el).forEach(b=>b.onclick=()=>{stM=b.dataset.sm;renderStats()});
+  $('#wAdd').onclick=askWeight;$$('.pbr.lnk',el).forEach(r=>r.onclick=()=>{histTab('list');openActivity(r.dataset.pb)})}
+
+/* ============================== ZON HEART RATE (ringkasan) ============================== */
+function zoneHTML(a){const sm=a.samples.filter(p=>p[3]>0);if(sm.length<2)return'';const t=[0,0,0,0,0];
+  for(let i=1;i<a.samples.length;i++){const p=a.samples[i];if(p[3]>0)t[hrZone(p[3])]+=Math.min(10,p[0]-a.samples[i-1][0])}
+  const tot=t.reduce((x,y)=>x+y,0)||1,lims=[0,.6,.7,.8,.9,1].map(hrAt);
+  return `<div class="card"><h3>Zon heart rate</h3>${ZN.map((z,i)=>`<div class="zr"><span class="zn"><i style="background:${z.c}"></i>Z${i+1} <small>${i?lims[i]:'<'+lims[1]}${i?(i<4?'–'+(lims[i+1]-1):'+'):''}</small></span><span class="zb"><i style="width:${(t[i]/tot*100).toFixed(1)}%;background:${z.c}"></i></span><b>${fmtT(t[i])}</b><small>${Math.round(t[i]/tot*100)}%</small></div>`).join('')}
+    <p class="mut small">${esc(ZN[t.indexOf(Math.max(...t))].n)} paling lama. Zon dikira dari tetapan heart rate semasa.</p></div>`}
+
+/* ============================== PENJANA PROGRAM ============================== */
+const GTYPE={int:'Interval',hill:'Bukit',fat:'Bakar lemak',pyr:'Piramid',walk:'Jalan pantas'};
+function genSegs(type,dur,lv){const W=[4.5,5.2,5.8][lv],B=[5.5,6.3,7][lv],R=[6.8,8.5,10.5][lv],I=[1,2,3][lv],HM=[5,8,12][lv];
+  const segs=[[5,W,1]],main=Math.max(5,dur-10),add=(m,s,i)=>segs.push([m,s,i]);
+  if(type==='int'){const on=lv===2?1.5:2,off=2;let t=0;while(t+on+off<=main+0.01){add(on,R,I-1>0?I-1:0);add(off,W,I-1>0?I-1:0);t+=on+off}if(main-t>=1)add(r1(main-t),B,1)}
+  else if(type==='hill'){const steps=[0.4,0.7,1,0.7,0.4].map(f=>Math.max(1,Math.round(HM*f)));let t=0,k=0;while(t+3<=main+0.01){add(3,B-(steps[k%5]>=HM?0.5:0),steps[k%5]);t+=3;k++}if(main-t>=1)add(r1(main-t),B,2)}
+  else if(type==='fat'){let t=0,k=0;while(t+5<=main+0.01){add(5,B,I+2+(k%2));t+=5;k++}if(main-t>=1)add(r1(main-t),B,I+2)}
+  else if(type==='pyr'){const n=Math.max(3,Math.floor(main/3));const half=Math.ceil(n/2),step=main/n;for(let i=0;i<n;i++){const f=(i<half?i:n-1-i)/(half-1||1);add(r1(step),r1(W+(R-W)*f),I)}}
+  else{let t=0,k=0;while(t+4<=main+0.01){add(4,k%2?B+0.3:B,k%2?I+3:I);t+=4;k++}if(main-t>=1)add(r1(main-t),B,I)}
+  add(5,Math.max(3.5,W-0.7),0);
+  return segs.map(([m,s,i])=>[Math.round(m*10)/10,r1(clamp(s,0.8,+S.maxSpeed||19)),r1(clamp(i,0,+S.maxIncline||15))])}
+async function genProgram(){const p=ask('Jana program',`<div class="fr"><label>Jenis</label><select id="gType">${Object.entries(GTYPE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+  <div class="fr"><label>Tempoh</label><select id="gDur">${[15,20,25,30,40,45,60].map(m=>`<option value="${m}"${m===30?' selected':''}>${m} min</option>`).join('')}</select></div>
+  <div class="fr"><label>Tahap</label><select id="gLv"><option value="0">Mudah</option><option value="1" selected>Sederhana</option><option value="2">Sukar</option></select></div>
+  <p class="mut small">Termasuk 5 min memanaskan badan dan 5 min menyejukkan badan. Anda boleh ubah segmen selepas dijana.</p>`,'Jana','Batal');
+  const tE=$('#gType'),dE=$('#gDur'),lE=$('#gLv');if(!await p)return;const type=tE.value,dur=+dE.value,lv=+lE.value;
+  let name=`${GTYPE[type]} ${dur} min · ${['Mudah','Sederhana','Sukar'][lv]}`,k=2;const base=name;while(P.some(q=>q.name===name))name=`${base} (${k++})`;
+  const pr={id:uid(),name,segs:mkSegs(genSegs(type,dur,lv))};P.push(pr);saveProgs(1);openEditor(pr.id);toast('Program dijana ✓','ok')}
+$('#progGen').onclick=genProgram;
+
+/* ============================== KAWALAN IKUT HEART RATE ============================== */
+const HRZ={z2:[.6,.7,'Zon 2 · Bakar lemak'],z3:[.7,.8,'Zon 3 · Aerobik'],z4:[.8,.9,'Zon 4 · Anaerobik']};
+const hrCtlOn=()=>S.hrCtl&&S.hrCtl!=='off'&&!!HRZ[S.hrCtl];
+function hrCtlRange(){const z=HRZ[S.hrCtl];return z?[hrAt(z[0]),hrAt(z[1]),z[2]]:null}
+function renderHrCtlNote(){const el=$('#hrCtlNote');if(!el)return;if(!hrCtlOn()){el.hidden=true;return}const[lo,hi,n]=hrCtlRange();el.hidden=false;
+  el.innerHTML=`❤ <b>Kawalan heart rate</b>: ${esc(n)} (${lo}–${hi} bpm). Speed dilaras sendiri setiap 20 s.${HR.state==='on'?'':' <b class="dnft">Sambung monitor heart rate.</b>'}`}
+function hrCtlTick(r){if(!hrCtlOn()||r.paused||r.idx<0)return;const sec=Math.floor(r.elapsed);if(r.hrSec===sec)return;r.hrSec=sec;const hr=curHR();if(!hr){r.hrBuf=[];return}
+  (r.hrBuf=r.hrBuf||[]).push(hr);if(r.hrBuf.length>60)r.hrBuf.shift();
+  if(r.elapsed<90||r.elapsed-(r.hrCtlAt||0)<20)return;r.hrCtlAt=r.elapsed;
+  const avg=r.hrBuf.slice(-15).reduce((x,y)=>x+y,0)/Math.min(15,r.hrBuf.length),[lo,hi]=hrCtlRange(),s=curSeg(),l=speedLim();
+  let d=0;if(avg<lo-2)d=0.2;else if(avg>hi+10)d=-0.5;else if(avg>hi)d=-0.3;if(!d)return;
+  const now=s.speed+r.so,v=r1(clamp(now+d,Math.max(l.min,2.5,s.speed-3),Math.min(l.max,s.speed+3)));if(v===r1(now))return;
+  r.so=r1(v-s.speed);r.hrAdj=(r.hrAdj||0)+1;
+  if(controlling()){scheduleApply();toast(`❤ ${Math.round(avg)} bpm → speed ${v.toFixed(1)} km/j`,'')}
+  else{SND.guide();buzz([150,80,150]);flash('❤ Kawalan heart rate',`${v.toFixed(1)} km/j`,`Heart rate ${Math.round(avg)} bpm (sasaran ${lo}–${hi}) — laras speed di treadmill`,true)}
+  renderRun()}
+
+renderBkInfo();renderGoalBar();renderHrCtlNote();
 /* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
 let newVer=null,updHidden=false;
 $('#verNow').textContent=APP_VERSION;
