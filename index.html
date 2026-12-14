@@ -213,6 +213,8 @@ body.wide main{max-width:1240px}
 .acthead .who b{font-size:16px}
 .acthead .ttl{text-align:center;font-weight:800;font-size:18px;margin:8px 0 6px}
 .chart.act{height:190px}
+#idleChart{height:230px;margin-top:4px}
+@media (min-width:900px){#idleChart{height:320px}}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;text-align:center}
 .kpis div+div{border-left:1px solid var(--line)}
 .kpis b{display:block;font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums}.kpis span{font-size:11.5px;color:var(--mut)}
@@ -278,7 +280,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="chart" id="idleChart"></div>
     <div class="legend" id="idleLegend"></div>
     <div class="stats" id="idleStats"></div>
-    <div class="card conn" style="margin-top:12px">
+    <div class="card conn" style="margin-top:12px" hidden>
       <div class="line"><i class="dotc" id="iTMd"></i><div><b>Treadmill</b><div class="mut small" id="iTM">Tidak bersambung</div></div><button class="btn" id="iTMbtn">Sambung</button></div>
       <div class="line"><i class="dotc" id="iHRd"></i><div><b>Monitor nadi</b><div class="mut small" id="iHR">Tidak bersambung</div></div><button class="btn" id="iHRbtn">Sambung</button></div>
       <div class="mode" id="iMode"></div>
@@ -426,7 +428,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-2'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-3'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
