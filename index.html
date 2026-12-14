@@ -467,7 +467,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
       <button id="impBtn" class="btn">Import program</button>
       <button id="rstBtn" class="btn danger">Set semula semua</button>
     </div>
-    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" hidden>
   </div>
   <div class="card">
     <h2>Versi app</h2>
@@ -494,7 +494,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-33'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.15-1'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1624,10 +1624,11 @@ function renderBkInfo(){const t=LS.get('tm.lastBackup',0);$('#bkInfo').innerHTML
 $('#bkExp').onclick=async()=>{const data={};BK_KEYS.forEach(k=>{const v=LS.get(k,null);if(v!=null)data[k]=v});
   const now=Date.now(),d=new Date(now),pad=n=>String(n).padStart(2,'0'),fn=`treadmill-sandaran-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
   const file=new File([JSON.stringify({app:'treadmill-backup',v:1,at:now,ver:APP_VERSION,data})],fn,{type:'application/json'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sandaran Treadmill'})}
-    else{const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-    LS.set('tm.lastBackup',now);renderBkInfo();toast('Sandaran dibuat ✓ — simpan fail itu di Drive/e-mel','ok')}
-  catch(e){if(e.name!=='AbortError')toast('Sandaran gagal: '+(e.message||e),'bad')}};
+  try{const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);
+    LS.set('tm.lastBackup',now);renderBkInfo();
+    const txt=new File([await file.text()],fn.replace(/\.json$/,'.txt'),{type:'text/plain'});
+    toast('Sandaran disimpan dalam folder Download ✓','ok',navigator.canShare&&navigator.canShare({files:[txt]})?{label:'Kongsi',fn:async()=>{try{await navigator.share({files:[txt],title:'Sandaran Treadmill'})}catch(e){if(e.name!=='AbortError')toast('Kongsi gagal: '+(e.message||e)+' — fail tetap ada dalam Download','warn')}}}:null)}
+  catch(e){toast('Sandaran gagal: '+(e.message||e),'bad')}};
 $('#bkImp').onclick=()=>$('#impFile').click();
 async function restoreBackup(j){const d=j.data||{};const n=Array.isArray(d['tm.hist'])?d['tm.hist'].length:0,np=Array.isArray(d['tm.programs'])?d['tm.programs'].length:0;
   if(!await ask('Pulih sandaran?',`<p>Sandaran bertarikh <b>${esc(fmtDate(j.at||0))}</b>: ${np} program, ${n} aktiviti.</p><p>Semua data dalam telefon ini akan <b>diganti</b> dengan isi sandaran.</p>`,'Pulih','Batal',true))return;
