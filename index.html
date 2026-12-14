@@ -324,7 +324,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
       <div class="tile main" id="tInc"><span>Tanjakan %</span><b id="rInc">0</b><small id="rIncT"></small></div>
       <div class="tile" id="tHr"><span>Nadi bpm</span><b id="rHr">--</b><small id="rHrT"></small></div>
       <div class="tile"><span>Jarak km</span><b id="rDist">0.00</b><small id="rDistT"></small></div>
-      <div class="tile"><span>Kalori kcal</span><b id="rKcal">0</b><small>anggaran</small></div>
+      <div class="tile"><span>Kalori kcal</span><b id="rKcal">0</b><small id="rKcalT">anggaran</small></div>
       <div class="tile"><span>Mod</span><b class="s" id="rMode">Panduan</b><small id="rModeT"></small></div>
     </div>
     <div class="chart run" id="runChart"></div>
@@ -370,6 +370,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
       <option value="70">70% (ringan)</option><option value="75">75%</option><option value="80">80% (sederhana)</option><option value="85">85% (lasak)</option><option value="90">90% (sangat lasak)</option></select></div>
     <div class="note" id="hrInfo"></div>
     <div class="fr"><label>Berat badan (kg)<small>Untuk anggaran kalori</small></label><input type="text" inputmode="decimal" data-set="weight" data-num min="30" max="250"></div>
+    <div class="fr"><label>Jantina<small>Untuk kalori berasaskan nadi</small></label><select data-set="sex"><option value="m">Lelaki</option><option value="f">Perempuan</option></select></div>
     <div class="fr"><label>Mod kawalan<small>Auto: kawal treadmill jika ia benarkan, jika tidak jatuh balik ke panduan</small></label>
       <select data-set="mode"><option value="auto">Auto</option><option value="guide">Panduan sahaja</option></select></div>
     <div class="fr"><label>Langkah laras laju</label><select data-set="spdStep" data-num><option value="0.1">0.1 km/j</option><option value="0.2">0.2 km/j</option><option value="0.5">0.5 km/j</option><option value="1">1.0 km/j</option></select></div>
@@ -452,7 +453,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-10'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-11'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -469,7 +470,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false,fastRot:true};
+const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false,fastRot:true,sex:'m'};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -492,6 +493,8 @@ const inclLim=()=>({min:Math.max(0,TM.incRange?TM.incRange.min:0),max:Math.min(S
 function kcalMin(kmh,grade,kg){ // ACSM, kcal/min
   if(kmh<0.5)return 0;const m=kmh*1000/60,g=Math.max(0,grade)/100;
   const vo2=kmh<=7?3.5+0.1*m+1.8*m*g:3.5+0.2*m+0.9*m*g;return vo2*kg/1000*5}
+/* Kalori berasaskan nadi (Keytel 2005), kcal/min; null bila nadi tiada/terlalu rendah */
+function kcalHrMin(hr,kg,age,sex){if(!hr||hr<90)return null;const v=sex==='f'?(-20.4022+0.4472*hr-0.1263*kg+0.074*age):(-55.0969+0.6309*hr+0.1988*kg+0.2017*age);return v>0?v/4.184:null}
 function progStats(p){let sec=0,dist=0,kcal=0;for(const s of p.segs){sec+=s.min*60;dist+=s.speed*s.min/60;kcal+=kcalMin(s.speed,s.incl,S.weight)*s.min}return{sec,dist,kcal:Math.round(kcal),avg:sec?dist/(sec/3600):0}}
 function statsHTML(p){const t=progStats(p);return `<span><b>${fmtT(t.sec)}</b> masa</span><span><b>${t.dist.toFixed(2)}</b> km</span><span><b>~${t.kcal}</b> kcal</span><span><b>${t.avg.toFixed(1)}</b> km/j purata</span><span><b>${p.segs.length}</b> segmen</span>`}
 function inclColor(v){if(v<=0)return '#8a7767';const t=clamp(v/(S.maxIncline||15),0,1);return `hsl(${(46-44*t).toFixed(0)},95%,${(63-13*t).toFixed(0)}%)`}
@@ -843,8 +846,9 @@ function tick(){
   const r=run;if(!r)return;const now=performance.now(),dt=Math.max(0,(now-r.last)/1000);r.last=now;
   if(!r.paused&&r.idx>=0){
     r.elapsed+=dt;const a=actual();const spd=a.spd!=null?a.spd:tgtSpeed(),inc=a.inc!=null?a.inc:tgtIncl();
-    r.dist+=spd*dt/3600;r.kcal+=kcalMin(spd,inc,S.weight)*dt/60;
     const hr=curHR();if(hr){r.hrS+=hr*dt;r.hrT+=dt;r.hrMax=Math.max(r.hrMax,hr)}
+    const kh=kcalHrMin(hr,+S.weight||70,clamp(+S.age||35,10,100),S.sex);
+    r.dist+=spd*dt/3600;r.kcal+=(kh!=null?kh:kcalMin(spd,inc,S.weight))*dt/60;if(kh!=null)r.kcalHrT=(r.kcalHrT||0)+dt;r.kcalByHr=kh!=null;
     r.incS+=inc*dt;r.elev+=Math.max(0,inc)/100*spd*dt/3.6;r.maxSpd=Math.max(r.maxSpd,spd);r.maxInc=Math.max(r.maxInc,inc);
     if(TM.state==='on'&&TM.dev)r.device=TM.dev.name||r.device;if(controlling())r.ctlUsed=true;
     if(hr){const lim=hrLimit();if(hr>=lim){r.hrOver=(r.hrOver||0)+dt;r.hrAbove=(r.hrAbove||0)+dt;
@@ -907,7 +911,7 @@ function renderRun(){
   $('#tSpd').classList.toggle('off',!r.paused&&a.spd!=null&&Math.abs(a.spd-ts)>0.25);
   $('#tInc').classList.toggle('off',!r.paused&&a.inc!=null&&Math.abs(a.inc-ti)>0.45);
   $('#rDist').textContent=r.dist.toFixed(2);$('#rDistT').textContent=a.spd!=null?'dari treadmill':'anggaran';
-  $('#rKcal').textContent=Math.round(r.kcal);
+  $('#rKcal').textContent=Math.round(r.kcal);$('#rKcalT').textContent=r.kcalByHr?'ikut nadi':'anggaran';
   const hr=curHR(),lim=hrLimit(),hi=!!hr&&S.hrWarn&&hr>=lim;$('#rHr').textContent=hr||'--';$('#tHr').classList.toggle('hrhi',hi);
   $('#rHr').style.color=hr&&!hi?ZN[hrZone(hr)].c:'';
   $('#rHrT').textContent=hr?(hi?`⚠ melebihi had ${lim}`:`Z${hrZone(hr)+1} · had ${lim}`):HR.state==='lost'?'terputus':r.hrT>0?`purata ${Math.round(r.hrS/r.hrT)}`:'';
@@ -954,9 +958,9 @@ function finishRun(done){
   const saved=r.elapsed>=30?saveActivity(r,done):null,rec=isWide()?saved:null;
   ask(done?'Tahniah! Larian selesai 🎉':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p><div class="sum">
     <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
-    <div><span>Kalori (anggaran)</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata laju</span><b>${avg.toFixed(1)} km/j</b></div>
+    <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut nadi":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata laju</span><b>${avg.toFixed(1)} km/j</b></div>
     <div><span>Nadi purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Nadi maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(v&&rec)openActivity(rec.id)})}
-const RUNX=['hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed'];
+const RUNX=['hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT'];
 function saveRun(){if(!run)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
 async function restoreRun(){const sv=LS.get('tm.run',null);if(!sv)return;
   if(!Array.isArray(sv.segs)||!sv.segs.length||Date.now()-sv.savedAt>3*3600e3){LS.del('tm.run');return}
@@ -973,7 +977,7 @@ function saveHist(){for(;;){try{localStorage.setItem('tm.hist',JSON.stringify(H)
 function saveActivity(r,done){
   let sm=r.samples||[];if(sm.length>1200){const k=Math.ceil(sm.length/1200);sm=sm.filter((_,i)=>i%k===0)}
   const t=r.elapsed||1;
-  const rec={id:uid(),name:r.name,at:r.startAt,dur:Math.round(r.elapsed),total:r.total,dist:Math.round(r.dist*1000)/1000,kcal:Math.round(r.kcal),elev:Math.round(r.elev),
+  const rec={id:uid(),name:r.name,at:r.startAt,dur:Math.round(r.elapsed),total:r.total,dist:Math.round(r.dist*1000)/1000,kcal:Math.round(r.kcal),kcalSrc:(r.kcalHrT||0)>r.elapsed/2?'hr':'est',elev:Math.round(r.elev),
     avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done};
   H.unshift(rec);if(H.length>60)H.length=60;saveHist();return rec}
 function renderHist(){
@@ -1016,7 +1020,7 @@ function openActivity(id){
       ${row('Jarak',a.dist.toFixed(2)+' km')}
       ${row('Pendakian',a.elev+' m')}
       ${row('Tempoh',fmtT(a.dur)+` <span class="mut">/ ${fmtT(a.total)}</span>`)}
-      ${row('Kalori',a.kcal+' kcal <span class="mut">(anggaran)</span>')}
+      ${row('Kalori',a.kcal+' kcal <span class="mut">('+(a.kcalSrc==='hr'?'ikut nadi':'anggaran')+')</span>')}
       ${row('Segmen',segDone+' / '+a.segs.length)}
       ${row('Mod',a.ctl?'Kawalan automatik':'Panduan')}
       ${row('Peralatan','Horizon 7.0AT'+(a.device?` <span class="mut">(${esc(a.device)})</span>`:' <span class="mut">(tiada Bluetooth)</span>'))}
