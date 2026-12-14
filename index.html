@@ -476,7 +476,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-25'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-26'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1395,7 +1395,7 @@ function renderLive(){const el=$('#dLive');if(TM.state!=='on'||!TM.dataAt){el.te
   el.textContent=`Flags 0x${TM.flags.toString(16).padStart(4,'0')} · ${age}s lalu\nRaw: ${TM.raw}\n`+
     `Speed: ${TM.spd!=null?TM.spd.toFixed(2)+' km/j':'—'}   Incline: ${TM.inc!=null?TM.inc+' %':'—'}\n`+
     `Jarak: ${TM.dist!=null?TM.dist+' m':'—'}   Tenaga: ${TM.kcal!=null?TM.kcal+' kcal':'—'}   Heart rate: ${TM.hr||'—'}\n`+
-    `Masa (treadmill): ${TM.el!=null?fmtT(TM.el):'—'}${r.met!=null?'   MET: '+r.met:''}${r.power!=null?'   Kuasa: '+r.power+' W':''}`}
+    `Masa (treadmill): ${TM.el!=null?fmtT(TM.el):'—'}${r.met!=null?'   MET: '+r.met:''}\nPower: ${r.power!=null?r.power+' W ✓ (dihantar treadmill)':'— tidak dihantar melalui Bluetooth'}`}
 setInterval(()=>{if(view==='set')renderLive()},1000);
 function reportText(){const rep=D.rep,[,t,s]=verdict(rep);let o=`LAPORAN DIAGNOSTIK TREADMILL\n${navigator.userAgent}\n\nKeputusan: ${t}\n${s}\n`;
   if(rep&&rep.services){o+=`\nPeranti: ${rep.name} (${rep.at})\n`;for(const sv of rep.services){o+=`\n[${sv.uuid}] ${sv.name}\n`;for(const c of sv.chars)o+=`  ${c.uuid} ${c.name} {${c.props.join(',')}}${c.value?' = '+c.value:''}\n`}
