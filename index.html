@@ -476,7 +476,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-31'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-32'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1317,7 +1317,7 @@ function reportPages(a){ensurePw(a);
     // jadual segmen
     y+=6;y=section(g,'Segmen program',y);
     const segs=a.segs,RH=36,cols=[M+16,M+110,M+300,M+520,M+740],starts=[];let cc=0;segs.forEach(s=>{starts.push(cc);cc+=s.min*60});
-    const bLine=a.badges&&a.badges.length?'🏅 Lencana dibuka dalam aktiviti ini: '+a.badges.map(id=>(BADGES.find(b=>b.id===id)||{n:id}).n).join(', '):'';
+    const bLine='';
     let i0=0,G=g,C=c;
     for(;;){['#','Minit','Speed','Incline','Status'].forEach((h,k)=>txt(G,h,cols[k],y+4,F(700,19),MU));y+=16;
       const room=Math.floor((Hh-110-y)/RH),left=segs.length-i0,n=Math.min(left,room-(left<=room&&bLine?2:0));
