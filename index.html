@@ -502,7 +502,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.15-3'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.15-4'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1816,6 +1816,8 @@ function renderGd(){const el=$('#gdState');if(!el)return;const on=gdReady(),last
     :`${gdValid()?'🟢 Log masuk Google aktif':'⚪ Belum log masuk (akan diminta bila tekan sandar)'}<br>Sandaran Drive terakhir: <b>${last?esc(fmtDate(last)):'belum'}</b>${pend?' · <b class="dnft">ada sandaran tertunda</b>':''}`}
 $('#gdUp').onclick=()=>gdBackup(true);$('#gdDown').onclick=gdRestore;
 $('#gdOut').onclick=()=>{try{GD.tok&&google.accounts.oauth2.revoke(GD.tok,()=>{})}catch(e){}GD.tok=null;GD.folder=null;LS.del('tm.gdOk');renderGd();toast('Log keluar Google')};
+const GD_CID_DEF='286567169135-kh1v8k93sg3ubfepol1m5laj26oirrpf.apps.googleusercontent.com';
+if(!gdCidOk((S.gClientId||'').trim())){S.gClientId=GD_CID_DEF;LS.set('tm.settings',S);const ci=$('[data-set="gClientId"]');if(ci)ci.value=S.gClientId}
 renderGd();
 /* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
 let newVer=null,updHidden=false;
