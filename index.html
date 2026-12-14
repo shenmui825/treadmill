@@ -230,6 +230,7 @@ body.wide main{max-width:1240px}
 .hlist .pcard{cursor:pointer}
 .hmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:4px}.hmeta b{color:var(--tx)}
 .actbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.actbar h2{flex:1;margin:0;font-size:19px}
+@media (max-width:560px){.actbar{gap:8px}.actbar h2{display:none}.actbar #actShare{margin-left:auto}}
 .actgrid{display:grid;gap:12px}
 .acthead .who{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .acthead .who b{font-size:16px}
@@ -455,7 +456,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-14'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-15'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1005,7 +1006,7 @@ function openActivity(id){
   const ser=SER.map((s,i)=>{const vals=a.samples.map(p=>p[s.k]).filter(x=>s.k!==3||x>0);const mx=vals.length?Math.max(...vals):0;
     return `<div class="ablk"><div class="ah"><b>${s.n}</b><span>${vals.length?`maks ${s.dec?mx.toFixed(1):mx} ${s.u}`:'tiada data'}</span></div><div class="cv" data-s="${i}"><canvas></canvas><div class="vline" hidden></div><div class="tip" hidden></div></div></div>`}).join('');
   const row=(l,v1,v2)=>`<tr><td>${l}</td>${v2==null?`<td colspan="2"><b>${v1}</b></td>`:`<td><small>purata</small><b>${v1}</b></td><td><small>maks</small><b>${v2}</b></td>`}</tr>`;
-  v.innerHTML=`<div class="actbar"><button class="btn ghost" id="actBack">‹ Sejarah</button><h2>Ringkasan aktiviti</h2><button class="btn danger" id="actDel">Padam</button></div>
+  v.innerHTML=`<div class="actbar"><button class="btn ghost" id="actBack">‹ Sejarah</button><h2>Ringkasan aktiviti</h2><button class="btn acc" id="actShare">Kongsi</button><button class="btn danger" id="actDel">Padam</button></div>
   <div class="actgrid">
     <div class="actmain">
       <div class="card acthead">
@@ -1033,11 +1034,83 @@ function openActivity(id){
       ${row('Program',esc(a.name))}
     </table></div></div>
   </div>`;
-  $('#actBack').onclick=closeActivity;
+  $('#actBack').onclick=closeActivity;$('#actShare').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Menjana…';await sharePdf(a);b.disabled=false;b.textContent='Kongsi'};
   $('#actDel').onclick=async()=>{if(!await ask('Padam aktiviti?','<p>Ringkasan larian ini akan dipadam terus.</p>','Padam','Batal',true))return;H=H.filter(x=>x.id!==id);saveHist();closeActivity();toast('Aktiviti dipadam')};
   $$('.cv',v).forEach(box=>{box.addEventListener('pointermove',e=>chartHover(box,e));box.addEventListener('pointerleave',()=>{box.querySelector('.vline').hidden=box.querySelector('.tip').hidden=true})});
   requestAnimationFrame(drawActCharts);
 }
+/* ---------- kongsi ringkasan (PDF) ---------- */
+function shareCard(a){
+  const W=1080,Hc=1350,cv=document.createElement('canvas');cv.width=W;cv.height=Hc;const g=cv.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  const fit=(t,max)=>{if(g.measureText(t).width<=max)return t;while(t.length>1&&g.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
+  g.fillStyle='#1c1411';g.fillRect(0,0,W,Hc);
+  const P=56,CW=W-P*2;
+  // kepala
+  g.textBaseline='alphabetic';g.textAlign='left';g.font=F(800,40);g.fillStyle='#f4ebe3';g.fillText('Program ',P,92);
+  g.fillStyle='#ff8a2b';g.fillText('Treadmill',P+g.measureText('Program ').width,92);
+  g.textAlign='right';g.font=F(500,26);g.fillStyle='#ad998a';g.fillText(fmtDate(a.at),W-P,90);
+  g.textAlign='left';g.font=F(800,50);g.fillStyle='#f4ebe3';g.fillText(fit(a.name,CW),P,176);
+  g.font=F(500,28);g.fillStyle='#ad998a';g.fillText(fit(`${S.uname||'Saya'} · Horizon 7.0AT · ${a.done?'program disiapkan ✓':'ditamatkan awal'}`,CW),P,222);
+  // KPI
+  const kp=[[a.dist.toFixed(2),'km'],[fmtT(a.dur),'tempoh'],[String(a.kcal),'kcal'],[a.avgSpd.toFixed(1),'km/j purata']];
+  let y=262;rr(P,y,CW,190,28);g.fillStyle='#271d18';g.fill();
+  kp.forEach((k,i)=>{const cx=P+CW/8+i*CW/4;g.textAlign='center';g.font=F(800,64);g.fillStyle='#ff8a2b';g.fillText(k[0],cx,y+108);
+    g.font=F(500,26);g.fillStyle='#ad998a';g.fillText(k[1],cx,y+152);
+    if(i){g.fillStyle='#45342a';g.fillRect(P+i*CW/4,y+40,2,110)}});
+  // graf
+  const hasHr=a.samples.some(p=>p[3]>0);const sers=SER.filter(s=>s.k!==3||hasHr);
+  y+=222;const gh=hasHr?190:270,gap=24;
+  sers.forEach(s=>{
+    rr(P,y,CW,gh,28);g.fillStyle='#271d18';g.fill();
+    const pts=a.samples.filter(p=>s.k!==3||p[3]>0),vals=pts.map(p=>p[s.k]);const mx=vals.length?Math.max(...vals):0,av=vals.length?vals.reduce((x,v)=>x+v,0)/vals.length:0;
+    g.textAlign='left';g.font=F(700,30);g.fillStyle='#f4ebe3';g.fillText(s.n,P+28,y+50);
+    g.textAlign='right';g.font=F(500,25);g.fillStyle='#ad998a';
+    g.fillText(vals.length?`purata ${s.dec?av.toFixed(1):Math.round(av)} · maks ${s.dec?mx.toFixed(1):mx} ${s.u}`:'tiada data',P+CW-28,y+50);
+    const L=P+28,R=P+CW-28,T=y+74,B=y+gh-28;
+    if(pts.length>1){
+      let mn=s.k===3?Math.max(0,Math.floor((Math.min(...vals)-10)/10)*10):0;const top=Math.max(mn+1,mx*1.08);const dur=Math.max(a.dur,1);
+      const X=t=>L+t/dur*(R-L),Y=v=>B-(v-mn)/(top-mn)*(B-T);
+      const path=()=>{g.beginPath();g.moveTo(X(pts[0][0]),Y(pts[0][s.k]));for(let i=1;i<pts.length;i++){if(s.step)g.lineTo(X(pts[i][0]),Y(pts[i-1][s.k]));g.lineTo(X(pts[i][0]),Y(pts[i][s.k]))}};
+      const grd=g.createLinearGradient(0,T,0,B);grd.addColorStop(0,s.c+'77');grd.addColorStop(1,s.c+'0a');
+      path();g.lineTo(X(pts[pts.length-1][0]),B);g.lineTo(X(pts[0][0]),B);g.closePath();g.fillStyle=grd;g.fill();
+      path();g.strokeStyle=s.c;g.lineWidth=4;g.lineJoin='round';g.stroke();
+    }else{g.textAlign='center';g.fillText('Tiada data',P+CW/2,(T+B)/2)}
+    y+=gh+gap});
+  // baris statistik
+  const st=[['Tanjakan maks',fmtI(a.maxInc)+' %'],['Pendakian',a.elev+' m'],[hasHr?'Nadi purata':'Laju maks',hasHr?a.avgHr+' bpm':a.maxSpd.toFixed(1)+' km/j']];
+  const sh=Hc-y-110;if(sh>70){rr(P,y,CW,sh,28);g.fillStyle='#271d18';g.fill();
+    st.forEach((k,i)=>{const cx=P+CW/6+i*CW/3;g.textAlign='center';g.font=F(800,40);g.fillStyle='#f4ebe3';g.fillText(k[1],cx,y+sh/2+6);
+      g.font=F(500,24);g.fillStyle='#ad998a';g.fillText(k[0],cx,y+sh/2+44)})}
+  g.textAlign='center';g.font=F(500,24);g.fillStyle='#8a7767';
+  g.fillText(`Kalori ${a.kcalSrc==='hr'?'ikut nadi':'anggaran'} · ${a.dur>=60?Math.round(a.dur/60)+' min':fmtT(a.dur)}`,W/2,Hc-48);
+  return cv}
+function jpegPdf(jpg,wPx,hPx){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};
+  const wPt=Math.round(wPx*.5),hPt=Math.round(hPx*.5),cs=`q ${wPt} 0 0 ${hPt} 0 0 cm /Im0 Do Q`;
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj=(n,body,stream)=>{offs[n]=len;push(`${n} 0 obj\n${body}\n`);if(stream){push('stream\n');push(stream);push('\nendstream\n')}push('endobj\n')};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4,`<< /Type /XObject /Subtype /Image /Width ${wPx} /Height ${hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`,jpg);
+  obj(5,`<< /Length ${cs.length} >>`,cs);
+  const x=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join(''));
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'})}
+async function sharePdf(a){
+  try{
+    const cv=shareCard(a);const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));const jpg=new Uint8Array(await jb.arrayBuffer());
+    const d=new Date(a.at),pad=n=>String(n).padStart(2,'0');
+    const fn=`treadmill-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.pdf`;
+    const file=new File([jpegPdf(jpg,cv.width,cv.height)],fn,{type:'application/pdf'});
+    const txt=`${a.name} — ${a.dist.toFixed(2)} km · ${fmtT(a.dur)} · ${a.kcal} kcal`;
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'Ringkasan larian',text:txt})}catch(e){if(e.name!=='AbortError')throw e}
+    }else{const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('PDF dimuat turun','ok')}
+  }catch(e){toast('Gagal kongsi: '+(e.message||e),'warn')}}
 function niceStep(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function seriesGeom(box){const a=H.find(x=>x.id===actId),s=SER[+box.dataset.s];const W=box.clientWidth,Hh=box.clientHeight,L=36,R=10,T=8,B=22;
   const pts=a.samples.filter(p=>s.k!==3||p[3]>0);const vals=pts.map(p=>p[s.k]);
