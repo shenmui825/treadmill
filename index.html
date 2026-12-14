@@ -165,7 +165,8 @@ details li em{display:block;font-style:normal;color:var(--mut);font-size:12px}
 .tests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tests .btn{font-size:13px;min-height:42px;padding:6px 8px}
 .tests .btn.w{border-color:#7a5a1f}
-/* history + activity summary */
+/* history + activity summary (laptop sahaja) */
+@media(max-width:899px){nav button[data-v="hist"]{display:none}}
 body.wide main{max-width:1240px}
 .hlist .pcard{cursor:pointer}
 .hmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:4px}.hmeta b{color:var(--tx)}
@@ -453,7 +454,7 @@ function flash(top,main,sub,guide){const f=$('#flash');f.innerHTML=`<small>${esc
 $('#flash').onclick=()=>$('#flash').hidden=true;
 
 /* ============================== NAV ============================== */
-function show(v){view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
+function show(v){if(v==='hist'&&!isWide())v='prog';view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
   if(v==='prog'){editPid&&P.find(p=>p.id===editPid)?renderEditor():closeEditor()}
   if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
   if(v==='set'){renderConn();renderDiag()}
@@ -825,7 +826,7 @@ function finishRun(done){
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
   renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true}
   const avg=r.elapsed>0?r.dist/(r.elapsed/3600):0;
-  const rec=r.elapsed>=30?saveActivity(r,done):null;
+  const saved=r.elapsed>=30?saveActivity(r,done):null,rec=isWide()?saved:null;
   ask(done?'Tahniah! Larian selesai 🎉':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p><div class="sum">
     <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
     <div><span>Kalori (anggaran)</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata laju</span><b>${avg.toFixed(1)} km/j</b></div>
@@ -925,7 +926,8 @@ function chartHover(box,e){const G=seriesGeom(box);if(G.pts.length<2)return;cons
   const t=(x-G.L)/(G.W-G.L-G.R)*G.dur;let best=G.pts[0];for(const p of G.pts){if(Math.abs(p[0]-t)<Math.abs(best[0]-t))best=p}
   const px=G.X(best[0]),vl=box.querySelector('.vline'),tp=box.querySelector('.tip');vl.hidden=tp.hidden=false;vl.style.left=px+'px';
   tp.textContent=`${fmtT(best[0])} · ${G.s.dec?best[G.s.k].toFixed(1):best[G.s.k]} ${G.s.u}`;tp.style.left=clamp(px,60,G.W-60)+'px'}
-let rsT=null;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(view==='hist'&&actId)drawActCharts()},150)});
+const WIDE=window.matchMedia('(min-width:900px)'),isWide=()=>WIDE.matches;
+let rsT=null;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(view==='hist'){if(!isWide())show('prog');else if(actId)drawActCharts()}},150)});
 
 /* ============================== DIAGNOSTICS ============================== */
 const D={log:LS.get('tm.diagLog',[]),rep:LS.get('tm.diag',null)};
