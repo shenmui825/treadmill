@@ -230,6 +230,7 @@ body.wide main{max-width:1240px}
 .hlist .pcard{cursor:pointer}
 .hmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:4px}.hmeta b{color:var(--tx)}
 .actbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.actbar h2{flex:1;margin:0;font-size:19px}
+.spick{display:grid;gap:10px;margin-top:4px}.spick .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:12px 14px;font-size:17px;gap:3px}.spick small{font-size:12.5px;font-weight:500;opacity:.8}
 @media (max-width:560px){.actbar{gap:8px}.actbar h2{display:none}.actbar #actShare{margin-left:auto}}
 .actgrid{display:grid;gap:12px}
 .acthead .who{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -456,7 +457,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-15'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-16'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1034,7 +1035,7 @@ function openActivity(id){
       ${row('Program',esc(a.name))}
     </table></div></div>
   </div>`;
-  $('#actBack').onclick=closeActivity;$('#actShare').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Menjana…';await sharePdf(a);b.disabled=false;b.textContent='Kongsi'};
+  $('#actBack').onclick=closeActivity;$('#actShare').onclick=()=>sharePick(a);
   $('#actDel').onclick=async()=>{if(!await ask('Padam aktiviti?','<p>Ringkasan larian ini akan dipadam terus.</p>','Padam','Batal',true))return;H=H.filter(x=>x.id!==id);saveHist();closeActivity();toast('Aktiviti dipadam')};
   $$('.cv',v).forEach(box=>{box.addEventListener('pointermove',e=>chartHover(box,e));box.addEventListener('pointerleave',()=>{box.querySelector('.vline').hidden=box.querySelector('.tip').hidden=true})});
   requestAnimationFrame(drawActCharts);
@@ -1100,16 +1101,20 @@ function jpegPdf(jpg,wPx,hPx){
   const x=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join(''));
   push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(parts,{type:'application/pdf'})}
-async function sharePdf(a){
+async function sharePick(a){
+  const p=ask('Kongsi ringkasan',`<div class="spick"><button class="btn acc" data-k="img">🖼️ Gambar<small>Instagram, WhatsApp Status, TikTok, Facebook</small></button><button class="btn" data-k="pdf">📄 PDF<small>WhatsApp chat, Telegram, e-mel, simpan</small></button></div>`,'Batal',null);
+  $('#mOk').className='btn ghost';$$('#mBody [data-k]').forEach(b=>b.onclick=()=>modalDone&&modalDone(b.dataset.k));
+  const k=await p;if(k==='img'||k==='pdf')await shareAct(a,k)}
+async function shareAct(a,kind){
   try{
-    const cv=shareCard(a);const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));const jpg=new Uint8Array(await jb.arrayBuffer());
+    const cv=shareCard(a),img=kind==='img';const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
     const d=new Date(a.at),pad=n=>String(n).padStart(2,'0');
-    const fn=`treadmill-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.pdf`;
-    const file=new File([jpegPdf(jpg,cv.width,cv.height)],fn,{type:'application/pdf'});
+    const fn=`treadmill-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.${img?'jpg':'pdf'}`;
+    const file=img?new File([jb],fn,{type:'image/jpeg'}):new File([jpegPdf(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height)],fn,{type:'application/pdf'});
     const txt=`${a.name} — ${a.dist.toFixed(2)} km · ${fmtT(a.dur)} · ${a.kcal} kcal`;
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:'Ringkasan larian',text:txt})}catch(e){if(e.name!=='AbortError')throw e}
-    }else{const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('PDF dimuat turun','ok')}
+    }else{const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast((img?'Gambar':'PDF')+' dimuat turun','ok')}
   }catch(e){toast('Gagal kongsi: '+(e.message||e),'warn')}}
 function niceStep(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function seriesGeom(box){const a=H.find(x=>x.id===actId),s=SER[+box.dataset.s];const W=box.clientWidth,Hh=box.clientHeight,L=36,R=10,T=8,B=22;
