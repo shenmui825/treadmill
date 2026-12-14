@@ -384,6 +384,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="fr"><label>Bunyi</label><span class="sw"><input type="checkbox" data-set="sound"><i></i></span></div>
     <div class="fr"><label>Getaran</label><span class="sw"><input type="checkbox" data-set="vibrate"><i></i></span></div>
     <div class="fr frr"><label>Kiraan detik mula larian<small>Saat sebelum larian bermula selepas tekan Mula larian (0 = terus mula)</small></label><div class="rng"><input type="range" min="0" max="10" step="1" data-set="startCd" data-num aria-label="Kiraan detik mula larian"><b id="startCdV"></b></div></div>
+    <div class="fr"><label>Segerak dengan treadmill<small>Arahan Mula dihantar ke treadmill serentak dengan kiraan detik app, dan pemasa app hanya bermula bila tali treadmill mula bergerak (jika treadmill disambung)</small></label><span class="sw"><input type="checkbox" data-set="syncBelt"><i></i></span></div>
     <div class="fr"><label>Kiraan detik 3‑2‑1<small>Bip sebelum tukar segmen</small></label><span class="sw"><input type="checkbox" data-set="countdown"><i></i></span></div>
     <div class="fr"><label>Suara<small>Sebut speed &amp; incline baharu (jika telefon ada suara Melayu)</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
     <div class="fr"><label>Bunyi klik butang<small>Bunyi “klik” ringkas setiap kali butang ditekan</small></label><span class="sw"><input type="checkbox" data-set="clickSnd"><i></i></span></div>
@@ -459,7 +460,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-18'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-19'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -476,7 +477,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,startCd:3,voice:false,fastRot:true,sex:'m',clickSnd:true};
+const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,startCd:3,syncBelt:true,voice:false,fastRot:true,sex:'m',clickSnd:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -839,13 +840,23 @@ function countdown(){return new Promise(res=>{const o=$('#cd');let n=clamp(Math.
 $('#runStart').onclick=async()=>{if(run)return;audio();
   if(window.speechSynthesis&&S.voice)speechSynthesis.getVoices();
   const p=curProg();const segs=p.segs.map(s=>({min:s.min,speed:s.speed,incl:s.incl}));
-  if(!await countdown())return;
-  run=newRun(p.name,p.id,segs);beginRun(false)};
-async function beginRun(resumed){
+  // mod auto: hantar arahan Mula ke treadmill SERENTAK dengan kiraan detik app, supaya kiraan detik treadmill berjalan bersama
+  const startP=S.mode==='auto'&&TM.state==='on'?tmStart():null;
+  if(!await countdown()){if(startP&&await startP==='ok'){const r=await cpSend([0x08,0x01]);dlog('Henti (batal kiraan) → '+cpText(r))}return}
+  run=newRun(p.name,p.id,segs);beginRun(false,startP)};
+async function tmStart(){if(!await ensureControl())return 'noctl';const r=await cpSend([0x07]);dlog('Mula (0x07) → '+cpText(r));return r.code===5?'fail:'+cpText(r):'ok'}
+/* tunggu tali treadmill mula bergerak (selepas kiraan detik treadmill sendiri) sebelum pemasa app berjalan */
+function waitBelt(){return new Promise(res=>{const t0=Date.now();let skip=false;
+  $('#rState').textContent='menunggu treadmill bermula…';
+  const tt=toast('Pemasa bermula bila tali treadmill bergerak','',{label:'Mula sekarang',fn:()=>{skip=true}});
+  const iv=setInterval(()=>{const a=actual();
+    if(!run||skip||(a.spd!=null&&a.spd>=0.3)||TM.state!=='on'||Date.now()-t0>20000){clearInterval(iv);try{tt&&tt.remove&&tt.remove()}catch(e){}res()}},150)})}
+async function beginRun(resumed,startP){
   showRunLive();buildRunChart();wakeOn();renderConn();
   if(!resumed&&S.mode==='auto'&&TM.state==='on'){
     $('#rState').textContent='menyambung kawalan…';
-    if(await ensureControl()){const r=await cpSend([0x07]);dlog('Mula (0x07) → '+cpText(r));if(r.code===5)fallbackGuide(cpText(r))}}
+    const st=await(startP||tmStart());if(st.startsWith('fail:'))fallbackGuide(st.slice(5))}
+  if(!resumed&&S.syncBelt&&run&&TM.state==='on')await waitBelt();
   if(!run)return;
   run.last=performance.now();
   if(resumed){run.idx=segAt(run.elapsed)}
