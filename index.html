@@ -380,6 +380,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="fr"><label>Getaran</label><span class="sw"><input type="checkbox" data-set="vibrate"><i></i></span></div>
     <div class="fr"><label>Kiraan detik 3‑2‑1<small>Bip sebelum tukar segmen</small></label><span class="sw"><input type="checkbox" data-set="countdown"><i></i></span></div>
     <div class="fr"><label>Suara<small>Sebut laju &amp; tanjakan baharu (jika telefon ada suara Melayu)</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
+    <div class="fr"><label>Putaran pantas<small>Skrin bertukar potret/landskap dengan sedikit condong sahaja (app yang dipasang)</small></label><span class="sw"><input type="checkbox" data-set="fastRot"><i></i></span></div>
     <div class="btns"><button id="testSnd" class="btn ghost">Uji bunyi</button></div>
   </div>
 
@@ -451,7 +452,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-9'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-10'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -468,7 +469,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false};
+const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false,fastRot:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -804,7 +805,7 @@ async function landscapeOn(){
     await screen.orientation.lock('landscape');rotLocked=true}
   catch(e){rotLocked=false;toast('Telefon tidak benarkan kunci landskap — hidupkan Auto-rotate dan putar telefon','warn');if(isFS())landscapeOff()}
   updRot()}
-async function landscapeOff(){rotLocked=false;try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
+async function landscapeOff(){rotLocked=false;if(typeof ROT!=="undefined")ROT.cur=null;try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
   try{if(isFS())await (document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen())}catch(e){}updRot()}
 function updRot(){const b=$('#rRot');if(!b)return;if(!isFS()&&!isPWA())rotLocked=false;const on=rotLocked||isFS();b.classList.toggle('on',on);b.textContent=on?'⟲ Potret':'⟳ Landskap';setTimeout(()=>{if(run)renderRun()},350)}
 document.addEventListener('fullscreenchange',updRot);document.addEventListener('webkitfullscreenchange',updRot);
@@ -1213,6 +1214,26 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=
 window.addEventListener('appinstalled',()=>{installEvt=null;$('#installCard').hidden=true;toast('App Treadmill dipasang ✓ Buka melalui ikon di skrin utama','ok')});
 /* Sekat zum jari (pinch / ketik dua kali) di telefon */
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+/* Putaran pantas: baca sensor graviti sendiri dan tukar orientasi lebih awal daripada Android.
+   Hanya berfungsi bila app dipasang (PWA) atau skrin penuh — Chrome tidak benarkan kunci orientasi dalam tab biasa. */
+const ROT={cur:null,cand:null,since:0,ok:null};
+function rotCan(){return S.fastRot&&!isWide()&&!rotLocked&&(isPWA()||isFS())&&screen.orientation&&screen.orientation.lock}
+function onRotMotion(e){
+  if(!S.fastRot&&ROT.cur){ROT.cur=null;try{screen.orientation.unlock()}catch(_){}}
+  const g=e.accelerationIncludingGravity;if(!g||g.x==null||!rotCan())return;
+  const x=g.x,y=g.y,z=g.z||0,T=4.9; // ~30° condong
+  if(Math.abs(z)>8.3)return; // telefon terbaring rata
+  let want=null;
+  if(Math.abs(x)>T&&Math.abs(x)>Math.abs(y)+1)want=x>0?'landscape-primary':'landscape-secondary';
+  else if(y>T&&y>Math.abs(x)+1)want='portrait-primary';
+  if(!want||want===ROT.cur){ROT.cand=null;return}
+  const now=Date.now();if(ROT.cand!==want){ROT.cand=want;ROT.since=now;return}
+  if(now-ROT.since<180)return;
+  ROT.cur=want;ROT.cand=null;
+  screen.orientation.lock(want).then(()=>{ROT.ok=true}).catch(()=>{ROT.ok=false;ROT.cur=null});
+}
+window.addEventListener('devicemotion',onRotMotion);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ROT.cur=null});
 /* Telefon: skrin sentiasa hidup + bar navigasi sorok sendiri */
 const isPhone=()=>!isWide();
 function keepAwake(){if(isPhone()&&document.visibilityState==='visible')wakeOn()}
