@@ -81,6 +81,9 @@ nav .live{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;b
 .ptop{display:flex;align-items:center;gap:10px}
 .ptop div{flex:1;min-width:0}
 .ptop b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcopy{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:18px;flex:none}
+.rowb{display:flex;gap:8px}
+.ptxt{width:100%;min-height:170px;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.45 ui-monospace,monospace;resize:vertical}
 .play{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#1c1411;font-size:17px;flex:none}
 /* editor */
 .edtop{display:flex;gap:8px;align-items:center;margin-bottom:10px}
@@ -289,7 +292,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 <!-- ================= PROGRAM ================= -->
 <section id="v-prog">
   <div id="progListWrap">
-    <div class="rowh"><h2>Program saya</h2><button id="progNew" class="btn acc">+ Program baru</button></div>
+    <div class="rowh"><h2>Program saya</h2><div class="rowb"><button id="progPaste" class="btn">📋 Tampal</button><button id="progNew" class="btn acc">+ Program baru</button></div></div>
     <div id="progList"></div>
   </div>
   <div id="editor" hidden>
@@ -305,7 +308,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div id="segList"></div>
     <button id="segAdd" class="btn wide">+ Tambah segmen</button>
     <p class="mut small">Seret ⋮⋮ untuk susun semula. ⧉ duplikasi segmen. Perubahan disimpan automatik.</p>
-    <div class="btns"><button id="edDup" class="btn">Duplikasi program</button><button id="edDel" class="btn danger">Padam program</button></div>
+    <div class="btns"><button id="edCopy" class="btn">📋 Salin program</button><button id="edDup" class="btn">Duplikasi program</button><button id="edDel" class="btn danger">Padam program</button></div>
   </div>
 </section>
 
@@ -472,7 +475,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-22'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-23'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -589,9 +592,9 @@ $('#chipTM').onclick=$('#chipHR').onclick=()=>show('set');
 function renderProgList(){
   $('#progList').innerHTML=P.map(p=>{const t=progStats(p);return `<div class="pcard${p.id===curPid?' sel':''}" data-id="${p.id}" role="button" tabindex="0">
     <div class="ptop"><div><b>${esc(p.name)}</b><span class="mut small">${fmtT(t.sec)} · ${t.dist.toFixed(1)} km · ${p.segs.length} segmen</span></div>
-    <button class="play" data-run="${p.id}" aria-label="Larian">▶</button></div>
+    <button class="pcopy" data-copy="${p.id}" aria-label="Salin program">⧉</button><button class="play" data-run="${p.id}" aria-label="Larian">▶</button></div>
     <div class="chart mini">${chartHTML(p.segs)}</div></div>`}).join('')}
-$('#progList').addEventListener('click',e=>{const r=e.target.closest('[data-run]');if(r){selectProg(r.dataset.run);show('run');return}
+$('#progList').addEventListener('click',e=>{const cp=e.target.closest('[data-copy]');if(cp){copyProg(P.find(p=>p.id===cp.dataset.copy));return}const r=e.target.closest('[data-run]');if(r){selectProg(r.dataset.run);show('run');return}
   const c=e.target.closest('.pcard');if(c)openEditor(c.dataset.id)});
 function selectProg(id){curPid=id;LS.set('tm.cur',id)}
 $('#progNew').onclick=()=>{const p={id:uid(),name:'Program baru '+(P.length+1),segs:mkSegs([[5,4.5,1],[20,6,2],[5,4.5,0]])};P.push(p);saveProgs(1);openEditor(p.id);setTimeout(()=>{$('#edName').focus();$('#edName').select()},50)};
@@ -623,6 +626,29 @@ $('#segAdd').onclick=()=>{const p=edProg();const l=p.segs[p.segs.length-1]||{min
 $('#edBack').onclick=closeEditor;
 $('#edRun').onclick=()=>{selectProg(editPid);show('run')};
 $('#edDup').onclick=()=>{const p=edProg();const c={id:uid(),name:p.name+' (salinan)',segs:p.segs.map(s=>({...s,id:uid()}))};P.splice(P.indexOf(p)+1,0,c);saveProgs(1);openEditor(c.id);toast('Program diduplikasi','ok')};
+/* ---------- salin & tampal program (teks boleh dibaca, boleh dikongsi via WhatsApp dll.) ---------- */
+const nfmt=v=>String(+(+v).toFixed(2));
+function progText(p){return `Program Treadmill: ${p.name}\n`+p.segs.map((s,i)=>`${i+1}. ${nfmt(s.min)} min · ${nfmt(s.speed)} km/j · ${nfmt(s.incl)}%`).join('\n')}
+function parseProgText(t){t=String(t||'');const m=/Program Treadmill:\s*(.+)/i.exec(t);
+  const re=/(\d+(?:[.,]\d+)?)\s*min\s*[·|,;-]?\s*(\d+(?:[.,]\d+)?)\s*km\/j\s*[·|,;-]?\s*(-?\d+(?:[.,]\d+)?)\s*%/gi,segs=[];let x;
+  const f=v=>+String(v).replace(',','.');
+  while((x=re.exec(t))){const min=f(x[1]),sp=f(x[2]),inc=f(x[3]);if(min>0&&min<=600)segs.push([Math.round(min*100)/100,clamp(sp,0,+S.maxSpeed||25),clamp(inc,-5,+S.maxIncline||30)])}
+  if(!segs.length||segs.length>99)return null;
+  return{name:(m?m[1].trim():'Program ditampal').slice(0,60),segs}}
+async function copyProg(p){const t=progText(p);
+  try{await navigator.clipboard.writeText(t);toast('Program “'+p.name+'” disalin ✓','ok')}
+  catch(e){ask('Salin program',`<p class="mut small">Tekan lama pada teks dan pilih <b>Salin</b>.</p><textarea class="ptxt" readonly>${esc(t)}</textarea>`,'Tutup',null);
+    setTimeout(()=>{const a=$('#mBody .ptxt');a&&(a.focus(),a.select())},60)}}
+function addPasted(q){let name=q.name,k=2;while(P.some(p=>p.name===name))name=`${q.name} (${k++})`;
+  const p={id:uid(),name,segs:mkSegs(q.segs)};P.push(p);saveProgs(1);renderProgList();toast('Program “'+name+'” ditampal ✓','ok');return p}
+async function pasteProg(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+  const q=parseProgText(t);if(q){addPasted(q);return}
+  const p=ask('Tampal program',`<p class="mut small">Tampal teks program yang disalin di sini (tekan lama → <b>Tampal</b>).</p><textarea class="ptxt" placeholder="Program Treadmill: …&#10;1. 5 min · 5 km/j · 1%"></textarea>`,'Tampal','Batal');
+  setTimeout(()=>{const a=$('#mBody .ptxt');a&&a.focus()},60);
+  const box=$('#mBody .ptxt');if(!await p)return;
+  const q2=parseProgText(box&&box.value);if(q2)addPasted(q2);else toast('Teks bukan program yang sah','bad')}
+$('#progPaste').onclick=pasteProg;
+$('#edCopy').onclick=()=>copyProg(edProg());
 $('#edDel').onclick=async()=>{const p=edProg();if(!await ask('Padam program?',`<p>“${esc(p.name)}” akan dipadam terus.</p>`,'Padam','Batal',true))return;
   P.splice(P.indexOf(p),1);if(!P.length)P.push({id:uid(),name:'Program baru',segs:mkSegs([[5,4.5,1],[20,6,2],[5,4.5,0]])});
   if(curPid===p.id)selectProg(P[0].id);saveProgs(1);closeEditor();toast('Program dipadam')};
