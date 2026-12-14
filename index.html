@@ -476,7 +476,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-26'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-27'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1155,8 +1155,8 @@ $('#histList').addEventListener('click',e=>{const c=e.target.closest('[data-act]
 function closeActivity(){actId=null;$('#actView').hidden=true;$('#histWrap').hidden=false;renderHist()}
 const SER=[{k:1,n:'Speed',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:4,n:'Power',u:'W',c:'#ffe14d',step:1,dec:0,avg:1},{k:3,n:'Heart rate',u:'bpm',c:'#ff5b4d',step:0,dec:0}];
 /* power: bacaan treadmill jika ada, jika tidak anggaran dari speed, incline & berat badan */
-function powerEst(spd,inc,kg){const v=spd/3.6,g=inc/100;if(v<=0)return 0;const k=spd>=8?1.04:spd<=6?.55:.55+(spd-6)/2*.49;return Math.max(0,k*kg*v+kg*9.81*v*(g>0?g:g*.5))}
-function ensurePw(a){if(a._pw)return;const kg=+S.weight||70;if(a.pwEst===undefined)a.pwEst=!a.samples.some(p=>p[4]>0);a.samples.forEach(p=>{if(!(p[4]>0))p[4]=Math.round(powerEst(p[1],p[2],kg))});const v=a.samples.map(p=>p[4]);a.avgPw=v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):0;a.maxPw=v.length?Math.max(...v):0;Object.defineProperty(a,'_pw',{value:1})}
+function powerEst(spd,inc,kg){return kcalMin(spd,inc,kg)*60*1.163*0.2} // sama dengan konsol Horizon: kuasa metabolik ACSM x 20% kecekapan
+function ensurePw(a){if(a._pw)return;const kg=+S.weight||70;if(a.pwEst===undefined)a.pwEst=!a.samples.some(p=>p[4]>0);const redo=a.pwEst===true;if(a.pwEst)a.pwEst='h';a.samples.forEach(p=>{if(redo||!(p[4]>0))p[4]=Math.round(powerEst(p[1],p[2],kg))});const v=a.samples.map(p=>p[4]);a.avgPw=v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):0;a.maxPw=v.length?Math.max(...v):0;Object.defineProperty(a,'_pw',{value:1})}
 function openActivity(id){
   actId=id;if(view!=='hist'){show('hist');return}
   const a=H.find(x=>x.id===id);if(!a)return closeActivity();ensurePw(a);
@@ -1165,7 +1165,7 @@ function openActivity(id){
   let c=0;const segDone=a.segs.filter(s=>(c+=s.min*60)<=a.dur+1).length;
   const hasHr=a.samples.some(p=>p[3]>0);
   const ser=SER.map((s,i)=>{const vals=a.samples.map(p=>p[s.k]).filter(x=>s.k!==3||x>0);const mx=vals.length?Math.max(...vals):0;
-    return `<div class="ablk"><div class="ah"><b>${s.n}</b><span>${!vals.length?'tiada data':s.avg?`<b class="pwv">${a.avgPw} W</b> purata${a.pwEst?' (anggaran)':''}`:`maks ${s.dec?mx.toFixed(1):mx} ${s.u}`}</span></div><div class="cv" data-s="${i}"><canvas></canvas><div class="vline" hidden></div><div class="tip" hidden></div></div></div>`}).join('');
+    return `<div class="ablk"><div class="ah"><b>${s.n}</b><span>${!vals.length?'tiada data':s.avg?`<b class="pwv">${a.avgPw} W</b> purata${a.pwEst?' (formula Horizon)':''}`:`maks ${s.dec?mx.toFixed(1):mx} ${s.u}`}</span></div><div class="cv" data-s="${i}"><canvas></canvas><div class="vline" hidden></div><div class="tip" hidden></div></div></div>`}).join('');
   const row=(l,v1,v2)=>`<tr><td>${l}</td>${v2==null?`<td colspan="2"><b>${v1}</b></td>`:`<td><small>purata</small><b>${v1}</b></td><td><small>maks</small><b>${v2}</b></td>`}</tr>`;
   v.innerHTML=`<div class="actbar"><button class="btn ghost" id="actBack">‹ Senarai</button><h2>Ringkasan aktiviti</h2><button class="btn acc" id="actShare">Kongsi</button><button class="btn danger" id="actDel">Padam</button></div>
   <div class="actgrid">
@@ -1184,7 +1184,7 @@ function openActivity(id){
     <div class="actside"><div class="card"><table class="kv">
       ${row('Speed',a.avgSpd.toFixed(1)+' km/j',a.maxSpd.toFixed(1)+' km/j')}
       ${row('Incline',fmtI(a.avgInc)+' %',fmtI(a.maxInc)+' %')}
-      ${row('Power'+(a.pwEst?' <span class="mut">(anggaran)</span>':''),a.avgPw+' W',a.maxPw+' W')}
+      ${row('Power'+(a.pwEst?' <span class="mut">(formula Horizon)</span>':''),a.avgPw+' W',a.maxPw+' W')}
       ${row('Heart rate',hasHr?a.avgHr+' bpm':'—',hasHr?a.maxHr+' bpm':'—')}
       ${hasHr&&a.hrLim?row('Atas had heart rate',fmtT(a.hrOver||0)+` <span class="mut">(had ${a.hrLim} bpm)</span>`):''}
       ${row('Jarak',a.dist.toFixed(2)+' km')}
