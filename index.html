@@ -381,6 +381,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="fr"><label>Getaran</label><span class="sw"><input type="checkbox" data-set="vibrate"><i></i></span></div>
     <div class="fr"><label>Kiraan detik 3‑2‑1<small>Bip sebelum tukar segmen</small></label><span class="sw"><input type="checkbox" data-set="countdown"><i></i></span></div>
     <div class="fr"><label>Suara<small>Sebut laju &amp; tanjakan baharu (jika telefon ada suara Melayu)</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
+    <div class="fr"><label>Bunyi klik butang<small>Bunyi “klik” ringkas setiap kali butang ditekan</small></label><span class="sw"><input type="checkbox" data-set="clickSnd"><i></i></span></div>
     <div class="fr"><label>Putaran pantas<small>Skrin bertukar potret/landskap dengan sedikit condong sahaja (app yang dipasang)</small></label><span class="sw"><input type="checkbox" data-set="fastRot"><i></i></span></div>
     <div class="btns"><button id="testSnd" class="btn ghost">Uji bunyi</button></div>
   </div>
@@ -453,7 +454,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-11'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-12'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -470,7 +471,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false,fastRot:true,sex:'m'};
+const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false,fastRot:true,sex:'m',clickSnd:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -1238,6 +1239,12 @@ function onRotMotion(e){
 }
 window.addEventListener('devicemotion',onRotMotion);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ROT.cur=null});
+/* Bunyi klik setiap kali butang ditekan */
+function clickSnd(){if(!S.clickSnd)return;const a=audio();if(!a)return;try{const t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(900,t+.03);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.045);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+.05)}catch(e){}}
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.target.closest('button,.btn,.chip,.sw,select,[data-a],[data-run],[data-act],.pcard');if(el&&!el.disabled)clickSnd()},{passive:true});
 /* Telefon: skrin sentiasa hidup + bar navigasi sorok sendiri */
 const isPhone=()=>!isWide();
 function keepAwake(){if(isPhone()&&document.visibilityState==='visible')wakeOn()}
