@@ -3,762 +3,1056 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14110F">
-<title>Treadmill - Program</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1c1411">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Program Treadmill</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1411'/%3E%3Cpath d='M10 46h44M16 52l5-6M48 52l-5-6M22 46l9-26h11' stroke='%23ff8a2b' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#14110F;--card:#2A2420;--in:#211C19;--ln:#3A322C;--tx:#FFF3E8;--mut:#B8A596;--ac:#FF6B2C;--wr:#ffb020;--er:#E5484D;--b:#5b9dff;--g:#7BD88F;--o:#FF6B2C;--sp:#FFF3E8}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding:12px;max-width:640px;margin-inline:auto}
-h1{font-size:20px;margin:2px 0}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.chip{font-size:12px;color:var(--mut)}
-.tabs{display:flex;gap:6px;margin-bottom:10px}
-.tabs button{flex:1}
-.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px}
-button{background:var(--ac);color:#1A0E07;border:0;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600}
-button.sec{background:#3A322C;color:var(--tx)}
-button.dg{background:var(--er);color:#fff}
-button.on{outline:2px solid var(--ac)}
-button:disabled{opacity:.4}
-input,select,textarea{background:var(--in);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px;font-size:15px;width:100%;min-width:0}
-textarea{font:12px ui-monospace,monospace;height:90px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row>*{flex:0 0 auto}
-.grow{flex:1 1 auto!important}
-label{font-size:12px;color:var(--mut)}
-svg{width:100%;height:auto;display:block}
-.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.sum div{background:var(--in);border-radius:8px;padding:6px;text-align:center}
-.sum b{display:block;font-size:16px}.sum span{font-size:11px;color:var(--mut)}
-.seg{display:grid;grid-template-columns:8px 42px 64px 52px 56px 1fr;gap:6px;align-items:center;margin-bottom:6px}
-.seg.h{font-size:11px;color:var(--mut);margin-bottom:2px}
-.seg .sw{height:34px;border-radius:4px}
-.seg .st{font-size:12px;color:var(--mut)}
-.seg input{padding:8px 4px;text-align:center}
-.act{display:flex;gap:3px;justify-content:flex-end}
-.act button{padding:7px 8px;font-size:13px;background:#3A322C;color:var(--tx)}
-.warn{border-left:4px solid var(--wr);font-size:14px}
-.big{font-size:56px;font-weight:700;text-align:center;line-height:1.1}
-.mid{font-size:22px;text-align:center}
-.m3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.m3 div{background:var(--in);border-radius:10px;padding:8px;text-align:center}
-.m3 b{display:block;font-size:20px}.m3 span{font-size:11px;color:var(--mut)}
-.bar{height:10px;background:var(--in);border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ac);width:0}
-.cue{background:#16301f;border:1px solid var(--g);border-radius:10px;padding:10px;text-align:center;font-size:15px}
-.cue.bad{background:#3a1d1d;border-color:var(--er)}
-#log{font:11px/1.4 ui-monospace,monospace;background:#0d0b0a;border-radius:8px;padding:8px;height:160px;overflow:auto;white-space:pre-wrap}
-.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
-.modal.show{display:flex}
-.modal .card{max-width:420px}
-.hide{display:none!important}
-.tb{width:100%;border-collapse:collapse;font-size:14px}
-.tb td,.tb th{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:right}
-.tb td:first-child,.tb th:first-child{text-align:left;color:var(--mut);font-weight:400}
-.tb th{font-size:11px;color:var(--mut);font-weight:400}
-.hi{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--in);color:var(--tx);margin-bottom:6px;font-weight:400;align-items:center}
-.hi small{color:var(--mut);display:block}
-.aH{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-top:10px}
-.aH span:last-child{color:var(--mut);font-weight:400}
-.tabs button{padding:10px 4px;font-size:14px}
-.pb{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-height:44px}
-.pb .tr{position:relative;width:100%;max-width:22px;height:150px;background:var(--in);border-radius:99px;overflow:hidden}
-.pb .fl{position:absolute;left:0;right:0;bottom:0;border-radius:99px;background:#8a7667}
-.pb.sel .fl{background:var(--ac)}
-.pb span{font-size:13px;color:var(--mut);font-weight:600}
-.pb.sel span{color:var(--tx)}
-.pm{display:block;text-align:left;background:var(--in);color:var(--tx);border:2px solid transparent;padding:8px 10px;font-weight:400}
-.pm.on{border-color:var(--ac)}
-.pm b{display:block;font-size:20px}
-.pm span{font-size:12px;color:var(--mut)}
-.rg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rc{display:block;width:100%;text-align:left;background:var(--in);color:var(--tx);border:0;border-radius:12px;padding:10px 12px;font-weight:400;font-size:13px}
-.rc b{display:block;font-size:22px;margin-top:2px}
-.rc small{color:var(--mut);font-size:12px}
-.pw{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end}
-.eqs{font-size:13px;font-weight:600}
-.eqs.on{color:var(--g)}
-.eqs.off{color:var(--mut)}
-.eqm{font-size:13px;color:var(--er);margin-top:6px}
-.eqc button{min-height:44px}
-
-/* ---- gaya campuran: A padat (bina), B fokus (aktiviti, peralatan), C gelombang (profil) ---- */
-:root{--hf:"Barlow Condensed",system-ui,sans-serif}
-body{padding-bottom:92px}
-h1,.big,.pm b,.rc b,.sum b,.m3 b{font-family:var(--hf);font-weight:700}
-h1{font-size:30px;letter-spacing:.2px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;gap:0;background:#211C19;border-top:1px solid var(--ln);padding:0 0 env(safe-area-inset-bottom);justify-content:center}
-.tabs button{max-width:213px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:64px;border-radius:0;background:none!important;color:var(--mut);font-size:12px;font-weight:600;padding:0 4px}
-.tabs button.on{color:var(--ac);outline:0}
-.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#bRun{height:56px;border-radius:28px;font-family:var(--hf);font-size:22px;letter-spacing:.5px}
-.sum b{font-size:22px}
-/* aktiviti: angka besar, tanpa kotak */
-#vR .card:not(.warn){background:none;padding:6px 0}
-#vR .big{font-size:132px;line-height:1}
-#vR .mid{font-size:26px;font-family:var(--hf);font-weight:700}
-#vR .m3{gap:0}
-#vR .m3 div{background:none;border-top:1px solid var(--ln);border-radius:0;padding:10px 4px}
-#vR .m3 b{font-size:40px;line-height:1.1}
-#vR #rGo,#vR #rPause,#vR #rSkip,#vR #rStop{height:56px;border-radius:28px;font-family:var(--hf);font-size:20px;letter-spacing:.5px}
-/* profil: hero bergradien */
-#vF>.card:nth-child(3){background:linear-gradient(180deg,#3A2216,var(--card));padding:16px 14px}
-#vF .pm{background:#0003}
-#vF #pT,#vF #pD,#vF #pK{font-size:24px;white-space:nowrap}
-#vF .pb .tr{background:#0004;height:160px}
-#vF .pb.sel .fl{background:linear-gradient(180deg,var(--ac),#FF6B2C44)}
-#vF .rc{background:linear-gradient(160deg,#35291F,var(--card))}
-#vF .rc b{font-size:28px}
-/* peralatan: bersih, tipografi besar */
-#vT .card{background:none;border-radius:0;border-top:1px solid var(--ln);padding:16px 0;margin-bottom:0}
-#vT>.card:first-of-type b,#vT .eqc>div:first-child b{font-family:var(--hf);font-size:28px!important;font-weight:700}
-#vT [id^=eqL_]{font-family:var(--hf);font-size:48px!important;line-height:1.1;margin:6px 0}
-#vT .eqc button{border-radius:24px;min-height:48px;font-family:var(--hf);font-size:19px;letter-spacing:.5px}
+:root{--bg:#1c1411;--bg2:#140e0c;--card:#271d18;--card2:#33261f;--line:#45342a;--tx:#f4ebe3;--mut:#ad998a;--acc:#ff8a2b;--acc2:#ffb066;--ok:#58c98a;--bad:#ff5b4d;--warn:#ffc24d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+code{font-size:12px;color:var(--acc2)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:10px 12px;background:rgba(28,20,17,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;flex:1;font-weight:700;white-space:nowrap}
+header h1 span{color:var(--acc)}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 10px;font-size:12.5px;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:#6b5a4d;flex:none}
+.chip.on i{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.chip.busy i{background:var(--warn);animation:pulse 1s infinite}
+.chip.lost i{background:var(--bad);animation:pulse .6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+main{max-width:680px;margin:0 auto;padding:12px}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:14px;margin:18px 0 8px;color:var(--acc2)}
+.mut{color:var(--mut)}.small{font-size:12.5px}
+.rowh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.rowh h2{margin:0}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 14px;min-height:44px;font-weight:600}
+.btn:active,.ico:active,.adj button:active{transform:scale(.96)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#1c1411}
+.btn.ghost{background:transparent}
+.btn.danger{background:transparent;border-color:#6d2c25;color:#ff9a90}
+.btn.dangerf{background:#c2392d;border-color:#c2392d;color:#fff}
+.btn.xl{min-height:58px;font-size:17px;border-radius:16px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns .btn{flex:1 1 auto}
+.note{border-radius:10px;padding:9px 11px;font-size:13px;margin:8px 0;background:var(--card2);border:1px solid var(--line)}
+.note.bad{border-color:#7a2f27;color:#ffb3ab}
+.note.warn{border-color:#7a5a1f;color:#ffd98a}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:#150f0c;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:8px 0 10px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;position:relative}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.act{color:var(--acc)}
+nav .live{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--bad);animation:pulse 1s infinite}
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:2px;height:130px;background:var(--bg2);border-radius:12px;padding:20px 6px 6px;position:relative;overflow:hidden}
+.chart.mini{height:46px;padding:5px;margin-top:8px;border-radius:8px}
+.chart.run{height:110px;padding-top:18px}
+.bar{height:100%;display:flex;align-items:flex-end;min-width:2px;position:relative}
+.fill{width:100%;border-radius:4px 4px 1px 1px;position:relative;transition:height .2s}
+.fill em{position:absolute;top:-16px;left:-4px;right:-4px;text-align:center;font-size:10px;color:var(--mut);font-style:normal;white-space:nowrap}
+.bar.past .fill{opacity:.3}
+.bar.cur .fill{box-shadow:0 0 0 2px #fff}
+.pos{position:absolute;top:4px;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px #fff;pointer-events:none;transition:left .25s linear}
+.legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);margin:6px 2px 0}
+.legend i{flex:1;height:6px;border-radius:4px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 4px;font-size:12.5px;color:var(--mut)}
+.stats b{color:var(--tx);font-size:15px}
+/* program list */
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:block;width:100%;text-align:left}
+.pcard.sel{border-color:var(--acc)}
+.ptop{display:flex;align-items:center;gap:10px}
+.ptop div{flex:1;min-width:0}
+.ptop b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#1c1411;font-size:17px;flex:none}
+/* editor */
+.edtop{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.edtop .sp{flex:1}
+.name{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;font-weight:700;margin-bottom:10px}
+.name:focus{outline:none;border-color:var(--acc)}
+.seghead,.seg{display:grid;grid-template-columns:24px 18px 1fr 1fr 1fr 36px 36px;gap:5px;align-items:center}
+.seghead{font-size:11.5px;color:var(--mut);padding:10px 12px 4px 11px;text-align:center}
+.seg{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,#8a7767);border-radius:10px;padding:6px;margin-bottom:6px}
+.seg.dragging{border-color:var(--acc);border-left-color:var(--c);box-shadow:0 8px 24px #000c;background:var(--card2);position:relative;z-index:2;transform:scale(1.02)}
+.seg input{width:100%;min-width:0;height:40px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums;padding:0 2px}
+.seg input:focus{outline:none;border-color:var(--acc)}
+.handle{touch-action:none;cursor:grab;color:var(--mut);font-size:18px;text-align:center;user-select:none;-webkit-user-select:none;padding:9px 0;letter-spacing:-3px}
+.num{font-size:12px;color:var(--mut);text-align:center}
+.ico{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:16px;padding:0}
+.ico.del{color:#ff9a90}
+/* run */
+.segbox{text-align:center;padding:4px 0 0}
+.segbox .big{font-size:68px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.02;letter-spacing:-1px}
+.segbox.paused .big{color:var(--warn);animation:pulse 1.4s infinite}
+.next{text-align:center;color:var(--mut);font-size:13.5px;margin:8px 0 10px;padding:7px 10px;background:var(--card);border-radius:10px;border:1px solid var(--line)}
+.next.soon{color:#1c1411;background:var(--acc);font-weight:700;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center;min-width:0}
+.tile span{display:block;font-size:11.5px;color:var(--mut)}
+.tile b{display:block;font-size:27px;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile b.s{font-size:17px;line-height:1.9}
+.tile small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.main b{color:var(--acc)}
+.tile.off{border-color:var(--warn)}.tile.off small{color:var(--warn)}
+.adj{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.adj>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px;display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center}
+.adj>div>span{grid-column:1/3;font-size:12px;color:var(--mut)}
+.adj>div>span b{color:var(--acc)}
+.adj button{min-height:54px;font-size:28px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.skip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.skip .btn{min-height:40px;font-size:13.5px}
+.banner{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;font-weight:600;background:#4a1d18;border:1px solid var(--bad);color:#ffd2cc;animation:pop .25s}
+.conn .line{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.conn .line:last-of-type{border-bottom:0}
+.conn .line div{flex:1;min-width:0}
+.conn .line .btn{min-height:38px;padding:6px 12px;font-size:13.5px}
+.dotc{width:10px;height:10px;border-radius:50%;background:#6b5a4d;flex:none}
+.dotc.on{background:var(--ok)}.dotc.busy{background:var(--warn)}.dotc.lost{background:var(--bad)}
+.mode{margin-top:8px;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--bg2)}
+.mode b{color:var(--acc)}
+select.sel{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;margin-bottom:10px}
+/* overlays */
+.flash{position:fixed;left:10px;right:10px;top:62px;z-index:50;max-width:660px;margin:0 auto;background:var(--card2);border:2px solid var(--acc);border-radius:16px;padding:12px;text-align:center;box-shadow:0 10px 30px #000b;animation:pop .25s}
+.flash.guide{background:var(--acc);color:#1c1411;border-color:#fff}
+.flash small{display:block;font-size:13px;opacity:.85}
+.flash b{display:block;font-size:30px;line-height:1.2}
+.flash span{display:block;font-weight:700;margin-top:2px}
+.cd{position:fixed;inset:0;z-index:60;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.cd b{font-size:150px;color:var(--acc);font-weight:800;line-height:1}
+.modal{position:fixed;inset:0;z-index:70;background:#000b;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:520px;animation:pop .2s;max-height:85vh;overflow:auto}
+.mbox h3{margin:0 0 8px;font-size:18px;color:var(--tx)}
+.mbtns{display:flex;gap:8px;margin-top:16px}.mbtns .btn{flex:1}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sum div{background:var(--bg2);border-radius:10px;padding:8px 10px}
+.sum span{display:block;font-size:12px;color:var(--mut)}.sum b{font-size:20px}
+#toasts{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{pointer-events:auto;max-width:520px;width:100%;background:#3a2c24;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:13.5px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px #0009;animation:pop .2s;transition:opacity .4s}
+.toast span{flex:1}.toast.out{opacity:0}
+.toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
+.toast button{background:none;border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:5px 10px;font-weight:700}
+/* settings */
+.fr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.fr:last-child{border-bottom:0}
+.fr label{flex:1}.fr label small{display:block;color:var(--mut);font-size:12px}
+.fr input[type=text],.fr select{width:120px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;text-align:center}
+.sw{position:relative;width:48px;height:28px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:#4b3b31;transition:.2s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#e9dcd2;transition:.2s}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i:after{left:23px;background:#fff}
+.verdict{border-radius:12px;padding:12px;margin:10px 0;font-weight:700;background:var(--bg2);border:1px solid var(--line)}
+.verdict.y{border-color:var(--ok);color:#a5f0c4}.verdict.n{border-color:var(--bad);color:#ffb3ab}.verdict.q{border-color:var(--warn);color:#ffd98a}
+.verdict small{display:block;font-weight:400;color:var(--tx);opacity:.85;margin-top:4px}
+ul.ck{list-style:none;padding:0;margin:6px 0}
+ul.ck li{padding:4px 0;font-size:13.5px}
+ul.ck li.y{color:#a5f0c4}ul.ck li.n{color:#ffb3ab}ul.ck li.q{color:var(--mut)}
+details{background:var(--bg2);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+summary{cursor:pointer}
+details ul{margin:6px 0 2px;padding-left:16px}
+details li{margin:3px 0}
+details li em{display:block;font-style:normal;color:var(--mut);font-size:12px}
+.tests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tests .btn{font-size:13px;min-height:42px;padding:6px 8px}
+.tests .btn.w{border-color:#7a5a1f}
+/* history + activity summary */
+body.wide main{max-width:1240px}
+.hlist .pcard{cursor:pointer}
+.hmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:4px}.hmeta b{color:var(--tx)}
+.actbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.actbar h2{flex:1;margin:0;font-size:19px}
+.actgrid{display:grid;gap:12px}
+.acthead .who{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.acthead .who b{font-size:16px}
+.acthead .ttl{text-align:center;font-weight:800;font-size:18px;margin:8px 0 6px}
+.chart.act{height:190px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;text-align:center}
+.kpis div+div{border-left:1px solid var(--line)}
+.kpis b{display:block;font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums}.kpis span{font-size:11.5px;color:var(--mut)}
+.donebar{height:8px;background:var(--bg2);border-radius:5px;overflow:hidden;margin:14px 0 4px}.donebar i{display:block;height:100%;background:var(--acc)}
+.ablk{margin-top:16px}.ablk:first-of-type{margin-top:6px}
+.ah{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.ah b{font-size:14px}.ah span{color:var(--mut)}
+.cv{position:relative;height:150px;touch-action:pan-y}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+.vline{position:absolute;top:6px;bottom:22px;width:1px;background:#ffffffaa;pointer-events:none}
+.tip{position:absolute;top:0;background:#000d;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px;pointer-events:none;white-space:nowrap;transform:translateX(-50%);z-index:2}
+table.kv{width:100%;border-collapse:collapse;font-size:13.5px}
+table.kv td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.kv tr:last-child td{border-bottom:0}
+table.kv td:first-child{color:var(--mut);width:34%}
+table.kv td small{display:block;color:var(--mut);font-size:11px}
+table.kv td b{font-variant-numeric:tabular-nums}
+@media(min-width:900px){
+  .hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.hlist .pcard{margin:0}
+  .actgrid{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+  .actside{position:sticky;top:64px}
+  .chart.act{height:270px}
+  .cv{height:175px}
+  .kpis b{font-size:28px}
+}
+pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto;margin:0}
 </style>
 </head>
 <body>
-<div class="top">
-  <h1>Treadmill</h1>
-  <div style="text-align:right"><button class="sec" id="bGear" style="padding:6px 12px;font-size:14px">⚙ Peralatan</button>
-  <div class="chip" id="conSt" style="margin-top:4px">Treadmill ○ · Nadi ○</div></div>
-</div>
-<div class="tabs"><button id="tP" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Bina program</span></button><button id="tR" class="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg><span>Aktiviti</span></button><button id="tF" class="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profil</span></button></div>
-<div class="cue bad hide" id="andNote" style="margin-bottom:10px">App ini direka untuk Chrome di telefon Android.</div>
+<header>
+  <h1>Program <span>Treadmill</span></h1>
+  <button class="chip" id="chipTM"><i></i><span>Treadmill</span></button>
+  <button class="chip" id="chipHR"><i></i><span>Nadi</span></button>
+</header>
 
-<!-- ===== BINA PROGRAM ===== -->
-<div id="vP">
-  <div class="card">
-    <div class="row">
-      <select id="selP" class="grow"></select>
-      <button class="sec" id="bNew">Baharu</button>
-      <button class="sec" id="bCopy">Salin</button>
-      <button class="sec" id="bDel">Padam</button>
+<main>
+<!-- ================= PROGRAM ================= -->
+<section id="v-prog">
+  <div id="progListWrap">
+    <div class="rowh"><h2>Program saya</h2><button id="progNew" class="btn acc">+ Program baru</button></div>
+    <div id="progList"></div>
+  </div>
+  <div id="editor" hidden>
+    <div class="edtop">
+      <button id="edBack" class="btn ghost">‹ Senarai</button><div class="sp"></div>
+      <button id="edRun" class="btn acc">▶ Larian</button>
     </div>
-    <div class="row" style="margin-top:8px">
-      <div class="grow"><label>Nama program</label><input id="pName"></div>
-      <div style="width:96px"><label>Berat (kg)</label><input id="wt" type="number" min="30" max="200"></div>
+    <input id="edName" class="name" maxlength="60" aria-label="Nama program">
+    <div class="chart" id="edChart"></div>
+    <div class="legend" id="edLegend"></div>
+    <div class="stats" id="edStats"></div>
+    <div class="seghead"><span></span><span>#</span><span>Minit</span><span>km/j</span><span>Tanjakan %</span><span></span><span></span></div>
+    <div id="segList"></div>
+    <button id="segAdd" class="btn wide">+ Tambah segmen</button>
+    <p class="mut small">Seret ⋮⋮ untuk susun semula. ⧉ duplikasi segmen. Perubahan disimpan automatik.</p>
+    <div class="btns"><button id="edDup" class="btn">Duplikasi program</button><button id="edDel" class="btn danger">Padam program</button></div>
+  </div>
+</section>
+
+<!-- ================= LARIAN ================= -->
+<section id="v-run" hidden>
+  <div id="runIdle">
+    <select id="runSel" class="sel" aria-label="Pilih program"></select>
+    <div class="chart" id="idleChart"></div>
+    <div class="legend" id="idleLegend"></div>
+    <div class="stats" id="idleStats"></div>
+    <div class="card conn" style="margin-top:12px">
+      <div class="line"><i class="dotc" id="iTMd"></i><div><b>Treadmill</b><div class="mut small" id="iTM">Tidak bersambung</div></div><button class="btn" id="iTMbtn">Sambung</button></div>
+      <div class="line"><i class="dotc" id="iHRd"></i><div><b>Monitor nadi</b><div class="mut small" id="iHR">Tidak bersambung</div></div><button class="btn" id="iHRbtn">Sambung</button></div>
+      <div class="mode" id="iMode"></div>
     </div>
+    <button id="runStart" class="btn acc xl wide">▶ Mula larian</button>
+    <p class="mut small">Pastikan kunci keselamatan treadmill terpasang. Skrin akan kekal hidup sepanjang larian.</p>
   </div>
 
-  <div class="card">
-    <svg id="chart" viewBox="0 0 1000 300"></svg>
-    <div class="row" style="font-size:12px;color:var(--mut);margin-top:4px">
-      <span><span style="color:var(--b)">■</span><span style="color:var(--g)">■</span><span style="color:var(--o)">■</span> incline %</span>
-      <span><span style="color:var(--sp)">━</span> kelajuan km/j</span>
+  <div id="runLive" hidden>
+    <div id="lostBanner" class="banner" hidden></div>
+    <div class="segbox" id="segbox">
+      <div class="mut">Segmen <b id="rSegN">1/1</b> · <span id="rState">baki segmen</span></div>
+      <div class="big" id="rSegLeft">0:00</div>
+      <div class="mut small">Baki keseluruhan <b id="rTotLeft">0:00</b> · Berlalu <b id="rElapsed">0:00</b></div>
     </div>
-    <div class="sum">
-      <div><b id="sT">-</b><span>jumlah masa</span></div>
-      <div><b id="sD">-</b><span>jarak km</span></div>
-      <div><b id="sK">-</b><span>kcal anggaran</span></div>
-      <div><b id="sI">-</b><span>incline maks</span></div>
+    <div class="next" id="rNext"></div>
+    <div class="grid">
+      <div class="tile main" id="tSpd"><span>Laju km/j</span><b id="rSpd">0.0</b><small id="rSpdT"></small></div>
+      <div class="tile main" id="tInc"><span>Tanjakan %</span><b id="rInc">0</b><small id="rIncT"></small></div>
+      <div class="tile"><span>Nadi bpm</span><b id="rHr">--</b><small id="rHrT"></small></div>
+      <div class="tile"><span>Jarak km</span><b id="rDist">0.00</b><small id="rDistT"></small></div>
+      <div class="tile"><span>Kalori kcal</span><b id="rKcal">0</b><small>anggaran</small></div>
+      <div class="tile"><span>Mod</span><b class="s" id="rMode">Panduan</b><small id="rModeT"></small></div>
     </div>
-  </div>
-
-  <div class="card">
-    <div class="seg h"><span></span><span>Mula</span><span>Tempoh</span><span>Incline%</span><span>km/j</span><span></span></div>
-    <div id="rows"></div>
-    <div class="row" style="margin-top:8px">
-      <button id="bAdd">+ Tambah segmen</button>
-      <select id="selT" class="grow">
-        <option value="">Mula daripada templat…</option>
-        <option value="hill">Bukit 38 min (seperti gambar)</option>
-        <option value="int">Interval 35 min (5.5 / 8.0 km/j)</option>
-        <option value="walk">Jalan santai 20 min</option>
-      </select>
+    <div class="chart run" id="runChart"></div>
+    <div class="adj">
+      <div><span>Laju <b id="rSo"></b></span><button data-adj="s-" aria-label="Kurangkan laju">−</button><button data-adj="s+" aria-label="Tambah laju">+</button></div>
+      <div><span>Tanjakan <b id="rIo"></b></span><button data-adj="i-" aria-label="Kurangkan tanjakan">−</button><button data-adj="i+" aria-label="Tambah tanjakan">+</button></div>
     </div>
-    <div class="chip" style="margin-top:6px">Tempoh ditulis mm:ss (contoh 2:30) atau minit sahaja (contoh 3). Kelajuan dan incline mengikut had treadmill awak.</div>
+    <div class="ctrl"><button id="rPause" class="btn xl">❚❚ Jeda</button><button id="rEnd" class="btn danger xl">■ Tamat</button></div>
+    <div class="skip"><button id="rPrev" class="btn ghost">⏮ Segmen sebelum</button><button id="rNextB" class="btn ghost">Segmen seterusnya ⏭</button></div>
+  </div>
+</section>
+
+<!-- ================= SEJARAH / RINGKASAN AKTIVITI ================= -->
+<section id="v-hist" hidden>
+  <div id="histWrap">
+    <div class="rowh"><h2>Sejarah larian</h2><span class="mut small" id="histCount"></span></div>
+    <div id="histList" class="hlist"></div>
+  </div>
+  <div id="actView" hidden></div>
+</section>
+
+<!-- ================= TETAPAN ================= -->
+<section id="v-set" hidden>
+  <div class="card conn">
+    <h2>Bluetooth</h2>
+    <div id="btWarn" class="note bad" hidden></div>
+    <div class="line"><i class="dotc" id="sTMd"></i><div><b>Treadmill (FTMS)</b><div class="mut small" id="sTM">Tidak bersambung</div></div></div>
+    <div class="btns"><button id="tmCon" class="btn acc">Sambung treadmill</button><button id="tmConAll" class="btn">Semua peranti</button><button id="tmOff" class="btn ghost">Putus</button></div>
+    <div class="line" style="margin-top:8px"><i class="dotc" id="sHRd"></i><div><b>Monitor nadi</b><div class="mut small" id="sHR">Tidak bersambung</div></div></div>
+    <div class="btns"><button id="hrCon" class="btn acc">Sambung monitor nadi</button><button id="hrOff" class="btn ghost">Putus</button></div>
+    <p class="mut small">Jika treadmill tak muncul, tekan <b>Semua peranti</b>. Tutup app lain (Zwift, Kinomap, app Johnson) yang mungkin sedang bersambung, dan hidupkan Bluetooth serta Lokasi/Peranti berdekatan pada telefon.</p>
   </div>
 
   <div class="card">
-    <div class="row"><button id="bRun" class="grow">Mula aktiviti ▶</button></div>
+    <h2>Larian</h2>
+    <div class="fr"><label>Nama<small>Dipaparkan pada ringkasan aktiviti</small></label><input type="text" data-set="uname" maxlength="40"></div>
+    <div class="fr"><label>Berat badan (kg)<small>Untuk anggaran kalori</small></label><input type="text" inputmode="decimal" data-set="weight" data-num min="30" max="250"></div>
+    <div class="fr"><label>Mod kawalan<small>Auto: kawal treadmill jika ia benarkan, jika tidak jatuh balik ke panduan</small></label>
+      <select data-set="mode"><option value="auto">Auto</option><option value="guide">Panduan sahaja</option></select></div>
+    <div class="fr"><label>Langkah laras laju</label><select data-set="spdStep" data-num><option value="0.1">0.1 km/j</option><option value="0.2">0.2 km/j</option><option value="0.5">0.5 km/j</option><option value="1">1.0 km/j</option></select></div>
+    <div class="fr"><label>Langkah laras tanjakan</label><select data-set="incStep" data-num><option value="0.5">0.5 %</option><option value="1">1 %</option></select></div>
+    <div class="fr"><label>Laju maksimum (km/j)<small>Horizon 7.0AT: 0.8–19</small></label><input type="text" inputmode="decimal" data-set="maxSpeed" data-num min="3" max="25"></div>
+    <div class="fr"><label>Tanjakan maksimum (%)<small>Horizon 7.0AT: 0–15</small></label><input type="text" inputmode="decimal" data-set="maxIncline" data-num min="1" max="30"></div>
+    <div class="fr"><label>Bunyi</label><span class="sw"><input type="checkbox" data-set="sound"><i></i></span></div>
+    <div class="fr"><label>Getaran</label><span class="sw"><input type="checkbox" data-set="vibrate"><i></i></span></div>
+    <div class="fr"><label>Kiraan detik 3‑2‑1<small>Bip sebelum tukar segmen</small></label><span class="sw"><input type="checkbox" data-set="countdown"><i></i></span></div>
+    <div class="fr"><label>Suara<small>Sebut laju &amp; tanjakan baharu (jika telefon ada suara Melayu)</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
+    <div class="btns"><button id="testSnd" class="btn ghost">Uji bunyi</button></div>
   </div>
 
-  <details class="card">
-    <summary>Simpan / kongsi program (teks)</summary>
-    <textarea id="jx" style="margin-top:8px"></textarea>
-    <div class="row" style="margin-top:6px"><button class="sec" id="bExp">Salin teks program</button><button class="sec" id="bImp">Muat daripada teks</button></div>
-  </details>
-</div>
+  <div class="card" id="diag">
+    <h2>Diagnostik treadmill</h2>
+    <p class="mut small">Semak service dan characteristic yang treadmill dedahkan, dan sama ada ia benarkan kawalan (laju/tanjakan) atau baca sahaja.</p>
+    <div class="btns"><button id="dScan" class="btn acc">Imbas treadmill</button><button id="dScanAll" class="btn">Imbas semua peranti</button></div>
+    <div id="dVerdict"></div>
+    <ul class="ck" id="dChecks"></ul>
+    <div id="dInfo" class="small mut"></div>
+    <div id="dSvc"></div>
 
-<!-- ===== JALANKAN ===== -->
-<div id="vR" class="hide">
-  <div class="card">
-    <div class="chip" id="rSeg">Segmen -</div>
-    <div class="big" id="rLeft">--:--</div>
-    <div class="mid" id="rTgt">-</div>
-    <div class="chip" style="text-align:center;margin-top:4px" id="rNext"></div>
-  </div>
-  <div class="cue hide" id="cue"></div>
-  <div class="card">
-    <svg id="chartR" viewBox="0 0 1000 300"></svg>
-    <div class="bar" style="margin-top:6px"><i id="rBar"></i></div>
-    <div class="row" style="justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px"><span id="rEl">00:00</span><span id="rTot">00:00</span></div>
-  </div>
-  <div class="card">
-    <div class="chip" style="margin-bottom:6px">Bacaan treadmill</div>
-    <div class="m3">
-      <div><b id="lSpd">-</b><span>km/j</span></div>
-      <div><b id="lInc">-</b><span>incline %</span></div>
-      <div><b id="lHr">-</b><span>nadi</span></div>
-      <div><b id="lKc">-</b><span>kcal</span></div>
+    <h3>Ujian arahan Control Point</h3>
+    <div class="note warn">⚠ Ujian bertanda kuning boleh menggerakkan tali sawat. Berdiri di atas rel sisi dan pastikan kunci keselamatan terpasang.</div>
+    <div class="tests">
+      <button class="btn" data-t="ctrl">Minta kawalan (0x00)</button>
+      <button class="btn" data-t="inc1">Set tanjakan 1% (0x03)</button>
+      <button class="btn" data-t="inc0">Set tanjakan 0% (0x03)</button>
+      <button class="btn w" data-t="start">Mula (0x07)</button>
+      <button class="btn w" data-t="spd">Set laju 2 km/j (0x02)</button>
+      <button class="btn" data-t="stop">Henti (0x08)</button>
     </div>
+
+    <h3>Data langsung (Treadmill Data 0x2ACD)</h3>
+    <pre id="dLive">Tiada data. Sambung treadmill dahulu.</pre>
+
+    <h3>Log</h3>
+    <pre id="dLog">—</pre>
+    <div class="btns"><button id="dCopy" class="btn">Salin laporan</button><button id="dClear" class="btn ghost">Kosongkan log</button></div>
   </div>
+
   <div class="card">
-    <div class="row">
-      <button id="rGo" class="grow">Mula</button>
-      <button id="rPause" class="sec" disabled>Jeda</button>
-      <button id="rSkip" class="sec" disabled>Langkau ▶▶</button>
-      <button id="rStop" class="dg" disabled>Henti</button>
+    <h2>Data</h2>
+    <p class="mut small">Program disimpan dalam pelayar ini (localStorage). Eksport untuk sandaran atau pindah ke telefon lain.</p>
+    <div class="btns">
+      <button id="expBtn" class="btn">Eksport program</button>
+      <button id="impBtn" class="btn">Import program</button>
+      <button id="rstBtn" class="btn danger">Set semula semua</button>
     </div>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
   </div>
-  <details class="card"><summary>Log sambungan</summary><div id="log" style="margin-top:8px"></div>
-    <div class="row" style="margin-top:6px"><button class="sec" id="bLogCopy">Salin log</button></div></details>
-</div>
+  <p class="mut small" style="text-align:center">Web Bluetooth memerlukan Chrome (Android) dan halaman https.</p>
+</section>
+</main>
 
-<!-- ===== PERALATAN ===== -->
-<div id="vT" class="hide">
-  <div class="row" style="margin-bottom:8px"><button class="sec" id="tBack">‹ Kembali</button></div>
-  <div class="card"><b style="font-size:18px">Peralatan saya</b><div class="chip" style="margin-top:4px">Urus sambungan Bluetooth untuk treadmill dan monitor kadar nadi (heart rate).</div></div>
-  <div id="eqBox"></div>
-  <div class="card"><b>Pilihan</b>
-    <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--tx)"><input type="checkbox" id="eqAuto" style="width:22px;height:22px;flex:0 0 auto">Sambung semula automatik bila app dibuka</label>
-    <div class="chip" id="eqAutoNote" style="margin-top:6px"></div>
-  </div>
-  <div class="card"><b>Bantuan</b>
-    <div class="chip" style="margin-top:6px;line-height:1.5">Treadmill: hidupkan treadmill, tekan butang Bluetooth 5 saat supaya masuk mod app, dan tutup app lain (Zwift, Kinomap). Monitor nadi: pakai tali dada atau jam yang menghantar kadar nadi melalui Bluetooth, dan pastikan ia tidak bersambung ke app lain. Satu peranti hanya boleh bersambung ke satu app pada satu masa.</div>
-  </div>
-</div>
+<nav>
+  <button data-v="prog" class="act"><svg viewBox="0 0 24 24"><path d="M4 20V12M9 20V6M14 20V10M19 20V4"/></svg>Program</button>
+  <button data-v="run"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>Larian<i class="live" id="navLive" hidden></i></button>
+  <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>Sejarah</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Tetapan</button>
+</nav>
 
-<!-- ===== PROFIL ===== -->
-<div id="vF" class="hide">
-  <div class="card"><label>Nama</label><input id="pName" placeholder="Nama awak" maxlength="40"></div>
-  <div class="card"><b style="font-size:18px">Peralatan saya</b><div id="pEq" style="margin:8px 0;font-size:15px;line-height:1.6"></div><button class="sec" id="pEqBtn">Urus peralatan</button></div>
-  <div class="card">
-    <b style="font-size:18px">Tahun ini</b>
-    <div class="chip" id="pMon" style="margin:4px 0 8px"></div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
-      <button id="mT" class="pm"><b id="pT">0j00</b><span>masa</span></button>
-      <button id="mD" class="pm"><b id="pD">0 km</b><span>jarak</span></button>
-      <button id="mK" class="pm"><b id="pK">0 kcal</b><span>kalori</span></button>
-    </div>
-    <div class="pw" id="pBars"></div>
-  </div>
-  <div class="card"><b style="font-size:18px">Rekod saya</b>
-    <div class="rg" id="pRec" style="margin-top:8px"></div>
-    <div class="chip" style="margin:12px 0 6px">Sepanjang masa</div>
-    <div class="m3" id="pAll"></div>
-  </div>
-</div>
-
-<!-- ===== SEJARAH ===== -->
-<div id="vH" class="hide"><div class="card"><b>Semua ringkasan</b><div id="hList" style="margin-top:8px"></div></div></div>
-
-<!-- ===== RINGKASAN ===== -->
-<div id="vS" class="hide">
-  <div class="row" style="margin-bottom:8px"><button class="sec" id="sBack">‹ Profil</button></div>
-  <div class="card">
-    <div id="sHead"></div>
-    <svg id="sProf" viewBox="0 0 1000 300"></svg>
-    <div class="m3" id="sBig" style="grid-template-columns:repeat(3,1fr);margin-top:8px"></div>
-  </div>
-  <div class="card"><table class="tb" id="sTab"></table></div>
-  <div class="card">
-    <b>Analisis aktiviti</b><div class="chip" id="sNote"></div>
-    <div class="aH"><span>Kelajuan</span><span id="aS"></span></div><svg id="cS" viewBox="0 0 1000 200"></svg>
-    <div class="aH"><span>Kadar nadi</span><span id="aH"></span></div><svg id="cH" viewBox="0 0 1000 200"></svg>
-    <div class="aH"><span>Incline</span><span id="aI"></span></div><svg id="cI" viewBox="0 0 1000 200"></svg>
-    <div class="aH"><span>Kalori terkumpul</span><span id="aK"></span></div><svg id="cK" viewBox="0 0 1000 200"></svg>
-  </div>
-  <div class="row"><button id="sAgain" class="grow">Guna program ini semula</button><button class="dg" id="sDel">Padam</button></div>
-</div>
-
-<div class="modal" id="modal"><div class="card warn">
-  <b>Sebelum mula</b>
-  <p>Tali treadmill akan bergerak mengikut kelajuan segmen pertama. Berdiri di rel sisi sehingga awak bersedia, dan pastikan kunci keselamatan (safety key) terpasang. Awak boleh tekan <b>Henti</b> di app atau butang merah di treadmill bila-bila masa.</p>
-  <div class="row"><button id="mOk" class="grow">Saya sedia, mula</button><button id="mNo" class="sec">Batal</button></div>
-</div></div>
+<div id="flash" class="flash" hidden></div>
+<div id="cd" class="cd" hidden><span class="mut">Bersedia…</span><b id="cdN">3</b><button id="cdX" class="btn ghost">Batal</button></div>
+<div id="modal" class="modal" hidden><div class="mbox"><h3 id="mTitle"></h3><div id="mBody"></div><div class="mbtns"><button id="mCancel" class="btn ghost">Batal</button><button id="mOk" class="btn acc">OK</button></div></div></div>
+<div id="toasts"></div>
 
 <script>
-const $=s=>document.querySelector(s);
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+'use strict';
+/* ============================== UTIL ============================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const fmt=s=>{s=Math.round(s);const m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-const fmtH=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'j '+m+'m':m+' min '+(s%60?s%60+'s':'')};
-const parseT=t=>{t=String(t).trim();if(!t)return NaN;if(t.includes(':')){const [m,s]=t.split(':');return (+m||0)*60+(+s||0)}return (+t.replace(',','.'))*60};
-const seg=(d,i,s)=>({dur:d,inc:i,spd:s});
-const col=i=>i<=2?'var(--b)':i<=5?'var(--g)':'var(--o)';
-
-function tpl(k){
-  if(k==='hill')return{name:'Bukit 38 min',segs:[seg(720,0,5.5),seg(120,2,5.5),seg(120,4,5.5),seg(180,7,5.5),seg(180,5,5.5),seg(300,3,5.5),seg(660,0,5.5)]};
-  if(k==='int'){const s=[seg(300,1,5.5)];for(let i=0;i<6;i++){s.push(seg(120,1,8.0),seg(120,1,5.5))}s.push(seg(360,0,5.0));return{name:'Interval 35 min',segs:s}}
-  return{name:'Jalan santai 20 min',segs:[seg(300,0,4.5),seg(600,1,5.0),seg(300,0,4.0)]};
-}
-let S=store.get('fitku_prog_v1',null);
-if(!S||!S.progs||!S.progs.length)S={cur:0,weight:70,progs:[tpl('hill')]};
-const P=()=>S.progs[S.cur];
-const save=()=>store.set('fitku_prog_v1',S);
-const total=p=>p.segs.reduce((a,s)=>a+s.dur,0);
-
-/* ---------- anggaran kcal (ACSM) ---------- */
-function kcalEst(p){
-  const w=S.weight||70;let k=0;
-  for(const s of p.segs){const v=s.spd*1000/60,g=s.inc/100;
-    const vo2=v<=107?0.1*v+1.8*v*g+3.5:0.2*v+0.9*v*g+3.5;
-    k+=vo2*w/1000*5*(s.dur/60)}
-  return k;
-}
-
-/* ---------- carta ---------- */
-function drawChart(el,p,playSec){
-  const W=1000,H=300,L=62,R=44,T=16,B=34,iw=W-L-R,ih=H-T-B,tot=total(p);
-  const maxI=Math.max(8,Math.ceil(Math.max(...p.segs.map(s=>s.inc)))+1);
-  const maxS=Math.max(8,Math.ceil(Math.max(...p.segs.map(s=>s.spd)))+1);
-  let o='';
-  const step=maxI>10?2:1;
-  for(let v=0;v<=maxI;v+=step){const y=T+(1-v/maxI)*ih;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#3A322C" stroke-width="1"/><text x="${L-6}" y="${y+4}" fill="#B8A596" font-size="21" text-anchor="end">${v}%</text>`}
-  for(let v=0;v<=maxS;v+=2){const y=T+(1-v/maxS)*ih;o+=`<text x="${W-R+6}" y="${y+4}" fill="#FFF3E8" font-size="21">${v}</text>`}
-  let acc=0,pts='';
-  p.segs.forEach(s=>{
-    const x=L+acc/tot*iw,w=s.dur/tot*iw,y=T+(1-s.inc/maxI)*ih,h=Math.max(ih-(y-T),2);
-    const c=s.inc<=2?'#5b9dff':s.inc<=5?'#7BD88F':'#FF6B2C';
-    o+=`<rect x="${x+.5}" y="${y}" width="${Math.max(w-1,1)}" height="${h}" fill="${c}" fill-opacity=".35"/><rect x="${x+.5}" y="${y}" width="${Math.max(w-1,1)}" height="3" fill="${c}"/>`;
-    const ys=T+(1-s.spd/maxS)*ih;pts+=`${x},${ys} ${x+w},${ys} `;
-    acc+=s.dur});
-  o+=`<polyline points="${pts.trim()}" fill="none" stroke="#FFF3E8" stroke-width="2.5" stroke-dasharray="6 4"/>`;
-  for(let i=0;i<=4;i++){const x=L+i/4*iw;o+=`<text x="${x}" y="${H-9}" fill="#B8A596" font-size="21" text-anchor="${i==0?'start':i==4?'end':'middle'}">${fmt(tot*i/4)}</text>`}
-  if(playSec!=null){const x=L+clamp(playSec/tot,0,1)*iw;o+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="#fff" stroke-width="2.5"/>`}
-  el.innerHTML=o;
-}
-
-/* ---------- pembina ---------- */
-function renderSel(){$('#selP').innerHTML=S.progs.map((p,i)=>`<option value="${i}">${p.name.replace(/[<>&"]/g,'')}</option>`).join('');$('#selP').value=S.cur}
-function renderRows(){
-  const p=P();
-  $('#rows').innerHTML=p.segs.map((s,i)=>`<div class="seg" data-i="${i}"><span class="sw" style="background:${col(s.inc)}"></span><span class="st"></span><input data-f="dur" value="${fmt(s.dur)}" inputmode="numeric"><input data-f="inc" type="number" step="0.5" min="0" max="15" value="${s.inc}"><input data-f="spd" type="number" step="0.1" min="1" max="12" value="${s.spd}"><span class="act"><button data-a="up">↑</button><button data-a="dn">↓</button><button data-a="dup">⧉</button><button data-a="del">✕</button></span></div>`).join('');
-  derived();
-}
-function derived(){
-  const p=P();let acc=0;
-  document.querySelectorAll('#rows .seg').forEach((r,i)=>{r.querySelector('.st').textContent=fmt(acc);r.querySelector('.sw').style.background=col(p.segs[i].inc);acc+=p.segs[i].dur});
-  drawChart($('#chart'),p);
-  $('#sT').textContent=fmtH(total(p));
-  $('#sD').textContent=(p.segs.reduce((a,s)=>a+s.spd*s.dur/3600,0)).toFixed(2);
-  $('#sK').textContent=Math.round(kcalEst(p));
-  $('#sI').textContent=Math.max(...p.segs.map(s=>s.inc))+'%';
-  save();
-}
-function loadAll(){renderSel();$('#pName').value=P().name;$('#wt').value=S.weight;renderRows()}
-
-$('#rows').addEventListener('input',e=>{
-  const r=e.target.closest('.seg');if(!r||!e.target.dataset.f)return;
-  const s=P().segs[+r.dataset.i],f=e.target.dataset.f;
-  if(f==='dur'){const v=parseT(e.target.value);if(!isNaN(v))s.dur=clamp(Math.round(v),10,6*3600)}
-  else{const v=parseFloat(e.target.value);if(!isNaN(v))s[f]=f==='inc'?clamp(v,0,15):clamp(v,1,12)}
-  derived();
-});
-$('#rows').addEventListener('change',e=>{
-  const r=e.target.closest('.seg');if(!r||!e.target.dataset.f)return;
-  const s=P().segs[+r.dataset.i];
-  r.querySelector('[data-f=dur]').value=fmt(s.dur);r.querySelector('[data-f=inc]').value=s.inc;r.querySelector('[data-f=spd]').value=s.spd;
-});
-$('#rows').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const i=+b.closest('.seg').dataset.i,a=P().segs;
-  if(b.dataset.a==='up'&&i>0)[a[i-1],a[i]]=[a[i],a[i-1]];
-  else if(b.dataset.a==='dn'&&i<a.length-1)[a[i+1],a[i]]=[a[i],a[i+1]];
-  else if(b.dataset.a==='dup')a.splice(i+1,0,{...a[i]});
-  else if(b.dataset.a==='del'){if(a.length>1)a.splice(i,1)}
-  renderRows();
-});
-$('#bAdd').onclick=()=>{const a=P().segs,l=a[a.length-1];a.push(seg(120,l.inc,l.spd));renderRows()};
-$('#selT').onchange=e=>{const k=e.target.value;if(!k)return;S.progs.push(tpl(k));S.cur=S.progs.length-1;e.target.value='';loadAll()};
-$('#selP').onchange=e=>{S.cur=+e.target.value;loadAll()};
-$('#pName').oninput=e=>{P().name=e.target.value||'Tanpa nama';save();const o=$('#selP').options[S.cur];if(o)o.textContent=P().name};
-$('#wt').oninput=e=>{S.weight=clamp(+e.target.value||70,30,200);derived()};
-$('#bNew').onclick=()=>{S.progs.push({name:'Program baharu',segs:[seg(300,0,4.0),seg(600,2,5.0),seg(300,0,4.0)]});S.cur=S.progs.length-1;loadAll()};
-$('#bCopy').onclick=()=>{const c=JSON.parse(JSON.stringify(P()));c.name+=' (salinan)';S.progs.push(c);S.cur=S.progs.length-1;loadAll()};
-let delT=null;
-$('#bDel').onclick=()=>{
-  if(S.progs.length<2){return}
-  if(!delT){$('#bDel').textContent='Pasti padam?';delT=setTimeout(()=>{delT=null;$('#bDel').textContent='Padam'},3000);return}
-  clearTimeout(delT);delT=null;$('#bDel').textContent='Padam';S.progs.splice(S.cur,1);S.cur=0;loadAll();
-};
-$('#bExp').onclick=async()=>{const t=JSON.stringify(P());$('#jx').value=t;try{await navigator.clipboard.writeText(t)}catch(e){}$('#jx').select()};
-$('#bImp').onclick=()=>{
-  try{const o=JSON.parse($('#jx').value);if(!o||!Array.isArray(o.segs)||!o.segs.length)throw 0;
-    const segs=o.segs.map(s=>seg(clamp(Math.round(+s.dur)||60,10,21600),clamp(+s.inc||0,0,15),clamp(+s.spd||4,1,12)));
-    S.progs.push({name:String(o.name||'Diimport').slice(0,60),segs});S.cur=S.progs.length-1;loadAll()}
-  catch(e){$('#jx').value='Teks tidak sah. Tampal teks program yang disalin daripada app Treadmill.'}
-};
-
-/* ---------- Bluetooth FTMS ---------- */
-const FTMS=0x1826,TM_DATA=0x2acd,CP=0x2ad9;
-const live={},rec=[];
-let dev=null,cp=null,connected=false,ctl={spd:null,inc:null,req:null};
+const r1=v=>Math.round(v*10)/10, r2=v=>Math.round(v*100)/100;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function num(v){v=String(v).trim().replace(',','.');if(v===''||isNaN(+v))return null;return +v}
+function fmtT(s){s=Math.max(0,Math.ceil(s-1e-6));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`}
+const fmtI=v=>Number.isInteger(r1(v))?String(r1(v)):r1(v).toFixed(1);
+const fmtMin=m=>m>=1&&Number.isInteger(m)?`${m} min`:fmtT(m*60);
+const hex=a=>[...a].map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function log(s){const e=$('#log');e.textContent+=new Date().toLocaleTimeString('ms-MY')+'  '+s+'\n';e.scrollTop=e.scrollHeight}
-$('#bLogCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#log').textContent)}catch(e){}};
-function parseTM(dv){
-  const f=dv.getUint16(0,true);let o=2;const r={};
-  if(!(f&1)){r.spd=dv.getUint16(o,true)/100;o+=2}
-  if(f&2)o+=2;
-  if(f&4){r.dist=dv.getUint8(o)|dv.getUint8(o+1)<<8|dv.getUint8(o+2)<<16;o+=3}
-  if(f&8){r.inc=dv.getInt16(o,true)/10;o+=4}
-  if(f&16)o+=4;if(f&32)o+=1;if(f&64)o+=1;
-  if(f&128){const k=dv.getUint16(o,true);if(k!==0xffff)r.kcal=k;o+=5}
-  if(f&256){const h=dv.getUint8(o);if(h>0)r.hr=h;o+=1}
-  return r;
-}
-function onTM(ev){
-  let r;try{r=parseTM(ev.target.value)}catch(e){return}
-  for(const k of ['spd','inc','dist','kcal'])if(r[k]!==undefined)live[k]=r[k];live.hr=r.hr;live.t=Date.now();
-  if(r.spd!=null)$('#lSpd').textContent=r.spd.toFixed(1);
-  if(r.inc!=null)$('#lInc').textContent=r.inc.toFixed(1);
-  showHr();if(r.kcal!=null)$('#lKc').textContent=r.kcal;
-  updateEqLive();
-}
-function onCP(ev){
-  const d=ev.target.value,op=d.getUint8(1),res=d.getUint8(2);
-  const nm={1:'berjaya',2:'tidak disokong',3:'parameter tidak sah',4:'gagal',5:'tidak dibenarkan'};
-  log('Treadmill balas arahan 0x'+op.toString(16)+': '+(nm[res]||res));
-  const ok=res===1;
-  if(op===0)ctl.req=ok;if(op===2)ctl.spd=ok;if(op===3)ctl.inc=ok;
-  if(run.on)updateCue();
-}
-let q=Promise.resolve();
-function send(bytes,label){
-  q=q.then(async()=>{if(!cp)return;
-    try{await cp.writeValueWithResponse(new Uint8Array(bytes));log('Hantar: '+label)}catch(e){log('RALAT '+label+': '+e.message)}
-    await sleep(200)});
-  return q;
-}
-const u16=n=>[n&255,(n>>8)&255];
-const sendSpd=v=>send([0x02,...u16(Math.round(clamp(v,1,12)*100))],'kelajuan '+v+' km/j');
-const sendInc=v=>{const n=Math.round(clamp(v,0,15)*10);return send([0x03,n&255,(n>>8)&255],'incline '+v+'%')};
+function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* ---------- urus peralatan ---------- */
-S.eq=S.eq||{};S.eq.tm=S.eq.tm||{};S.eq.hr=S.eq.hr||{};
-const HRS=0x180d,HRM=0x2a37,BATS=0x180f,BATC=0x2a19;
-let hrDev=null,hrConn=false,hrLive={v:0,t:0},hrBatt=null;
-const eqMsg={tm:'',hr:''};let eqConf=null;
-const hasBT=!!navigator.bluetooth;
-const eqName=k=>S.eq[k].nick||S.eq[k].name||(k==='tm'?'Treadmill':'Monitor nadi');
-const hrNow=()=>hrConn&&Date.now()-hrLive.t<5000?hrLive.v:0;
-const hrBest=fresh=>hrNow()||(fresh?(live.hr||0):0);
-function showHr(){const v=hrNow()||(connected&&live.hr)||0;$('#lHr').textContent=v?v:'-'}
-function updateChip(){
-  $('#conSt').textContent=hasBT?`Treadmill ${connected?'●':'○'} · Nadi ${hrConn?'●':'○'}`:'Pelayar tiada Web Bluetooth (guna Chrome Android)';
-}
-function updateEqLive(){
-  const a=$('#eqL_tm'),b=$('#eqL_hr');
-  if(a)a.textContent=connected&&live.spd!=null?`${live.spd.toFixed(1)} km/j · incline ${live.inc!=null?live.inc.toFixed(1):'-'}%`:'';
-  if(b)b.textContent=hrNow()?`${hrNow()} bpm`:'';
-}
-function renderEq(){
-  const ks=['tm','hr'];
-  $('#eqBox').innerHTML=ks.map(k=>{
-    const isT=k==='tm',c=isT?connected:hrConn,e=S.eq[k];
-    const title=isT?'Treadmill':'Monitor kadar nadi';
-    const ctlTxt=isT&&c?(cp?(ctl.spd===false||ctl.inc===false||ctl.req===false?'Kawalan automatik: ditolak treadmill':ctl.spd===true?'Kawalan automatik: berfungsi':'Kawalan automatik: belum diuji'):'Data sahaja (tiada kawalan)'):'';
-    const batt=!isT&&c&&hrBatt!=null?` · bateri ${hrBatt}%`:'';
-    const forgetLbl=eqConf===k?'Pasti lupakan?':'Lupakan peranti';
-    return `<div class="card eqc" data-k="${k}">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">${title}</b><span class="eqs ${c?'on':'off'}">${c?'● Bersambung':'○ Tidak bersambung'}</span></div>
-      <div class="chip" style="margin-top:4px">Peranti: ${e.name?esc(e.name):'belum dipasangkan'}${batt}</div>
-      <div id="eqL_${k}" style="font-size:18px;font-weight:600;margin-top:4px;min-height:22px"></div>
-      <div class="chip">${ctlTxt}</div>
-      <label style="display:block;margin-top:10px">Nama peralatan</label>
-      <input data-nick placeholder="${isT?'cth: Horizon 7.0 AT-04':'cth: Tali dada Polar'}" value="${esc(e.nick||'')}" maxlength="40">
-      <div class="row" style="margin-top:10px">
-        <button data-a="con" ${hasBT?'':'disabled'}>${c?'Tukar peranti':'Sambung'}</button>
-        ${c?'<button class="sec" data-a="dis">Putus</button>':''}
-        ${!c&&e.id?'<button class="sec" data-a="re">Sambung semula</button>':''}
-        ${e.id?`<button class="sec" data-a="fg">${forgetLbl}</button>`:''}
-      </div>
-      <div class="eqm">${esc(eqMsg[k])}</div>
-    </div>`}).join('');
-  updateEqLive();
-  $('#eqAuto').checked=!!S.eq.auto;
-  const can=hasBT&&!!navigator.bluetooth.getDevices;
-  $('#eqAuto').disabled=!can;
-  $('#eqAutoNote').textContent=can?'Hanya untuk peranti yang pernah dipasangkan dalam app ini.':'Pelayar ini tidak menyokong sambung semula automatik. Tekan Sambung setiap kali.';
-}
-const renderEqIf=()=>{if(!$('#vT').classList.contains('hide'))renderEq();renderProfEq()};
-function renderProfEq(){
-  const el=$('#pEq');if(!el)return;
-  el.innerHTML=['tm','hr'].map(k=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${k==='tm'?'Treadmill':'Monitor nadi'}: ${esc(eqName(k))}</span><span class="eqs ${(k==='tm'?connected:hrConn)?'on':'off'}">${(k==='tm'?connected:hrConn)?'●':'○'}</span></div>`).join('');
-}
-async function connectTM(d){
-  eqMsg.tm='';
-  try{
-    if(!d){log('Mencari treadmill...');d=await navigator.bluetooth.requestDevice({filters:[{services:[FTMS]}],optionalServices:[FTMS]})}
-    if(dev&&dev!==d&&dev.gatt.connected)dev.gatt.disconnect();
-    dev=d;
-    if(!d._tmL){d._tmL=1;d.addEventListener('gattserverdisconnected',()=>{connected=false;cp=null;log('Treadmill terputus');updateChip();renderEqIf();if(run.on)updateCue()})}
-    const srv=await d.gatt.connect(),svc=await srv.getPrimaryService(FTMS);
-    const td=await svc.getCharacteristic(TM_DATA);td.addEventListener('characteristicvaluechanged',onTM);await td.startNotifications();
-    cp=null;try{cp=await svc.getCharacteristic(CP);cp.addEventListener('characteristicvaluechanged',onCP);await cp.startIndications()}catch(e){cp=null;log('Tiada titik kawalan: '+e.message)}
-    connected=true;ctl={spd:null,inc:null,req:null};
-    S.eq.tm=Object.assign({},S.eq.tm,{id:d.id,name:d.name||'Treadmill'});save();
-    log('Treadmill bersambung: '+(d.name||''));
-  }catch(e){log('RALAT treadmill: '+e.message);eqMsg.tm=e.name==='NotFoundError'?'Tiada peranti dipilih.':e.message}
-  updateChip();renderEqIf();if(run.on)updateCue();
-}
-function onHR(ev){
-  const dv=ev.target.value,f=dv.getUint8(0),v=(f&1)?dv.getUint16(1,true):dv.getUint8(1);
-  if(v>0){hrLive={v,t:Date.now()};showHr();updateEqLive()}
-}
-async function connectHR(d){
-  eqMsg.hr='';
-  try{
-    if(!d){log('Mencari monitor nadi...');d=await navigator.bluetooth.requestDevice({filters:[{services:[HRS]}],optionalServices:[HRS,BATS]})}
-    if(hrDev&&hrDev!==d&&hrDev.gatt.connected)hrDev.gatt.disconnect();
-    hrDev=d;
-    if(!d._hrL){d._hrL=1;d.addEventListener('gattserverdisconnected',()=>{hrConn=false;hrBatt=null;log('Monitor nadi terputus');updateChip();renderEqIf();showHr()})}
-    const srv=await d.gatt.connect(),svc=await srv.getPrimaryService(HRS);
-    const ch=await svc.getCharacteristic(HRM);ch.addEventListener('characteristicvaluechanged',onHR);await ch.startNotifications();
-    hrBatt=null;try{const bs=await srv.getPrimaryService(BATS),bc=await bs.getCharacteristic(BATC);hrBatt=(await bc.readValue()).getUint8(0)}catch(e){}
-    hrConn=true;
-    S.eq.hr=Object.assign({},S.eq.hr,{id:d.id,name:d.name||'Monitor nadi'});save();
-    log('Monitor nadi bersambung: '+(d.name||''));
-  }catch(e){log('RALAT monitor nadi: '+e.message);eqMsg.hr=e.name==='NotFoundError'?'Tiada peranti dipilih.':e.message}
-  updateChip();renderEqIf();
-}
-async function reconnect(k){
-  eqMsg[k]='';
-  try{
-    if(!navigator.bluetooth.getDevices){eqMsg[k]='Pelayar tidak menyokong sambung semula. Tekan Sambung dan pilih peranti.';renderEqIf();return}
-    const d=(await navigator.bluetooth.getDevices()).find(x=>x.id===S.eq[k].id);
-    if(!d){eqMsg[k]='Peranti tersimpan tidak dijumpai. Tekan Sambung dan pilih semula.';renderEqIf();return}
-    await (k==='tm'?connectTM(d):connectHR(d));
-  }catch(e){eqMsg[k]=e.message;renderEqIf()}
-}
-async function forgetEq(k){
-  try{const d=k==='tm'?dev:hrDev;if(d){if(d.gatt.connected)d.gatt.disconnect();if(d.forget)await d.forget()}}catch(e){}
-  if(k==='tm'){dev=null;connected=false;cp=null}else{hrDev=null;hrConn=false;hrBatt=null}
-  S.eq[k]={};save();eqConf=null;updateChip();renderEqIf();
-}
-$('#eqBox').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const k=b.closest('.eqc').dataset.k,a=b.dataset.a;
-  if(a!=='fg')eqConf=null;
-  if(a==='con')(k==='tm'?connectTM():connectHR());
-  else if(a==='dis'){const d=k==='tm'?dev:hrDev;if(d&&d.gatt.connected)d.gatt.disconnect()}
-  else if(a==='re')reconnect(k);
-  else if(a==='fg'){if(eqConf===k)forgetEq(k);else{eqConf=k;renderEq();setTimeout(()=>{if(eqConf===k){eqConf=null;renderEqIf()}},3000)}}
-});
-$('#eqBox').addEventListener('input',e=>{if(!e.target.matches('[data-nick]'))return;const k=e.target.closest('.eqc').dataset.k;S.eq[k].nick=e.target.value;save();renderProfEq()});
-$('#eqAuto').onchange=e=>{S.eq.auto=e.target.checked;save()};
-$('#bGear').onclick=()=>show('T');
-$('#tBack').onclick=()=>show(lastV);
-$('#pEqBtn').onclick=()=>show('T');
-updateChip();renderProfEq();
-if(S.eq.auto&&hasBT&&navigator.bluetooth.getDevices)setTimeout(async()=>{if(S.eq.tm.id)await reconnect('tm');if(S.eq.hr.id)await reconnect('hr')},600);
+/* ============================== STATE ============================== */
+const DEF={uname:'',weight:70,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,voice:false};
+let S=Object.assign({},DEF,LS.get('tm.settings',{}));
+const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
+function samplePrograms(){return[
+  {id:uid(),name:'Jalan Pantas 30 min',segs:mkSegs([[5,4.5,1],[5,5.5,2],[5,6,3],[5,6,4],[5,5.5,2],[5,4.5,0]])},
+  {id:uid(),name:'Interval Lari 25 min',segs:mkSegs([[5,5,1],[2,9,1],[2,5.5,1],[2,9.5,1],[2,5.5,1],[2,10,1],[2,5.5,1],[2,10,1],[6,5,0]])},
+  {id:uid(),name:'Bukit 35 min',segs:mkSegs([[5,5,1],[4,5.5,4],[4,5.5,7],[4,5.5,10],[4,5.5,12],[4,5.5,8],[5,5,4],[5,4.5,0]])}
+]}
+function validProg(p){return p&&typeof p.name==='string'&&Array.isArray(p.segs)&&p.segs.length&&p.segs.every(s=>s&&+s.min>0&&+s.speed>=0&&isFinite(+s.incl))}
+let P=LS.get('tm.programs',null);
+if(!Array.isArray(P)||!P.length||!P.every(validProg)){P=samplePrograms();LS.set('tm.programs',P)}
+P.forEach(p=>{p.id=p.id||uid();p.segs.forEach(s=>{s.id=s.id||uid();s.min=+s.min;s.speed=+s.speed;s.incl=+s.incl})});
+let curPid=LS.get('tm.cur',P[0].id); if(!P.find(p=>p.id===curPid))curPid=P[0].id;
+let editPid=null, view='prog', run=null, tickT=null;
+let saveT=null; function saveProgs(now){clearTimeout(saveT);if(now)LS.set('tm.programs',P);else saveT=setTimeout(()=>LS.set('tm.programs',P),300)}
+const curProg=()=>P.find(p=>p.id===curPid)||P[0];
+const speedLim=()=>({min:Math.max(0.5,TM.spdRange?TM.spdRange.min:0.5),max:Math.min(S.maxSpeed,TM.spdRange&&TM.spdRange.max>1?TM.spdRange.max:99)});
+const inclLim=()=>({min:Math.max(0,TM.incRange?TM.incRange.min:0),max:Math.min(S.maxIncline,TM.incRange&&TM.incRange.max>0?TM.incRange.max:99)});
 
-/* ---------- bunyi ---------- */
-let ac=null,wl=null;
-function beep(n=1,f=880){
-  try{ac=ac||new AudioContext();ac.resume();for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+k*.25;o.start(t);o.stop(t+.15)}}catch(e){}
-  try{navigator.vibrate&&navigator.vibrate(n>1?[150,100,150]:200)}catch(e){}
-}
+/* ============================== CALC ============================== */
+function kcalMin(kmh,grade,kg){ // ACSM, kcal/min
+  if(kmh<0.5)return 0;const m=kmh*1000/60,g=Math.max(0,grade)/100;
+  const vo2=kmh<=7?3.5+0.1*m+1.8*m*g:3.5+0.2*m+0.9*m*g;return vo2*kg/1000*5}
+function progStats(p){let sec=0,dist=0,kcal=0;for(const s of p.segs){sec+=s.min*60;dist+=s.speed*s.min/60;kcal+=kcalMin(s.speed,s.incl,S.weight)*s.min}return{sec,dist,kcal:Math.round(kcal),avg:sec?dist/(sec/3600):0}}
+function statsHTML(p){const t=progStats(p);return `<span><b>${fmtT(t.sec)}</b> masa</span><span><b>${t.dist.toFixed(2)}</b> km</span><span><b>~${t.kcal}</b> kcal</span><span><b>${t.avg.toFixed(1)}</b> km/j purata</span><span><b>${p.segs.length}</b> segmen</span>`}
+function inclColor(v){if(v<=0)return '#8a7767';const t=clamp(v/(S.maxIncline||15),0,1);return `hsl(${(46-44*t).toFixed(0)},95%,${(63-13*t).toFixed(0)}%)`}
+function legendHTML(){const st=[0.01,.25,.5,.75,1].map(t=>inclColor(t*S.maxIncline)).join(',');return `<span>Warna = tanjakan</span><span>0%</span><i style="background:linear-gradient(90deg,#8a7767 0 8%,${st})"></i><span>${S.maxIncline}%</span>`}
+function chartHTML(segs,o={}){
+  const mx=Math.max(6,...segs.map(s=>s.speed));const tot=segs.reduce((a,s)=>a+s.min,0)||1;
+  return segs.map((s,i)=>`<div class="bar" style="flex:${s.min} 1 0"><div class="fill" style="height:${clamp(s.speed/mx*100,4,100)}%;background:${inclColor(s.incl)}">${o.labels&&s.min/tot>.06?`<em>${s.speed.toFixed(1)}</em>`:''}</div></div>`).join('')+(o.pos?'<div class="pos"></div>':'')}
 
-/* ---------- jalankan program ---------- */
-const run={on:false,paused:false,eb:0,t0:0,idx:-1,timer:null};
-const elapsed=()=>run.paused?run.eb:run.eb+(Date.now()-run.t0)/1000;
-function cumStart(p,i){let a=0;for(let k=0;k<i;k++)a+=p.segs[k].dur;return a}
-function updateCue(){
-  const c=$('#cue');if(!run.on){c.classList.add('hide');return}
-  const p=P(),s=p.segs[Math.max(run.idx,0)];c.classList.remove('hide');
-  let t;
-  if(!connected||!cp){t='Mod isyarat: treadmill tidak dikawal app. Tukar sendiri ke <b>'+s.spd.toFixed(1)+' km/j</b> dan <b>incline '+s.inc+'%</b> bila ada bunyi.';c.className='cue bad'}
-  else if(ctl.spd===false||ctl.inc===false||ctl.req===false){t='Treadmill tidak menerima kawalan (kelajuan: '+(ctl.spd===false?'ditolak':'ok')+', incline: '+(ctl.inc===false?'ditolak':'ok')+'). Tukar sendiri ke <b>'+s.spd.toFixed(1)+' km/j</b> dan <b>incline '+s.inc+'%</b>.';c.className='cue bad'}
-  else{t='Kawalan automatik aktif. Jika treadmill tidak berubah, tukar sendiri ke <b>'+s.spd.toFixed(1)+' km/j</b> / <b>'+s.inc+'%</b>.';c.className='cue'}
-  c.innerHTML=t;
+/* ============================== AUDIO / HAPTIC / VOICE ============================== */
+let AC=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function beep(f=880,d=.15,v=.35,delay=0){if(!S.sound)return;const a=audio();if(!a)return;try{const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const SND={
+  tick:()=>beep(700,.12),
+  change:()=>{beep(880,.18);beep(1320,.3,.4,.2)},
+  guide:()=>{beep(1050,.16);beep(1050,.16,.35,.24);beep(1480,.4,.45,.48)},
+  lost:()=>{beep(320,.3);beep(220,.45,.4,.35)},
+  ok:()=>{beep(990,.12);beep(1480,.18,.3,.14)},
+  done:()=>{[0,.22,.44,.66].forEach((d,i)=>beep(660+i*220,.25,.4,d))}
+};
+function buzz(p){if(S.vibrate&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ms-MY';const v=speechSynthesis.getVoices().find(v=>/^ms/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const sayNum=v=>fmtI(v).replace('.',' perpuluhan ');
+
+/* ============================== WAKE LOCK ============================== */
+let WL=null;
+async function wakeOn(){if(!('wakeLock' in navigator)||WL)return;try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){}}
+function wakeOff(){try{WL&&WL.release()}catch(e){}WL=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(run)wakeOn()}else if(run)saveRun()});
+window.addEventListener('beforeunload',e=>{if(run){saveRun();e.preventDefault();e.returnValue=''}});
+
+/* ============================== UI HELPERS ============================== */
+function toast(msg,type='',act){const w=$('#toasts'),d=document.createElement('div');d.className='toast '+type;d.innerHTML=`<span>${esc(msg)}</span>`;
+  if(act){const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{act.fn();d.remove()};d.appendChild(b)}
+  w.appendChild(d);const life=act?6000:4200;setTimeout(()=>d.classList.add('out'),life);setTimeout(()=>d.remove(),life+450);while(w.children.length>3)w.firstChild.remove()}
+let modalDone=null;
+function ask(title,body,ok='OK',cancel='Batal',danger=false){if(modalDone)modalDone(false);return new Promise(res=>{
+  $('#mTitle').textContent=title;$('#mBody').innerHTML=body;const bo=$('#mOk'),bc=$('#mCancel');
+  bo.textContent=ok;bo.className='btn '+(danger?'dangerf':'acc');bc.textContent=cancel||'';bc.hidden=!cancel;$('#modal').hidden=false;
+  modalDone=v=>{$('#modal').hidden=true;modalDone=null;res(v)};bo.onclick=()=>modalDone&&modalDone(true);bc.onclick=()=>modalDone&&modalDone(false)})}
+let flashT=null;
+function flash(top,main,sub,guide){const f=$('#flash');f.innerHTML=`<small>${esc(top)}</small><b>${esc(main)}</b>${sub?`<span>${esc(sub)}</span>`:''}`;f.className='flash'+(guide?' guide':'');f.hidden=false;clearTimeout(flashT);flashT=setTimeout(()=>f.hidden=true,guide?7000:3500)}
+$('#flash').onclick=()=>$('#flash').hidden=true;
+
+/* ============================== NAV ============================== */
+function show(v){view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===v));
+  if(v==='prog'){editPid&&P.find(p=>p.id===editPid)?renderEditor():closeEditor()}
+  if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
+  if(v==='set'){renderConn();renderDiag()}
+  if(v==='hist'){actId&&H.find(a=>a.id===actId)?openActivity(actId):closeActivity()}
+  document.body.classList.toggle('wide',v==='hist');
+  window.scrollTo(0,0)}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('#chipTM').onclick=$('#chipHR').onclick=()=>show('set');
+
+/* ============================== PROGRAM LIST / EDITOR ============================== */
+function renderProgList(){
+  $('#progList').innerHTML=P.map(p=>{const t=progStats(p);return `<div class="pcard${p.id===curPid?' sel':''}" data-id="${p.id}" role="button" tabindex="0">
+    <div class="ptop"><div><b>${esc(p.name)}</b><span class="mut small">${fmtT(t.sec)} · ${t.dist.toFixed(1)} km · ${p.segs.length} segmen</span></div>
+    <button class="play" data-run="${p.id}" aria-label="Larian">▶</button></div>
+    <div class="chart mini">${chartHTML(p.segs)}</div></div>`}).join('')}
+$('#progList').addEventListener('click',e=>{const r=e.target.closest('[data-run]');if(r){selectProg(r.dataset.run);show('run');return}
+  const c=e.target.closest('.pcard');if(c)openEditor(c.dataset.id)});
+function selectProg(id){curPid=id;LS.set('tm.cur',id)}
+$('#progNew').onclick=()=>{const p={id:uid(),name:'Program baru '+(P.length+1),segs:mkSegs([[5,4.5,1],[20,6,2],[5,4.5,0]])};P.push(p);saveProgs(1);openEditor(p.id);setTimeout(()=>{$('#edName').focus();$('#edName').select()},50)};
+const edProg=()=>P.find(p=>p.id===editPid);
+function openEditor(id){editPid=id;selectProg(id);$('#progListWrap').hidden=true;$('#editor').hidden=false;renderEditor();window.scrollTo(0,0)}
+function closeEditor(){editPid=null;$('#editor').hidden=true;$('#progListWrap').hidden=false;renderProgList()}
+function renderEditor(){const p=edProg();if(!p)return closeEditor();$('#edName').value=p.name;renderSegList();renderEdChart();$('#edLegend').innerHTML=legendHTML()}
+function renderEdChart(){const p=edProg();$('#edChart').innerHTML=chartHTML(p.segs,{labels:1});$('#edStats').innerHTML=statsHTML(p)}
+function renderSegList(){const p=edProg();$('#segList').innerHTML=p.segs.map((s,i)=>`<div class="seg" data-id="${s.id}" style="--c:${inclColor(s.incl)}">
+  <span class="handle" title="Seret untuk susun">⋮⋮</span><span class="num">${i+1}</span>
+  <input data-k="min" inputmode="decimal" enterkeyhint="next" value="${s.min}" aria-label="Minit segmen ${i+1}">
+  <input data-k="speed" inputmode="decimal" enterkeyhint="next" value="${s.speed}" aria-label="Laju segmen ${i+1}">
+  <input data-k="incl" inputmode="decimal" enterkeyhint="next" value="${s.incl}" aria-label="Tanjakan segmen ${i+1}">
+  <button class="ico" data-a="dup" title="Duplikasi segmen" aria-label="Duplikasi segmen ${i+1}">⧉</button>
+  <button class="ico del" data-a="del" title="Padam segmen" aria-label="Padam segmen ${i+1}">✕</button></div>`).join('')}
+function normSeg(k,v){if(k==='min')return clamp(r2(v),0.1,600);if(k==='speed')return clamp(r1(v),0.5,S.maxSpeed);return clamp(r1(v),0,S.maxIncline)}
+$('#edName').addEventListener('input',e=>{const p=edProg();if(p){p.name=e.target.value.slice(0,60)||'Tanpa nama';saveProgs()}});
+const segOf=el=>{const row=el.closest('.seg');const p=edProg();return row&&p?{row,p,s:p.segs.find(x=>x.id===row.dataset.id)}:{}};
+$('#segList').addEventListener('input',e=>{const inp=e.target.closest('input');if(!inp)return;const{row,s}=segOf(inp);if(!s)return;const v=num(inp.value);if(v==null)return;
+  s[inp.dataset.k]=normSeg(inp.dataset.k,v);if(inp.dataset.k==='incl')row.style.setProperty('--c',inclColor(s.incl));renderEdChart();saveProgs()});
+$('#segList').addEventListener('change',e=>{const inp=e.target.closest('input');if(!inp)return;const{s}=segOf(inp);if(!s)return;inp.value=s[inp.dataset.k];saveProgs(1)});
+$('#segList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{p,s}=segOf(b);if(!s)return;const i=p.segs.indexOf(s);
+  if(b.dataset.a==='dup'){p.segs.splice(i+1,0,{...s,id:uid()});buzz(15)}
+  else{if(p.segs.length<=1){toast('Program perlu sekurang-kurangnya satu segmen','warn');return}
+    p.segs.splice(i,1);toast(`Segmen ${i+1} dipadam`,'',{label:'Buat asal',fn:()=>{const q=P.find(x=>x.id===p.id);if(q){q.segs.splice(i,0,s);saveProgs(1);if(editPid===q.id){renderSegList();renderEdChart()}}}})}
+  saveProgs(1);renderSegList();renderEdChart()});
+$('#segAdd').onclick=()=>{const p=edProg();const l=p.segs[p.segs.length-1]||{min:5,speed:5,incl:1};p.segs.push({id:uid(),min:l.min,speed:l.speed,incl:l.incl});saveProgs(1);renderSegList();renderEdChart();
+  const rows=$$('#segList .seg');const last=rows[rows.length-1];last.scrollIntoView({behavior:'smooth',block:'center'})};
+$('#edBack').onclick=closeEditor;
+$('#edRun').onclick=()=>{selectProg(editPid);show('run')};
+$('#edDup').onclick=()=>{const p=edProg();const c={id:uid(),name:p.name+' (salinan)',segs:p.segs.map(s=>({...s,id:uid()}))};P.splice(P.indexOf(p)+1,0,c);saveProgs(1);openEditor(c.id);toast('Program diduplikasi','ok')};
+$('#edDel').onclick=async()=>{const p=edProg();if(!await ask('Padam program?',`<p>“${esc(p.name)}” akan dipadam terus.</p>`,'Padam','Batal',true))return;
+  P.splice(P.indexOf(p),1);if(!P.length)P.push({id:uid(),name:'Program baru',segs:mkSegs([[5,4.5,1],[20,6,2],[5,4.5,0]])});
+  if(curPid===p.id)selectProg(P[0].id);saveProgs(1);closeEditor();toast('Program dipadam')};
+
+/* --- drag reorder (pointer events, works with touch) --- */
+let drag=null;
+$('#segList').addEventListener('pointerdown',e=>{const h=e.target.closest('.handle');if(!h)return;e.preventDefault();const row=h.closest('.seg');
+  try{h.setPointerCapture(e.pointerId)}catch(_){}drag={row,pid:e.pointerId,y:e.clientY,raf:0};row.classList.add('dragging');buzz(20);
+  const loop=()=>{if(!drag)return;const y=drag.y;if(y<110)window.scrollBy(0,-9);else if(y>innerHeight-130)window.scrollBy(0,9);dragPlace();drag.raf=requestAnimationFrame(loop)};drag.raf=requestAnimationFrame(loop)});
+function dragPlace(){const list=$('#segList'),y=drag.y;let before=null;for(const r of list.children){if(r===drag.row)continue;const b=r.getBoundingClientRect();if(y<b.top+b.height/2){before=r;break}}
+  if(before!==drag.row.nextElementSibling&&before!==drag.row){list.insertBefore(drag.row,before);buzz(8)}}
+$('#segList').addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.pid){drag.y=e.clientY;e.preventDefault();dragPlace()}});
+function dragEnd(e){if(!drag||e.pointerId!==drag.pid)return;cancelAnimationFrame(drag.raf);if(e.type==='pointerup'){drag.y=e.clientY;dragPlace()}drag.row.classList.remove('dragging');drag=null;
+  const p=edProg();const order=$$('#segList .seg').map(r=>r.dataset.id);p.segs.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));saveProgs(1);renderSegList();renderEdChart()}
+$('#segList').addEventListener('pointerup',dragEnd);$('#segList').addEventListener('pointercancel',dragEnd);
+
+/* ============================== BLUETOOTH: COMMON ============================== */
+const hasBT=()=>!!(navigator.bluetooth&&window.isSecureContext);
+const OPT_SVCS=[0x1826,0x180a,0x180f,0x180d,0x1814,0x1816,0x1818];
+const LST=new WeakSet();
+const shortU=u=>{const m=/^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/i.exec(u);return m?'0x'+m[1].toUpperCase():u};
+const GN={'0x180A':'Device Information','0x180F':'Battery','0x180D':'Heart Rate','0x1814':'Running Speed & Cadence','0x1816':'Cycling Speed & Cadence','0x1818':'Cycling Power','0x1826':'Fitness Machine (FTMS)',
+ '0x2A19':'Battery Level','0x2A24':'Model Number','0x2A25':'Serial Number','0x2A26':'Firmware Revision','0x2A27':'Hardware Revision','0x2A28':'Software Revision','0x2A29':'Manufacturer Name','0x2A23':'System ID','0x2A50':'PnP ID',
+ '0x2A37':'Heart Rate Measurement','0x2A38':'Body Sensor Location','0x2ACC':'Fitness Machine Feature','0x2ACD':'Treadmill Data','0x2ACE':'Cross Trainer Data','0x2AD1':'Rower Data','0x2AD2':'Indoor Bike Data','0x2AD3':'Training Status',
+ '0x2AD4':'Supported Speed Range','0x2AD5':'Supported Inclination Range','0x2AD6':'Supported Resistance Range','0x2AD8':'Supported Power Range','0x2AD9':'Fitness Machine Control Point','0x2ADA':'Fitness Machine Status','0x2A53':'RSC Measurement','0x2A54':'RSC Feature'};
+const gname=u=>GN[shortU(u)]||'';
+function btErr(e){const m=(e&&e.message)||String(e);if(/cancel/i.test(m))return null;if(/Bluetooth adapter not available|adapter/i.test(m))return 'Bluetooth telefon dimatikan.';if(/permission|denied/i.test(m))return 'Kebenaran Bluetooth ditolak.';return m}
+
+/* ============================== TREADMILL (FTMS) ============================== */
+const TM={dev:null,state:'off',ctrl:'unknown',ctrlWhy:'',cp:null,td:null,busy:false,userOff:false,retry:0,retryT:null,pending:null,q:Promise.resolve(),
+  feat:null,spdRange:null,incRange:null,canSpd:null,canInc:null,spd:null,spdAt:0,inc:null,incAt:0,dist:null,kcal:null,hr:null,hrAt:0,el:null,raw:'',flags:0,dataAt:0};
+const CPR={1:'Berjaya',2:'Op code tidak disokong',3:'Parameter tidak sah',4:'Operasi gagal',5:'Kawalan tidak dibenarkan','-1':'Tiada jawapan (tamat masa)','-2':'Sambungan terputus','-3':'Control Point tiada','-4':'Tulis gagal'};
+const cpText=r=>(CPR[r.code]||('Kod '+r.code))+(r.err?` (${r.err})`:'');
+const FMS={1:'Reset',2:'Dihentikan/dijeda',3:'Dihentikan oleh kunci keselamatan',4:'Dimulakan/disambung',5:'Sasaran laju berubah',6:'Sasaran tanjakan berubah',0xFF:'Kebenaran kawalan hilang'};
+function setTM(st){TM.state=st;renderConn()}
+async function connectTM(all){
+  if(!hasBT())return toast('Web Bluetooth tidak tersedia di pelayar ini','bad');
+  try{
+    const dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:OPT_SVCS}:
+      {filters:[{services:[0x1826]},{namePrefix:'Horizon'},{namePrefix:'HORIZON'},{namePrefix:'Johnson'},{namePrefix:'JHT'}],optionalServices:OPT_SVCS});
+    await adoptTM(dev);
+  }catch(e){const m=btErr(e);if(m)toast('Gagal sambung treadmill: '+m,'bad');if(TM.state==='connecting')setTM('off')}
 }
-async function applySeg(i,quiet){
-  const s=P().segs[i];
-  if(!quiet)beep(i===0?1:2);
-  if(connected&&cp){await sendSpd(s.spd);await sendInc(s.inc)}
-  updateCue();
+async function adoptTM(dev){
+  if(TM.dev&&TM.dev!==dev)disconnectTM(true);
+  TM.dev=dev;TM.userOff=false;clearTimeout(TM.retryT);TM.retry=0;
+  if(!dev._tmL){dev.addEventListener('gattserverdisconnected',onTMLost);dev._tmL=1}
+  try{await setupTM();toast('Treadmill bersambung: '+(dev.name||'peranti'),'ok')}
+  catch(e){TM.userOff=true;try{dev.gatt.disconnect()}catch(_){}setTM('off');throw e}
 }
+async function setupTM(){
+  if(TM.busy)throw new Error('Sedang menyambung');TM.busy=true;
+  try{
+    setTM('connecting');
+    const srv=await withTimeout(TM.dev.gatt.connect(),15000,'Tamat masa menyambung');
+    TM.td=TM.cp=null;TM.ctrl='unknown';TM.canSpd=TM.canInc=null;
+    let svc;try{svc=await srv.getPrimaryService(0x1826)}catch(e){throw new Error('Peranti ini tiada service FTMS (0x1826). Guna Diagnostik untuk lihat apa yang ada.')}
+    try{const c=await svc.getCharacteristic(0x2acd);if(!LST.has(c)){c.addEventListener('characteristicvaluechanged',onTD);LST.add(c)}await c.startNotifications();TM.td=c}catch(e){dlog('Treadmill Data (0x2ACD) tiada/gagal: '+e.message)}
+    try{const c=await svc.getCharacteristic(0x2ad9);if(!LST.has(c)){c.addEventListener('characteristicvaluechanged',onCP);LST.add(c)}await c.startNotifications();TM.cp=c}catch(e){TM.cp=null;TM.ctrl='none';TM.ctrlWhy='Control Point tiada';dlog('Control Point (0x2AD9) tiada/gagal: '+e.message)}
+    try{const c=await svc.getCharacteristic(0x2ada);if(!LST.has(c)){c.addEventListener('characteristicvaluechanged',onFMStatus);LST.add(c)}await c.startNotifications()}catch(e){}
+    await readFtmsInfo(svc);
+    TM.retry=0;setTM('on');
+    if(run&&S.mode==='auto'&&TM.cp){if(await ensureControl()){if(!run.paused)await cpSend([0x07]);run.sentSpd=run.sentInc=null;applyTargets()}}
+  }finally{TM.busy=false}
+}
+async function readFtmsInfo(svc){
+  try{const dv=await (await svc.getCharacteristic(0x2acc)).readValue();TM.feat={m:dv.getUint32(0,true),t:dv.byteLength>=8?dv.getUint32(4,true):0}}catch(e){}
+  try{const dv=await (await svc.getCharacteristic(0x2ad4)).readValue();TM.spdRange={min:dv.getUint16(0,true)/100,max:dv.getUint16(2,true)/100,inc:dv.getUint16(4,true)/100}}catch(e){}
+  try{const dv=await (await svc.getCharacteristic(0x2ad5)).readValue();TM.incRange={min:dv.getInt16(0,true)/10,max:dv.getInt16(2,true)/10,inc:dv.getUint16(4,true)/10}}catch(e){}
+}
+function disconnectTM(silent){TM.userOff=true;clearTimeout(TM.retryT);try{TM.dev&&TM.dev.gatt.connected&&TM.dev.gatt.disconnect()}catch(e){}TM.td=TM.cp=null;TM.ctrl='unknown';setTM('off');if(!silent)toast('Treadmill diputuskan')}
+function onTMLost(e){
+  if(e&&e.target!==TM.dev)return;
+  TM.td=TM.cp=null;TM.ctrl='unknown';if(TM.pending){const p=TM.pending;TM.pending=null;clearTimeout(p.t);p.res({op:p.op,code:-2})}
+  if(TM.userOff||TM.busy){if(TM.userOff)setTM('off');return}
+  setTM('lost');dlog('Sambungan treadmill terputus');SND.lost();buzz([400,150,400]);
+  toast(run?'Treadmill terputus! Larian diteruskan dalam mod panduan. Cuba sambung semula…':'Sambungan treadmill terputus. Cuba sambung semula…','bad');
+  scheduleTMRetry();
+}
+function scheduleTMRetry(){
+  clearTimeout(TM.retryT);const max=run?40:6;
+  if(TM.retry>=max){setTM('off');toast('Gagal sambung semula treadmill. Tekan “Sambung” untuk cuba lagi.','bad');return}
+  const delay=Math.min(15000,1000*2**TM.retry);TM.retry++;renderConn();
+  TM.retryT=setTimeout(async()=>{if(TM.userOff||!TM.dev)return;
+    try{await setupTM();SND.ok();toast('Treadmill disambung semula ✓','ok');dlog('Disambung semula')}
+    catch(e){dlog('Cubaan sambung semula #'+TM.retry+' gagal: '+e.message);if(!TM.userOff){setTM('lost');scheduleTMRetry()}}},delay);
+}
+function parseTD(dv){
+  let o=0;const f=dv.getUint16(0,true);o=2;const r={flags:f},has=b=>(f>>b)&1,ok=n=>o+n<=dv.byteLength;
+  if(!has(0)&&ok(2)){r.speed=dv.getUint16(o,true)/100;o+=2}
+  if(has(1)&&ok(2)){r.avgSpeed=dv.getUint16(o,true)/100;o+=2}
+  if(has(2)&&ok(3)){r.dist=dv.getUint16(o,true)+(dv.getUint8(o+2)<<16);o+=3}
+  if(has(3)&&ok(4)){const v=dv.getInt16(o,true);if(v!==0x7fff)r.incl=v/10;o+=4}
+  if(has(4)&&ok(4)){r.elev=dv.getUint16(o,true)/10;o+=4}
+  if(has(5)&&ok(1)){r.pace=dv.getUint8(o)/10;o+=1}
+  if(has(6)&&ok(1)){o+=1}
+  if(has(7)&&ok(5)){const k=dv.getUint16(o,true);if(k!==0xffff)r.kcal=k;o+=5}
+  if(has(8)&&ok(1)){r.hr=dv.getUint8(o);o+=1}
+  if(has(9)&&ok(1)){r.met=dv.getUint8(o)/10;o+=1}
+  if(has(10)&&ok(2)){r.elapsed=dv.getUint16(o,true);o+=2}
+  if(has(11)&&ok(2)){r.remain=dv.getUint16(o,true);o+=2}
+  if(has(12)&&ok(4)){r.power=dv.getInt16(o+2,true);o+=4}
+  return r}
+let liveT=0;
+function onTD(e){const dv=e.target.value,r=parseTD(dv),now=Date.now();
+  TM.raw=hex(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength));TM.flags=r.flags;TM.dataAt=now;TM.lastParsed=r;
+  if(r.speed!=null){TM.spd=r.speed;TM.spdAt=now}
+  if(r.incl!=null){TM.inc=r.incl;TM.incAt=now}
+  if(r.dist!=null)TM.dist=r.dist;if(r.kcal!=null)TM.kcal=r.kcal;if(r.elapsed!=null)TM.el=r.elapsed;
+  if(r.hr){TM.hr=r.hr;TM.hrAt=now}
+  if(view==='set'&&now-liveT>300){liveT=now;renderLive()}}
+function onCP(e){const dv=e.target.value;if(dv.byteLength>=3&&dv.getUint8(0)===0x80){const op=dv.getUint8(1),code=dv.getUint8(2);
+  if(TM.pending&&TM.pending.op===op){const p=TM.pending;TM.pending=null;clearTimeout(p.t);p.res({op,code})}}}
+function onFMStatus(e){const dv=e.target.value;if(!dv.byteLength)return;const op=dv.getUint8(0);const extra=dv.byteLength>1?' ['+hex(new Uint8Array(dv.buffer,dv.byteOffset+1,dv.byteLength-1))+']':'';
+  dlog('Status mesin: '+(FMS[op]||'0x'+op.toString(16))+extra);
+  if(!run)return;
+  if((op===2||op===3)&&!run.paused){pauseRun(true);toast(op===3?'Kunci keselamatan treadmill tertanggal — larian dijeda':'Treadmill dihentikan di mesin — larian dijeda','warn')}
+  else if(op===4&&run.paused){resumeRun(true)}
+  else if(op===0xFF){TM.ctrl='denied';TM.ctrlWhy='kebenaran kawalan hilang';renderConn();toast('Kawalan treadmill hilang — mod panduan','warn')}}
+async function cpDo(bytes,timeout){
+  if(!TM.cp)return{op:bytes[0],code:-3};
+  let p;const resP=new Promise(res=>{p={op:bytes[0],res}});
+  p.t=setTimeout(()=>{if(TM.pending===p){TM.pending=null;p.res({op:p.op,code:-1})}},timeout);TM.pending=p;
+  try{const v=new Uint8Array(bytes);if(TM.cp.writeValueWithResponse)await TM.cp.writeValueWithResponse(v);else await TM.cp.writeValue(v)}
+  catch(err){clearTimeout(p.t);if(TM.pending===p)TM.pending=null;return{op:p.op,code:-4,err:err.message}}
+  return resP}
+function cpSend(bytes,timeout=4000){const go=()=>cpDo(bytes,timeout);const job=TM.q.then(go,go);TM.q=job.catch(()=>{});return job}
+const u16=v=>[v&255,(v>>8)&255], i16=v=>u16(v<0?v+65536:v);
+const controlling=()=>S.mode==='auto'&&TM.state==='on'&&TM.ctrl==='ok';
+async function ensureControl(){
+  if(TM.state!=='on')return false;if(!TM.cp){TM.ctrl='none';renderConn();return false}
+  if(TM.ctrl==='ok')return true;
+  const r=await cpSend([0x00]);dlog('Minta kawalan → '+cpText(r));
+  if(r.code===1){TM.ctrl='ok';renderConn();return true}
+  TM.ctrl='denied';TM.ctrlWhy=cpText(r);renderConn();toast('Treadmill tidak benarkan kawalan ('+cpText(r)+'). Mod panduan digunakan.','warn');return false}
+function fallbackGuide(why){TM.ctrl='denied';TM.ctrlWhy=why;renderConn();toast('Kawalan gagal ('+why+') — tukar ke mod panduan. Laras sendiri di treadmill.','warn');
+  if(run){SND.guide();buzz([250,120,250]);flash('Mod panduan','Laras sendiri: '+tgtSpeed().toFixed(1)+' km/j · '+fmtI(tgtIncl())+'%','Treadmill tidak menerima arahan',true)}}
+
+/* ============================== HEART RATE ============================== */
+const HR={dev:null,state:'off',bpm:null,at:0,userOff:false,retry:0,retryT:null,busy:false};
+function setHR(st){HR.state=st;renderConn()}
+async function connectHR(){
+  if(!hasBT())return toast('Web Bluetooth tidak tersedia di pelayar ini','bad');
+  try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:[0x180d]}]});
+    if(HR.dev&&HR.dev!==dev)disconnectHR(true);HR.dev=dev;HR.userOff=false;HR.retry=0;
+    if(!dev._hrL){dev.addEventListener('gattserverdisconnected',onHRLost);dev._hrL=1}
+    await setupHR();toast('Monitor nadi bersambung','ok')}
+  catch(e){const m=btErr(e);if(m)toast('Gagal sambung monitor nadi: '+m,'bad');if(HR.state==='connecting')setHR('off')}}
+async function setupHR(){if(HR.busy)return;HR.busy=true;try{setHR('connecting');const srv=await withTimeout(HR.dev.gatt.connect(),15000,'Tamat masa');
+  const c=await (await srv.getPrimaryService(0x180d)).getCharacteristic(0x2a37);if(!LST.has(c)){c.addEventListener('characteristicvaluechanged',onHRM);LST.add(c)}
+  await c.startNotifications();HR.retry=0;setHR('on')}finally{HR.busy=false}}
+function onHRM(e){const dv=e.target.value;const f=dv.getUint8(0);HR.bpm=f&1?dv.getUint16(1,true):dv.getUint8(1);HR.at=Date.now();
+  if(view!=='run')$('#chipHR span').textContent=HR.bpm+' bpm'}
+function onHRLost(e){if(e&&e.target!==HR.dev)return;if(HR.userOff){setHR('off');return}setHR('lost');toast('Monitor nadi terputus. Cuba sambung semula…','warn');scheduleHRRetry()}
+function scheduleHRRetry(){clearTimeout(HR.retryT);if(HR.retry>=(run?40:6)){setHR('off');toast('Gagal sambung semula monitor nadi','bad');return}
+  const d=Math.min(15000,1000*2**HR.retry);HR.retry++;
+  HR.retryT=setTimeout(async()=>{if(HR.userOff||!HR.dev)return;try{await setupHR();toast('Monitor nadi disambung semula ✓','ok')}catch(e){if(!HR.userOff){setHR('lost');scheduleHRRetry()}}},d)}
+function disconnectHR(silent){HR.userOff=true;clearTimeout(HR.retryT);try{HR.dev&&HR.dev.gatt.connected&&HR.dev.gatt.disconnect()}catch(e){}setHR('off');if(!silent)toast('Monitor nadi diputuskan')}
+function curHR(){const n=Date.now();if(HR.state==='on'&&n-HR.at<5000)return HR.bpm;if(TM.state==='on'&&TM.hr&&n-TM.hrAt<5000)return TM.hr;return null}
+
+/* ============================== CONNECTION UI ============================== */
+function ctlLabel(){if(S.mode!=='auto')return 'mod panduan (tetapan)';return{unknown:'kawalan belum diuji',ok:'kawalan aktif',denied:'baca sahaja — '+(TM.ctrlWhy||'kawalan ditolak'),none:'baca sahaja — tiada Control Point'}[TM.ctrl]}
+function tmText(){switch(TM.state){case 'connecting':return 'Menyambung…';case 'lost':return `Terputus — cuba sambung semula (#${TM.retry})`;case 'on':return `${TM.dev&&TM.dev.name||'Treadmill'} · ${ctlLabel()}`;default:return 'Tidak bersambung'}}
+function hrText(){switch(HR.state){case 'connecting':return 'Menyambung…';case 'lost':return `Terputus — cuba sambung semula (#${HR.retry})`;case 'on':return `${HR.dev&&HR.dev.name||'Monitor'}${HR.bpm?' · '+HR.bpm+' bpm':''}`;default:return 'Tidak bersambung'}}
+const stCls=s=>({on:'on',connecting:'busy',lost:'lost'}[s]||'');
+function renderConn(){
+  const tc=stCls(TM.state),hc=stCls(HR.state);
+  $('#chipTM').className='chip '+tc;$('#chipTM span').textContent=TM.state==='on'?(controlling()?'Kawal':'Baca'):TM.state==='lost'?'Terputus':TM.state==='connecting'?'…':'Treadmill';
+  $('#chipHR').className='chip '+hc;$('#chipHR span').textContent=HR.state==='on'&&HR.bpm?HR.bpm+' bpm':HR.state==='lost'?'Terputus':'Nadi';
+  for(const p of ['i','s']){$('#'+p+'TM').textContent=tmText();$('#'+p+'TMd').className='dotc '+tc;$('#'+p+'HR').textContent=hrText();$('#'+p+'HRd').className='dotc '+hc}
+  $('#iTMbtn').textContent=TM.state==='on'||TM.state==='lost'?'Putus':'Sambung';$('#iHRbtn').textContent=HR.state==='on'||HR.state==='lost'?'Putus':'Sambung';
+  let m;
+  if(S.mode!=='auto')m='<b>Mod panduan</b> (dipilih dalam Tetapan): app bunyikan isyarat dan papar sasaran, anda laras sendiri di treadmill.';
+  else if(TM.state!=='on')m='<b>Mod panduan</b>: treadmill tidak bersambung. Anda masih boleh mula; app bunyikan isyarat setiap tukar segmen. Sambung treadmill untuk data sebenar / kawalan automatik.';
+  else if(TM.ctrl==='ok'||TM.ctrl==='unknown')m='<b>Kawalan automatik</b>: app akan cuba tetapkan laju &amp; tanjakan treadmill. Jika ditolak, ia jatuh balik ke mod panduan.';
+  else m='<b>Mod panduan</b>: treadmill '+esc(ctlLabel())+'. Data laju/jarak dibaca dari treadmill; anda laras sendiri.';
+  $('#iMode').innerHTML=m;
+  $('#navLive').hidden=!run;
+  if(run)renderRun();
+}
+$('#iTMbtn').onclick=()=>TM.state==='on'||TM.state==='lost'?disconnectTM():connectTM(false);
+$('#iHRbtn').onclick=()=>HR.state==='on'||HR.state==='lost'?disconnectHR():connectHR();
+$('#tmCon').onclick=()=>connectTM(false);$('#tmConAll').onclick=()=>connectTM(true);$('#tmOff').onclick=()=>disconnectTM();
+$('#hrCon').onclick=()=>connectHR();$('#hrOff').onclick=()=>disconnectHR();
+
+/* ============================== RUN ============================== */
+function renderRunIdle(){$('#runIdle').hidden=false;$('#runLive').hidden=true;
+  $('#runSel').innerHTML=P.map(p=>`<option value="${p.id}"${p.id===curPid?' selected':''}>${esc(p.name)}</option>`).join('');
+  const p=curProg();$('#idleChart').innerHTML=chartHTML(p.segs,{labels:1});$('#idleLegend').innerHTML=legendHTML();$('#idleStats').innerHTML=statsHTML(p);renderConn()}
+$('#runSel').onchange=e=>{selectProg(e.target.value);renderRunIdle()};
+function showRunLive(){$('#runIdle').hidden=true;$('#runLive').hidden=false}
+function newRun(name,pid,segs){let c=0;const ends=segs.map(s=>c+=s.min*60);return{name,pid,segs,ends,total:c,elapsed:0,last:performance.now(),paused:false,idx:-1,so:0,io:0,dist:0,kcal:0,hrS:0,hrT:0,hrMax:0,warnKey:'',sentSpd:null,sentInc:null,fails:0,startAt:Date.now(),saved:0,
+  samples:[],lastSmp:-99,maxSpd:0,maxInc:0,incS:0,elev:0,device:'',ctlUsed:false}}
+const segAt=t=>{const i=run.ends.findIndex(e=>t<e);return i<0?run.segs.length-1:i};
+const curSeg=()=>run.segs[Math.max(0,run.idx)];
+function tgtSpeed(){const s=curSeg(),l=speedLim();return r1(clamp(s.speed+run.so,l.min,l.max))}
+function tgtIncl(){const s=curSeg(),l=inclLim();return r1(clamp(s.incl+run.io,l.min,l.max))}
+function actual(){const n=Date.now(),on=TM.state==='on';return{spd:on&&n-TM.spdAt<3000?TM.spd:null,inc:on&&n-TM.incAt<3000?TM.inc:null}}
+function guideParts(){const c=controlling();return{spd:!(c&&TM.canSpd!==false),inc:!(c&&TM.canInc!==false)}}
+
+function countdown(){return new Promise(res=>{const o=$('#cd');let n=3;$('#cdN').textContent=n;o.hidden=false;SND.tick();buzz(40);
+  const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);o.hidden=true;res(true)}else{$('#cdN').textContent=n;SND.tick();buzz(40)}},1000);
+  $('#cdX').onclick=()=>{clearInterval(t);o.hidden=true;res(false)}})}
+
+$('#runStart').onclick=async()=>{if(run)return;audio();
+  if(window.speechSynthesis&&S.voice)speechSynthesis.getVoices();
+  const p=curProg();const segs=p.segs.map(s=>({min:s.min,speed:s.speed,incl:s.incl}));
+  if(!await countdown())return;
+  run=newRun(p.name,p.id,segs);beginRun(false)};
+async function beginRun(resumed){
+  showRunLive();buildRunChart();wakeOn();renderConn();
+  if(!resumed&&S.mode==='auto'&&TM.state==='on'){
+    $('#rState').textContent='menyambung kawalan…';
+    if(await ensureControl()){const r=await cpSend([0x07]);dlog('Mula (0x07) → '+cpText(r));if(r.code===5)fallbackGuide(cpText(r))}}
+  if(!run)return;
+  run.last=performance.now();
+  if(resumed){run.idx=segAt(run.elapsed)}
+  clearInterval(tickT);tickT=setInterval(tick,250);tick();
+}
+function buildRunChart(){$('#runChart').innerHTML=chartHTML(run.segs,{labels:1,pos:1})}
 function tick(){
-  const p=P(),e=elapsed(),tot=total(p);
-  if(e>=tot){finishRun();return}
-  let acc=0,i=0;for(;i<p.segs.length;i++){if(e<acc+p.segs[i].dur)break;acc+=p.segs[i].dur}
-  if(i!==run.idx){run.idx=i;applySeg(i)}
-  const s=p.segs[i],left=acc+s.dur-e;
-  const sIdx=Math.floor(e/5);
-  if(sIdx>run.lastS){run.lastS=sIdx;const fresh=connected&&live.t&&Date.now()-live.t<4000;
-    rec.push([Math.round(e),fresh&&live.spd!=null?live.spd:s.spd,fresh&&live.inc!=null?live.inc:s.inc,hrBest(fresh),fresh&&live.kcal!=null?live.kcal:null,fresh&&live.dist!=null?live.dist:null,fresh?1:0])}
-  $('#rSeg').textContent='Segmen '+(i+1)+' / '+p.segs.length;
-  $('#rLeft').textContent=fmt(Math.ceil(left));
-  $('#rTgt').textContent=s.spd.toFixed(1)+' km/j · incline '+s.inc+'%';
-  const n=p.segs[i+1];$('#rNext').textContent=n?'Seterusnya: '+n.spd.toFixed(1)+' km/j · '+n.inc+'% selepas '+fmt(Math.ceil(left)):'Segmen terakhir';
-  $('#rEl').textContent=fmt(e);$('#rTot').textContent=fmt(tot);$('#rBar').style.width=(e/tot*100)+'%';
-  drawChart($('#chartR'),p,e);
-  if(left<=3.2&&left>2.7&&n&&!run._w){run._w=true;beep(1,520)}if(left>4)run._w=false;
+  const r=run;if(!r)return;const now=performance.now(),dt=Math.max(0,(now-r.last)/1000);r.last=now;
+  if(!r.paused&&r.idx>=0){
+    r.elapsed+=dt;const a=actual();const spd=a.spd!=null?a.spd:tgtSpeed(),inc=a.inc!=null?a.inc:tgtIncl();
+    r.dist+=spd*dt/3600;r.kcal+=kcalMin(spd,inc,S.weight)*dt/60;
+    const hr=curHR();if(hr){r.hrS+=hr*dt;r.hrT+=dt;r.hrMax=Math.max(r.hrMax,hr)}
+    r.incS+=inc*dt;r.elev+=Math.max(0,inc)/100*spd*dt/3.6;r.maxSpd=Math.max(r.maxSpd,spd);r.maxInc=Math.max(r.maxInc,inc);
+    if(TM.state==='on'&&TM.dev)r.device=TM.dev.name||r.device;if(controlling())r.ctlUsed=true;
+    if(r.elapsed-r.lastSmp>=2){r.lastSmp=r.elapsed;r.samples.push([Math.round(r.elapsed),r1(spd),r1(inc),hr||0])}
+  }
+  if(r.elapsed>=r.total){finishRun(true);return}
+  const i=segAt(r.elapsed);if(i!==r.idx)onSegChange(i);
+  if(S.countdown&&!r.paused){const s=Math.ceil(r.ends[r.idx]-r.elapsed),k=r.idx+':'+s;if(s>=1&&s<=3&&k!==r.warnKey){r.warnKey=k;SND.tick();buzz(30)}}
+  renderRun();
+  if(now-r.saved>5000){r.saved=now;saveRun()}
 }
-async function startRun(){
-  const p=P();
-  Object.assign(run,{on:true,paused:false,eb:0,t0:Date.now(),idx:-1,_w:false,lastS:-1,start:Date.now()});rec.length=0;
-  try{ac=ac||new AudioContext();ac.resume()}catch(e){}
-  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
-  if(connected&&cp){send([0x00],'minta kawalan');send([0x07],'mula')}
-  $('#rGo').disabled=true;$('#rPause').disabled=false;$('#rSkip').disabled=false;$('#rStop').disabled=false;$('#rPause').textContent='Jeda';
-  run.timer=setInterval(tick,250);tick();
+function onSegChange(i){
+  const first=run.idx<0;run.idx=i;run.so=0;run.io=0;run.warnKey='';run.fails=0;
+  const n=run.segs.length,ts=tgtSpeed(),ti=tgtIncl();
+  if(controlling())applyTargets();
+  const g=guideParts(),any=g.spd||g.inc;
+  const what=g.spd&&g.inc?'Laras laju & tanjakan di treadmill':g.spd?'Laras LAJU di treadmill':g.inc?'Laras TANJAKAN di treadmill':'Treadmill dilaras automatik';
+  flash(`${first?'Mula · ':''}Segmen ${i+1}/${n}`,`${ts.toFixed(1)} km/j · ${fmtI(ti)}%`,what,any);
+  if(any){SND.guide();buzz([250,120,250,120,450])}else{SND.change();buzz([200,100,200])}
+  say(`Segmen ${i+1}. Laju ${sayNum(ts)}. Tanjakan ${sayNum(ti)} peratus.`);
+  saveRun();
 }
-function endUI(){
-  clearInterval(run.timer);run.on=false;run.idx=-1;try{wl&&wl.release()}catch(e){}
-  $('#rGo').disabled=false;$('#rGo').textContent='Mula semula';$('#rPause').disabled=true;$('#rSkip').disabled=true;$('#rStop').disabled=true;
-  $('#cue').classList.add('hide');
+let applyT=null;
+function scheduleApply(){clearTimeout(applyT);applyT=setTimeout(applyTargets,350)}
+async function applyTargets(){
+  if(!run||run.paused||!controlling())return;
+  const sp=tgtSpeed(),inc=tgtIncl();
+  if(TM.canSpd!==false&&sp!==run.sentSpd){run.sentSpd=sp;const r=await cpSend([0x02,...u16(Math.round(sp*100))]);dlog(`Set laju ${sp} → ${cpText(r)}`);if(!handleCtl(r,'spd'))return}
+  if(!run||!controlling())return;
+  if(TM.canInc!==false&&inc!==run.sentInc){run.sentInc=inc;const r=await cpSend([0x03,...i16(Math.round(inc*10))]);dlog(`Set tanjakan ${inc} → ${cpText(r)}`);handleCtl(r,'inc')}
+  renderConn();
 }
-function finishRun(){
-  const sid=saveSession(true);endUI();if(connected&&cp)send([0x08,0x01],'henti');beep(3,988);
-  if(sid)setTimeout(()=>openSummary(sid),1800);
-  $('#rLeft').textContent='Selesai!';$('#rSeg').textContent='Program tamat';$('#rTgt').textContent='Sejukkan badan dan regangkan.';$('#rNext').textContent='';$('#rBar').style.width='100%';
+function handleCtl(r,k){
+  if(r.code===1){if(k==='spd')TM.canSpd=true;else TM.canInc=true;run&&(run.fails=0);return true}
+  if(r.code===5){fallbackGuide(cpText(r));return false}
+  if(r.code===2||r.code===3){if(k==='spd')TM.canSpd=false;else TM.canInc=false;
+    toast(`Treadmill tolak set ${k==='spd'?'laju':'tanjakan'} (${cpText(r)}) — laras sendiri`,'warn');
+    if(run){SND.guide();flash('Laras sendiri',k==='spd'?tgtSpeed().toFixed(1)+' km/j':fmtI(tgtIncl())+' %','Treadmill tidak terima arahan ini',true)}return true}
+  if(r.code===-2)return false;
+  if(run){if(k==='spd')run.sentSpd=null;else run.sentInc=null;run.fails++;
+    if(run.fails>=3)fallbackGuide(cpText(r));else setTimeout(applyTargets,1500)}
+  return false}
+function renderRun(){
+  const r=run;if(!r||$('#runLive').hidden)return;const i=Math.max(0,r.idx),s=r.segs[i],st=i?r.ends[i-1]:0,n=r.segs.length;
+  $('#rSegN').textContent=`${i+1}/${n}`;$('#rSegLeft').textContent=fmtT(r.ends[i]-r.elapsed);
+  $('#rTotLeft').textContent=fmtT(r.total-r.elapsed);$('#rElapsed').textContent=fmtT(r.elapsed);
+  $('#rState').textContent=r.paused?'DIJEDA':'baki segmen';$('#segbox').classList.toggle('paused',r.paused);
+  const left=r.ends[i]-r.elapsed,nx=$('#rNext');
+  if(i<n-1){const q=r.segs[i+1];nx.textContent=`Seterusnya: ${q.speed.toFixed(1)} km/j · ${fmtI(q.incl)}% · ${fmtMin(q.min)}${left<=10?` — dalam ${Math.ceil(left)} s`:''}`}
+  else nx.textContent=left<=10?`Hampir selesai — ${Math.ceil(left)} s`:'Segmen terakhir';
+  nx.classList.toggle('soon',left<=10&&!r.paused);
+  const a=actual(),ts=tgtSpeed(),ti=tgtIncl();
+  $('#rSpd').textContent=(a.spd!=null?a.spd:ts).toFixed(1);$('#rSpdT').textContent=a.spd!=null?`sasaran ${ts.toFixed(1)}`:'sasaran';
+  $('#rInc').textContent=fmtI(a.inc!=null?a.inc:ti);$('#rIncT').textContent=a.inc!=null?`sasaran ${fmtI(ti)}`:'sasaran';
+  $('#tSpd').classList.toggle('off',!r.paused&&a.spd!=null&&Math.abs(a.spd-ts)>0.25);
+  $('#tInc').classList.toggle('off',!r.paused&&a.inc!=null&&Math.abs(a.inc-ti)>0.45);
+  $('#rDist').textContent=r.dist.toFixed(2);$('#rDistT').textContent=a.spd!=null?'dari treadmill':'anggaran';
+  $('#rKcal').textContent=Math.round(r.kcal);
+  const hr=curHR();$('#rHr').textContent=hr||'--';$('#rHrT').textContent=r.hrT>0?`purata ${Math.round(r.hrS/r.hrT)}`:HR.state==='lost'?'terputus':'';
+  const c=controlling(),g=guideParts();
+  $('#rMode').textContent=!c?'Panduan':(g.spd||g.inc)?'Separa':'Auto';
+  $('#rModeT').textContent=TM.state==='on'?(c?'treadmill dikawal':'baca sahaja'):TM.state==='lost'?'treadmill terputus':'tiada treadmill';
+  $('#rSo').textContent=r.so?(r.so>0?'+':'')+r.so.toFixed(1):'';$('#rIo').textContent=r.io?(r.io>0?'+':'')+fmtI(r.io):'';
+  $('#rPause').textContent=r.paused?'▶ Sambung':'❚❚ Jeda';$('#rPause').className='btn xl'+(r.paused?' acc':'');
+  // chart
+  const ch=$('#runChart'),bars=ch.querySelectorAll('.bar');
+  bars.forEach((b,k)=>{b.classList.toggle('past',k<i);b.classList.toggle('cur',k===i)});
+  const b=bars[i],pos=ch.querySelector('.pos');if(b&&pos)pos.style.left=(b.offsetLeft+b.offsetWidth*clamp((r.elapsed-st)/(s.min*60),0,1)-1)+'px';
+  // banner
+  const lb=$('#lostBanner');let msg='';
+  if(TM.state==='lost')msg=`⚠ Treadmill terputus — cuba sambung semula (#${TM.retry}). Larian diteruskan: ikut bunyi isyarat & laras sendiri.`;
+  else if(HR.state==='lost')msg=`⚠ Monitor nadi terputus — cuba sambung semula (#${HR.retry}).`;
+  lb.hidden=!msg;if(msg&&lb.textContent!==msg)lb.textContent=msg;
 }
-$('#rGo').onclick=()=>{$('#modal').classList.add('show')};
-$('#mNo').onclick=()=>$('#modal').classList.remove('show');
-$('#mOk').onclick=()=>{$('#modal').classList.remove('show');startRun()};
-$('#rPause').onclick=()=>{
-  if(!run.on)return;
-  if(!run.paused){run.eb=elapsed();run.paused=true;$('#rPause').textContent='Sambung';if(connected&&cp)send([0x08,0x02],'jeda')}
-  else{run.t0=Date.now();run.paused=false;$('#rPause').textContent='Jeda';if(connected&&cp){send([0x07],'sambung');applySeg(run.idx,true)}}
-};
-$('#rSkip').onclick=()=>{
-  if(!run.on)return;const p=P(),i=Math.max(run.idx,0);
-  run.eb=cumStart(p,i)+p.segs[i].dur+0.01;run.t0=Date.now();tick();
-};
-$('#rStop').onclick=()=>{
-  if(!run.on)return;const sid=saveSession(false);endUI();if(connected&&cp)send([0x08,0x01],'henti');
-  $('#rLeft').textContent='Dihentikan';$('#rTgt').textContent='';$('#rNext').textContent='';
-  if(sid)setTimeout(()=>openSummary(sid),800);
-};
+$$('[data-adj]').forEach(b=>b.onclick=()=>{if(!run||run.idx<0)return;const k=b.dataset.adj,s=curSeg();
+  if(k[0]==='s'){const l=speedLim();const v=r1(clamp(s.speed+run.so+(k[1]==='+'?S.spdStep:-S.spdStep),l.min,l.max));run.so=r1(v-s.speed)}
+  else{const l=inclLim();const v=r1(clamp(s.incl+run.io+(k[1]==='+'?S.incStep:-S.incStep),l.min,l.max));run.io=r1(v-s.incl)}
+  buzz(15);if(controlling())scheduleApply();else beep(k[1]==='+'?990:660,.08);renderRun()});
+async function pauseRun(fromMachine){if(!run||run.paused)return;run.paused=true;
+  if(!fromMachine&&controlling()){const r=await cpSend([0x08,0x02]);dlog('Jeda (0x08 02) → '+cpText(r))}
+  beep(500,.2);buzz(60);saveRun();renderRun()}
+async function resumeRun(fromMachine){if(!run||!run.paused)return;run.paused=false;run.last=performance.now();
+  if(run.idx<0)run.idx=segAt(run.elapsed);
+  if(controlling()){if(!fromMachine){const r=await cpSend([0x07]);dlog('Sambung (0x07) → '+cpText(r))}run.sentSpd=run.sentInc=null;applyTargets()}
+  const g=guideParts();if(g.spd||g.inc){SND.guide();flash('Sambung larian',`${tgtSpeed().toFixed(1)} km/j · ${fmtI(tgtIncl())}%`,'Laras di treadmill',true)}else SND.change();
+  buzz(60);wakeOn();renderRun()}
+$('#rPause').onclick=()=>{audio();run&&(run.paused?resumeRun(false):pauseRun(false))};
+$('#rEnd').onclick=async()=>{if(!run)return;if(await ask('Tamatkan larian?','<p>Larian akan dihentikan dan ringkasan dipaparkan.</p>','Tamat','Teruskan',true))finishRun(false)};
+function skipSeg(d){if(!run)return;const i=Math.max(0,run.idx),st=i?run.ends[i-1]:0;
+  if(d>0){if(i>=run.segs.length-1){$('#rEnd').click();return}run.elapsed=run.ends[i]}
+  else run.elapsed=(run.elapsed-st>5||i===0)?st:(i>1?run.ends[i-2]:0);
+  run.warnKey='';tick()}
+$('#rPrev').onclick=()=>skipSeg(-1);$('#rNextB').onclick=()=>skipSeg(1);
+function finishRun(done){
+  if(!run)return;const r=run;run=null;clearInterval(tickT);clearTimeout(applyT);LS.del('tm.run');wakeOff();
+  if(controlling())cpSend([0x08,0x01]).then(x=>dlog('Henti (0x08 01) → '+cpText(x)));
+  SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
+  renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true}
+  const avg=r.elapsed>0?r.dist/(r.elapsed/3600):0;
+  const rec=r.elapsed>=30?saveActivity(r,done):null;
+  ask(done?'Tahniah! Larian selesai 🎉':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p><div class="sum">
+    <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
+    <div><span>Kalori (anggaran)</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata laju</span><b>${avg.toFixed(1)} km/j</b></div>
+    <div><span>Nadi purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Nadi maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(v&&rec)openActivity(rec.id)})}
+const RUNX=['samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed'];
+function saveRun(){if(!run)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
+async function restoreRun(){const sv=LS.get('tm.run',null);if(!sv)return;
+  if(!Array.isArray(sv.segs)||!sv.segs.length||Date.now()-sv.savedAt>3*3600e3){LS.del('tm.run');return}
+  const ok=await ask('Sambung larian sebelum?',`<p>“${esc(sv.name)}” terhenti pada <b>${fmtT(sv.elapsed)}</b> (${sv.dist.toFixed(2)} km). Halaman dimuat semula atau ditutup.</p>`,'Sambung','Buang');
+  if(!ok){LS.del('tm.run');return}
+  run=newRun(sv.name,sv.pid,sv.segs);Object.assign(run,{elapsed:sv.elapsed,dist:sv.dist,kcal:sv.kcal,hrS:sv.hrS||0,hrT:sv.hrT||0,hrMax:sv.hrMax||0,startAt:sv.startAt,paused:true});RUNX.forEach(k=>{if(sv[k]!=null)run[k]=sv[k]});
+  show('run');beginRun(true);toast('Larian dijeda. Tekan Sambung bila bersedia.','warn')}
 
-/* ---------- sesi & ringkasan ---------- */
-const SK='fitku_sess_v1';
-const getSess=()=>store.get(SK,[]);
-function saveSession(done){
-  const p=P(),dur=done?total(p):Math.round(elapsed());
-  if(dur<30||!rec.length)return null;
-  const ok=rec.some(r=>r[6]);
-  const s={id:Date.now(),name:p.name,start:run.start,dur,weight:S.weight,equip:ok?eqName('tm'):'-',hrm:hrConn?eqName('hr'):'',src:ok?'treadmill':'program',done:!!done,segs:JSON.parse(JSON.stringify(p.segs)),rec:rec.map(r=>r.slice())};
-  const a=getSess();a.unshift(s);store.set(SK,a.slice(0,60));return s.id;
-}
-function stats(s){
-  const r=s.rec,w=s.weight||70;
-  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
-  const sp=r.map(x=>x[1]),ic=r.map(x=>x[2]),hr=r.map(x=>x[3]).filter(x=>x>0);
-  const d=r.map(x=>x[5]).filter(x=>x!=null),k=r.map(x=>x[4]).filter(x=>x!=null);
-  const dt=(i)=>i?r[i][0]-r[i-1][0]:r[0][0]||5;
-  const distEst=r.reduce((a,x,i)=>a+x[1]*dt(i)/3600,0);
-  const kEst=r.reduce((a,x,i)=>{const v=x[1]*1000/60,g=x[2]/100;const vo2=v<=107?0.1*v+1.8*v*g+3.5:0.2*v+0.9*v*g+3.5;return a+vo2*w/1000*5*dt(i)/60},0);
-  const dOk=d.length>1&&d[d.length-1]>d[0],kOk=k.length>1&&k[k.length-1]>k[0];
-  return{avgS:avg(sp),maxS:Math.max(...sp),avgI:avg(ic),maxI:Math.max(...ic),avgH:avg(hr),maxH:hr.length?Math.round(Math.max(...hr)):0,
-    dist:dOk?(d[d.length-1]-d[0])/1000:distEst,kcal:kOk?k[k.length-1]-k[0]:kEst,kSrc:kOk?'treadmill':'anggaran app'};
-}
-function niceStep(x){const pw=Math.pow(10,Math.floor(Math.log10(x))),f=x/pw;return(f<=1?1:f<=2?2:f<=5?5:10)*pw}
-function drawSeries(el,s,idx,color,opt={}){
-  const W=1000,H=200,L=62,R=12,T=12,B=32,iw=W-L-R,ih=H-T-B,r=s.rec;
-  let pts=r.map(x=>[x[0],idx==='kc'?x[4]:x[idx]]).filter(x=>x[1]!=null&&(!opt.skip0||x[1]>0));
-  if(idx==='kc'&&pts.length)pts=pts.map(x=>[x[0],x[1]-pts[0][1]]);
-  if(pts.length<2){el.innerHTML='<text x="500" y="100" fill="#B8A596" font-size="16" text-anchor="middle">Tiada data</text>';return}
-  const vals=pts.map(x=>x[1]);let mn=opt.zero===false?Math.min(...vals):0,mx=Math.max(...vals,1);
-  const st=niceStep(Math.max(mx-mn,1)/4);if(opt.zero===false)mn=Math.floor(mn*0.9/st)*st;mx=Math.ceil(mx/st)*st+0;if(mx<=mn)mx=mn+st;
-  const X=t=>L+t/s.dur*iw,Y=v=>T+(1-(v-mn)/(mx-mn))*ih;
-  let o='';
-  for(let v=mn;v<=mx+1e-9;v+=st){const y=Y(v);o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#3A322C"/><text x="${L-5}" y="${y+4}" fill="#B8A596" font-size="21" text-anchor="end">${Math.round(v*10)/10}</text>`}
-  const line=pts.map(x=>X(x[0])+','+Y(x[1])).join(' ');
-  o+=`<polygon points="${X(pts[0][0])},${Y(mn)} ${line} ${X(pts[pts.length-1][0])},${Y(mn)}" fill="${color}" fill-opacity=".2"/><polyline points="${line}" fill="none" stroke="${color}" stroke-width="2"/>`;
-  for(let i=0;i<=4;i++){o+=`<text x="${L+i/4*iw}" y="${H-8}" fill="#B8A596" font-size="21" text-anchor="${i==0?'start':i==4?'end':'middle'}">${fmt(s.dur*i/4)}</text>`}
-  el.innerHTML=o;
-}
-let curSess=null,delS=null;
-function openSummary(id){
-  const s=getSess().find(x=>x.id===id);if(!s)return;curSess=s;show('S');
-  const t=stats(s);
-  $('#sHead').innerHTML=`<div style="font-size:18px;font-weight:700">${esc(s.name)}</div><div class="chip">${new Date(s.start).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'})}${s.done?'':' · dihentikan awal'}</div>`;
-  drawChart($('#sProf'),{segs:s.segs});
-  $('#sBig').innerHTML=`<div><b>${t.dist.toFixed(2)}</b><span>km</span></div><div><b>${Math.floor(s.dur/60)}</b><span>min</span></div><div><b>${t.avgS.toFixed(1)}</b><span>km/j purata</span></div>`;
-  const hr=t.maxH?`<tr><td>Kadar nadi</td><td>${Math.round(t.avgH)} bpm</td><td>${t.maxH} bpm</td></tr>`:'';
-  $('#sTab').innerHTML=`<tr><th></th><th>Purata</th><th>Maks</th></tr>
-   <tr><td>Kelajuan</td><td>${t.avgS.toFixed(1)} km/j</td><td>${t.maxS.toFixed(1)} km/j</td></tr>
-   <tr><td>Incline</td><td>${t.avgI.toFixed(1)}%</td><td>${t.maxI.toFixed(1)}%</td></tr>${hr}
-   <tr><td>Jarak</td><td colspan="2">${t.dist.toFixed(2)} km</td></tr>
-   <tr><td>Tempoh</td><td colspan="2">${fmt(s.dur)}</td></tr>
-   <tr><td>Kalori</td><td colspan="2">${Math.round(t.kcal)} kcal <span class="chip">(${t.kSrc})</span></td></tr>
-   <tr><td>Peralatan</td><td colspan="2">${esc(s.equip)}${s.hrm?'<br>'+esc(s.hrm):''}</td></tr>`;
-  $('#sNote').textContent=s.src==='treadmill'?'Data diambil daripada bacaan treadmill.':'Treadmill tidak bersambung semasa sesi ini, jadi data ialah nilai program yang dirancang, bukan bacaan sebenar.';
-  drawSeries($('#cS'),s,1,'#5b9dff');$('#aS').textContent=`maks ${t.maxS.toFixed(1)} km/j`;
-  drawSeries($('#cH'),s,3,'#ff6b6b',{skip0:true,zero:false});$('#aH').textContent=t.maxH?`maks ${t.maxH} bpm`:'tiada data nadi';
-  drawSeries($('#cI'),s,2,'#FF6B2C');$('#aI').textContent=`maks ${t.maxI.toFixed(1)}%`;
-  drawSeries($('#cK'),s,'kc','#7BD88F');$('#aK').textContent=s.src==='treadmill'&&s.rec.some(x=>x[4]!=null)?`${Math.round(t.kcal)} kcal`:'tiada data kcal treadmill';
-  $('#sDel').textContent='Padam';
-}
+/* ============================== HISTORY / ACTIVITY SUMMARY ============================== */
+let H=LS.get('tm.hist',[]);if(!Array.isArray(H))H=[];
+let actId=null;
+const fmtDate=t=>{try{return new Date(t).toLocaleString('ms-MY',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return new Date(t).toLocaleString()}};
+function saveHist(){for(;;){try{localStorage.setItem('tm.hist',JSON.stringify(H));return}catch(e){if(e.name==='SecurityError'||H.length<=3)return;H.pop()}}}
+function saveActivity(r,done){
+  let sm=r.samples||[];if(sm.length>1200){const k=Math.ceil(sm.length/1200);sm=sm.filter((_,i)=>i%k===0)}
+  const t=r.elapsed||1;
+  const rec={id:uid(),name:r.name,at:r.startAt,dur:Math.round(r.elapsed),total:r.total,dist:Math.round(r.dist*1000)/1000,kcal:Math.round(r.kcal),elev:Math.round(r.elev),
+    avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done};
+  H.unshift(rec);if(H.length>60)H.length=60;saveHist();return rec}
 function renderHist(){
-  const a=getSess();
-  $('#hList').innerHTML=a.length?a.map(s=>{const t=stats(s);return`<button class="hi sec" data-id="${s.id}"><span><b>${esc(s.name)}</b><small>${new Date(s.start).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'})}</small></span><span style="text-align:right">${fmt(s.dur)}<small>${t.dist.toFixed(2)} km · ${Math.round(t.kcal)} kcal${t.maxH?' · '+Math.round(t.avgH)+' bpm':''}</small></span></button>`}).join(''):'<div class="chip">Belum ada sesi. Selesaikan satu program dan ringkasannya akan muncul di sini.</div>';
+  $('#histCount').textContent=H.length?H.length+' larian':'';
+  $('#histList').innerHTML=H.length?H.map(a=>`<div class="pcard" data-act="${a.id}" role="button" tabindex="0">
+    <div class="ptop"><div><b>${esc(a.name)}</b><span class="mut small">${esc(fmtDate(a.at))}</span></div></div>
+    <div class="hmeta"><span><b>${fmtT(a.dur)}</b> masa</span><span><b>${a.dist.toFixed(2)}</b> km</span><span><b>${a.kcal}</b> kcal</span>${a.avgHr?`<span><b>${a.avgHr}</b> bpm</span>`:''}</div>
+    <div class="chart mini">${chartHTML(a.segs)}</div></div>`).join(''):'<div class="card mut">Belum ada larian. Selesaikan satu larian dan ringkasan aktivitinya akan muncul di sini.</div>'}
+$('#histList').addEventListener('click',e=>{const c=e.target.closest('[data-act]');if(c)openActivity(c.dataset.act)});
+function closeActivity(){actId=null;$('#actView').hidden=true;$('#histWrap').hidden=false;renderHist()}
+const SER=[{k:1,n:'Laju',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:2,n:'Tanjakan',u:'%',c:'#ffc24d',step:1,dec:1},{k:3,n:'Nadi',u:'bpm',c:'#ff5b4d',step:0,dec:0}];
+function openActivity(id){
+  actId=id;if(view!=='hist'){show('hist');return}
+  const a=H.find(x=>x.id===id);if(!a)return closeActivity();
+  $('#histWrap').hidden=true;const v=$('#actView');v.hidden=false;
+  const pct=a.total?Math.min(100,Math.round(a.dur/a.total*100)):100;
+  let c=0;const segDone=a.segs.filter(s=>(c+=s.min*60)<=a.dur+1).length;
+  const hasHr=a.samples.some(p=>p[3]>0);
+  const ser=SER.map((s,i)=>{const vals=a.samples.map(p=>p[s.k]).filter(x=>s.k!==3||x>0);const mx=vals.length?Math.max(...vals):0;
+    return `<div class="ablk"><div class="ah"><b>${s.n}</b><span>${vals.length?`maks ${s.dec?mx.toFixed(1):mx} ${s.u}`:'tiada data'}</span></div><div class="cv" data-s="${i}"><canvas></canvas><div class="vline" hidden></div><div class="tip" hidden></div></div></div>`}).join('');
+  const row=(l,v1,v2)=>`<tr><td>${l}</td>${v2==null?`<td colspan="2"><b>${v1}</b></td>`:`<td><small>purata</small><b>${v1}</b></td><td><small>maks</small><b>${v2}</b></td>`}</tr>`;
+  v.innerHTML=`<div class="actbar"><button class="btn ghost" id="actBack">‹ Sejarah</button><h2>Ringkasan aktiviti</h2><button class="btn danger" id="actDel">Padam</button></div>
+  <div class="actgrid">
+    <div class="actmain">
+      <div class="card acthead">
+        <div class="who"><b>${esc(S.uname||'Saya')}</b><span class="mut small">${esc(fmtDate(a.at))}</span></div>
+        <div class="ttl">${Math.round(a.dur/60)} min · ${esc(a.name)}</div>
+        <div class="chart act">${chartHTML(a.segs,{labels:1})}</div>
+        <div class="legend">${legendHTML()}</div>
+        <div class="kpis"><div><b>${a.avgSpd.toFixed(1)}</b><span>km/j purata</span></div><div><b>${fmtT(a.dur)}</b><span>tempoh</span></div><div><b>${a.dist.toFixed(2)}</b><span>km</span></div><div><b>${a.kcal}</b><span>kcal</span></div></div>
+        <div class="donebar"><i style="width:${pct}%"></i></div><div class="mut small">${pct}% program disiapkan${a.done?' ✓':' (ditamatkan awal)'}</div>
+      </div>
+      <div class="card"><h2>Analisis aktiviti</h2>${ser}</div>
+    </div>
+    <div class="actside"><div class="card"><table class="kv">
+      ${row('Laju',a.avgSpd.toFixed(1)+' km/j',a.maxSpd.toFixed(1)+' km/j')}
+      ${row('Tanjakan',fmtI(a.avgInc)+' %',fmtI(a.maxInc)+' %')}
+      ${row('Nadi',hasHr?a.avgHr+' bpm':'—',hasHr?a.maxHr+' bpm':'—')}
+      ${row('Jarak',a.dist.toFixed(2)+' km')}
+      ${row('Pendakian',a.elev+' m')}
+      ${row('Tempoh',fmtT(a.dur)+` <span class="mut">/ ${fmtT(a.total)}</span>`)}
+      ${row('Kalori',a.kcal+' kcal <span class="mut">(anggaran)</span>')}
+      ${row('Segmen',segDone+' / '+a.segs.length)}
+      ${row('Mod',a.ctl?'Kawalan automatik':'Panduan')}
+      ${row('Peralatan','Horizon 7.0AT'+(a.device?` <span class="mut">(${esc(a.device)})</span>`:' <span class="mut">(tiada Bluetooth)</span>'))}
+      ${row('Program',esc(a.name))}
+    </table></div></div>
+  </div>`;
+  $('#actBack').onclick=closeActivity;
+  $('#actDel').onclick=async()=>{if(!await ask('Padam aktiviti?','<p>Ringkasan larian ini akan dipadam terus.</p>','Padam','Batal',true))return;H=H.filter(x=>x.id!==id);saveHist();closeActivity();toast('Aktiviti dipadam')};
+  $$('.cv',v).forEach(box=>{box.addEventListener('pointermove',e=>chartHover(box,e));box.addEventListener('pointerleave',()=>{box.querySelector('.vline').hidden=box.querySelector('.tip').hidden=true})});
+  requestAnimationFrame(drawActCharts);
 }
-$('#hList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openSummary(+b.dataset.id)});
-$('#sBack').onclick=()=>show('F');
-$('#sAgain').onclick=()=>{if(!curSess)return;S.progs.push({name:curSess.name,segs:JSON.parse(JSON.stringify(curSess.segs))});S.cur=S.progs.length-1;loadAll();show('P')};
-$('#sDel').onclick=()=>{
-  if(!curSess)return;
-  if(!delS){$('#sDel').textContent='Pasti padam?';delS=setTimeout(()=>{delS=null;$('#sDel').textContent='Padam'},3000);return}
-  clearTimeout(delS);delS=null;store.set(SK,getSess().filter(x=>x.id!==curSess.id));curSess=null;show('F');
-};
+function niceStep(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+function seriesGeom(box){const a=H.find(x=>x.id===actId),s=SER[+box.dataset.s];const W=box.clientWidth,Hh=box.clientHeight,L=36,R=10,T=8,B=22;
+  const pts=a.samples.filter(p=>s.k!==3||p[3]>0);const vals=pts.map(p=>p[s.k]);
+  let mn=s.k===3&&vals.length?Math.max(0,Math.floor((Math.min(...vals)-10)/10)*10):0,mx=vals.length?Math.max(...vals):1;
+  const st=niceStep(Math.max(mx-mn,1)/4),top=Math.max(mn+st,Math.ceil(mx*1.04/st)*st);
+  const dur=Math.max(a.dur,1);
+  return{a,s,pts,W,Hh,L,R,T,B,mn,top,st,dur,X:t=>L+t/dur*(W-L-R),Y:v=>T+(Hh-T-B)-(v-mn)/(top-mn)*(Hh-T-B)}}
+function drawActCharts(){$$('#actView .cv').forEach(box=>{
+  const G=seriesGeom(box),{s,pts,W,Hh,L,R,T,B,mn,top,st,dur,X,Y}=G,cv=box.querySelector('canvas'),dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
+  g.font='11px system-ui,sans-serif';g.fillStyle='#ad998a';g.strokeStyle='#3a2c24';g.lineWidth=1;
+  if(pts.length<2){g.textAlign='center';g.fillText(s.k===3?'Tiada data nadi (sambung monitor nadi)':'Tiada data',W/2,Hh/2);return}
+  g.textAlign='right';g.textBaseline='middle';
+  for(let v=mn;v<=top+1e-9;v+=st){const y=Math.round(Y(v))+.5;g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillText(String(+v.toFixed(1)),L-5,y)}
+  const n=W>760?10:W>480?6:4;g.textBaseline='top';
+  for(let i=0;i<=n;i++){const t=dur*i/n,x=X(t);g.textAlign=i===0?'left':i===n?'right':'center';g.fillText(fmtT(t),x,Hh-B+6)}
+  const path=()=>{g.beginPath();g.moveTo(X(pts[0][0]),Y(pts[0][s.k]));for(let i=1;i<pts.length;i++){if(s.step)g.lineTo(X(pts[i][0]),Y(pts[i-1][s.k]));g.lineTo(X(pts[i][0]),Y(pts[i][s.k]))}};
+  const grd=g.createLinearGradient(0,T,0,Hh-B);grd.addColorStop(0,s.c+'66');grd.addColorStop(1,s.c+'08');
+  path();g.lineTo(X(pts[pts.length-1][0]),Y(mn));g.lineTo(X(pts[0][0]),Y(mn));g.closePath();g.fillStyle=grd;g.fill();
+  path();g.strokeStyle=s.c;g.lineWidth=2;g.lineJoin='round';g.stroke()})}
+function chartHover(box,e){const G=seriesGeom(box);if(G.pts.length<2)return;const r=box.getBoundingClientRect(),x=clamp(e.clientX-r.left,G.L,G.W-G.R);
+  const t=(x-G.L)/(G.W-G.L-G.R)*G.dur;let best=G.pts[0];for(const p of G.pts){if(Math.abs(p[0]-t)<Math.abs(best[0]-t))best=p}
+  const px=G.X(best[0]),vl=box.querySelector('.vline'),tp=box.querySelector('.tip');vl.hidden=tp.hidden=false;vl.style.left=px+'px';
+  tp.textContent=`${fmtT(best[0])} · ${G.s.dec?best[G.s.k].toFixed(1):best[G.s.k]} ${G.s.u}`;tp.style.left=clamp(px,60,G.W-60)+'px'}
+let rsT=null;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(view==='hist'&&actId)drawActCharts()},150)});
 
-/* ---------- profil ---------- */
-const MN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
-const MI=['J','F','M','A','M','J','J','O','S','O','N','D'];
-let pMet='time',pSel=11;
-const fJ=x=>{x=Math.round(x);return Math.floor(x/3600)+'j'+String(Math.floor(x%3600/60)).padStart(2,'0')};
-function renderProfile(){
-  renderProfEq();
-  $('#pName').value=S.name||'';
-  const ss=getSess(),d0=new Date(),win=[];
-  for(let i=11;i>=0;i--){const x=new Date(d0.getFullYear(),d0.getMonth()-i,1);win.push({y:x.getFullYear(),m:x.getMonth()})}
-  const ag=win.map(()=>({time:0,dist:0,kcal:0,n:0})),all={time:0,dist:0,kcal:0,n:0},best={};
-  const upd=(k,v,x)=>{if(!best[k]||v>best[k].v)best[k]={v,s:x}};
-  ss.forEach(x=>{
-    const t=stats(x),d=new Date(x.start),i=win.findIndex(w=>w.y===d.getFullYear()&&w.m===d.getMonth());
-    const add=o=>{o.time+=x.dur;o.dist+=t.dist;o.kcal+=t.kcal;o.n++};
-    add(all);if(i>=0)add(ag[i]);
-    upd('dur',x.dur,x);upd('dist',t.dist,x);upd('kcal',t.kcal,x);upd('spd',t.avgS,x);upd('inc',t.maxI,x);if(t.maxH)upd('hr',t.maxH,x);
-  });
-  const sel=ag[pSel],w=win[pSel];
-  $('#pMon').textContent=MN[w.m]+' '+w.y;
-  $('#pT').textContent=fJ(sel.time);$('#pD').textContent=sel.dist.toFixed(1)+' km';$('#pK').textContent=Math.round(sel.kcal)+' kcal';
-  for(const [k,id] of [['time','mT'],['dist','mD'],['kcal','mK']])$('#'+id).className='pm'+(pMet===k?' on':'');
-  const mx=Math.max(...ag.map(a=>a[pMet]),0);
-  $('#pBars').innerHTML=ag.map((a,i)=>{
-    const h=mx>0?(a[pMet]>0?Math.max(a[pMet]/mx*100,6):0):0;
-    return `<button class="pb${i===pSel?' sel':''}" data-i="${i}" aria-label="${MN[win[i].m]} ${win[i].y}"><div class="tr"><div class="fl" style="height:${h}%"></div></div><span>${MI[win[i].m]}</span></button>`}).join('');
-  const R=(k,l,f)=>{const b=best[k];return `<button class="rc" ${b?`data-id="${b.s.id}"`:'disabled'}><small>${l}</small><b>${b?f(b.v):'-'}</b></button>`};
-  $('#pRec').innerHTML=R('dur','Sesi terpanjang',fJ)+R('dist','Jarak terjauh',v=>v.toFixed(2)+' km')+R('kcal','Kalori tertinggi',v=>Math.round(v)+' kcal')+R('spd','Kelajuan purata tertinggi',v=>v.toFixed(1)+' km/j')+R('inc','Incline tertinggi',v=>v.toFixed(1)+'%')+R('hr','Nadi tertinggi',v=>v+' bpm');
-  $('#pAll').innerHTML=`<div><b>${all.n}</b><span>sesi</span></div><div><b>${fJ(all.time)}</b><span>masa</span></div><div><b>${all.dist.toFixed(1)}</b><span>km</span></div><div><b>${Math.round(all.kcal)}</b><span>kcal</span></div>`;
+/* ============================== DIAGNOSTICS ============================== */
+const D={log:LS.get('tm.diagLog',[]),rep:LS.get('tm.diag',null)};
+function dlog(m){const t=new Date().toLocaleTimeString('en-GB',{hour12:false});D.log.push(`[${t}] ${m}`);if(D.log.length>200)D.log.splice(0,D.log.length-200);LS.set('tm.diagLog',D.log);if(view==='set')$('#dLog').textContent=D.log.join('\n')||'—'}
+const MF=['Purata laju','Kadens','Jumlah jarak','Tanjakan','Elevation gain','Pace','Kiraan langkah','Rintangan','Kiraan stride','Tenaga (kcal)','Nadi','MET','Masa berlalu','Baki masa','Kuasa','Daya pada tali sawat','Simpan data pengguna'];
+const TF=['Sasaran laju','Sasaran tanjakan','Sasaran rintangan','Sasaran kuasa','Sasaran nadi','Sasaran tenaga','Sasaran langkah','Sasaran stride','Sasaran jarak','Sasaran masa'];
+const bitsList=(v,names)=>names.filter((_,i)=>(v>>i)&1);
+async function diagScan(all){
+  if(!hasBT())return toast('Web Bluetooth tidak tersedia di pelayar ini','bad');
+  try{
+    let dev;
+    if(!all&&TM.dev&&TM.state==='on'){dev=TM.dev;dlog('— Imbasan: guna sambungan sedia ada ('+(dev.name||'?')+') —')}
+    else{dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:OPT_SVCS}:{filters:[{services:[0x1826]},{namePrefix:'Horizon'},{namePrefix:'HORIZON'},{namePrefix:'Johnson'},{namePrefix:'JHT'}],optionalServices:OPT_SVCS});
+      dlog('— Imbasan: peranti dipilih "'+(dev.name||'(tiada nama)')+'" —')}
+    $('#dVerdict').innerHTML='<div class="verdict q">Mengimbas…</div>';
+    const srv=dev.gatt.connected?dev.gatt:await withTimeout(dev.gatt.connect(),15000,'Tamat masa menyambung');
+    const rep={at:new Date().toLocaleString('ms-MY'),name:dev.name||'(tiada nama)',services:[],tests:{}};
+    let svcs=[];try{svcs=await srv.getPrimaryServices()}catch(e){dlog('Tiada service boleh dibaca: '+e.message)}
+    let ftmsSvc=null;
+    for(const s of svcs){const so={uuid:shortU(s.uuid),name:gname(s.uuid),chars:[]};if(so.uuid==='0x1826')ftmsSvc=s;
+      try{for(const c of await s.getCharacteristics()){const p=c.properties;const co={uuid:shortU(c.uuid),name:gname(c.uuid),props:['read','write','writeWithoutResponse','notify','indicate'].filter(k=>p[k])};
+        if(so.uuid==='0x180A'&&p.read&&co.uuid!=='0x2A23'&&co.uuid!=='0x2A50'){try{co.value=new TextDecoder().decode(await c.readValue()).replace(/\0/g,'').trim()}catch(e){}}
+        if(so.uuid==='0x180F'&&p.read){try{co.value=(await c.readValue()).getUint8(0)+'%'}catch(e){}}
+        so.chars.push(co)}}catch(e){so.err=e.message}
+      rep.services.push(so);dlog(`Service ${so.uuid} ${so.name} — ${so.chars.length} characteristic`)}
+    const f=rep.services.find(s=>s.uuid==='0x1826');rep.ftms=!!f;
+    rep.td=!!(f&&f.chars.some(c=>c.uuid==='0x2ACD'));
+    const cp=f&&f.chars.find(c=>c.uuid==='0x2AD9');rep.cp=!!cp;rep.cpProps=cp?cp.props:[];
+    if(ftmsSvc){
+      if(TM.dev!==dev||TM.state!=='on'){try{await adoptTM(dev)}catch(e){dlog('Gagal guna sebagai treadmill: '+e.message)}}
+      else await readFtmsInfo(ftmsSvc);
+      rep.feat=TM.feat;rep.spdRange=TM.spdRange;rep.incRange=TM.incRange;
+    }else dlog('Tiada FTMS (0x1826) pada peranti ini.');
+    D.rep=rep;saveDiag();renderDiag();
+    if(rep.cp&&TM.state==='on'&&TM.dev===dev)await diagTest('ctrl',true);
+  }catch(e){const m=btErr(e);if(m){dlog('Ralat imbasan: '+m);toast('Imbasan gagal: '+m,'bad')}renderDiag()}
 }
-$('#pBars').addEventListener('click',e=>{const b=e.target.closest('.pb');if(b){pSel=+b.dataset.i;renderProfile()}});
-$('#mT').onclick=()=>{pMet='time';renderProfile()};$('#mD').onclick=()=>{pMet='dist';renderProfile()};$('#mK').onclick=()=>{pMet='kcal';renderProfile()};
-$('#pRec').addEventListener('click',e=>{const b=e.target.closest('.rc');if(b&&b.dataset.id)openSummary(+b.dataset.id)});
-$('#pName').oninput=e=>{S.name=e.target.value.slice(0,40);save()};
-if(!/Android/i.test(navigator.userAgent))$('#andNote').classList.remove('hide');
+const TESTS={ctrl:{n:'Minta kawalan',b:[0x00]},inc1:{n:'Set tanjakan 1%',b:[0x03,...i16(10)]},inc0:{n:'Set tanjakan 0%',b:[0x03,...i16(0)]},
+  start:{n:'Mula / sambung',b:[0x07],w:1},spd:{n:'Set laju 2.0 km/j',b:[0x02,...u16(200)],w:1},stop:{n:'Henti',b:[0x08,0x01]}};
+async function diagTest(k,auto){
+  const t=TESTS[k];
+  if(TM.state!=='on'){toast('Sambung treadmill dahulu (Imbas treadmill)','warn');return}
+  if(!TM.cp){dlog(`${t.n}: Control Point tiada — treadmill baca sahaja`);D.rep=D.rep||{tests:{}};D.rep.tests[k]=-3;saveDiag();renderDiag();return}
+  if(t.w&&!auto&&!await ask('Tali sawat mungkin bergerak',`<p>Arahan “${t.n}” boleh menggerakkan tali sawat treadmill.</p><p><b>Berdiri di atas rel sisi</b> dan pastikan kunci keselamatan terpasang. Tekan “Henti” selepas ujian.</p>`,'Teruskan','Batal',true))return;
+  if(k!=='ctrl'&&TM.ctrl!=='ok'){const r0=await cpSend([0x00]);dlog('→ Minta kawalan dahulu: '+cpText(r0));if(r0.code===1)TM.ctrl='ok'}
+  dlog(`→ ${t.n} [${hex(t.b)}]`);const r=await cpSend(t.b);dlog(`← ${t.n}: ${cpText(r)}`);
+  D.rep=D.rep||{tests:{}};D.rep.tests=D.rep.tests||{};D.rep.tests[k]=r.code;
+  if(k==='ctrl'){if(r.code===1)TM.ctrl='ok';else{TM.ctrl='denied';TM.ctrlWhy=cpText(r)}}
+  if(k==='spd')TM.canSpd=r.code===1?true:(r.code===2||r.code===3)?false:TM.canSpd;
+  if(k==='inc1'||k==='inc0')TM.canInc=r.code===1?true:(r.code===2||r.code===3)?false:TM.canInc;
+  if(r.code===1)SND.ok();
+  saveDiag();renderDiag();renderConn()}
+function saveDiag(){LS.set('tm.diag',D.rep)}
+function verdict(rep){
+  if(!rep||!rep.services)return['q','Belum diimbas','Tekan “Imbas treadmill”. Jika treadmill tak muncul, cuba “Imbas semua peranti”.'];
+  if(!rep.ftms)return['n','Tiada FTMS','Peranti ini tidak dedahkan Fitness Machine Service (0x1826) kepada pelayar. App tak boleh baca atau kawal melalui Web Bluetooth — guna mod panduan.'];
+  if(!rep.cp)return['n','Baca sahaja',rep.td?'Treadmill hantar data (laju, jarak, tanjakan) tetapi tiada Control Point. Mod panduan akan digunakan.':'FTMS wujud tetapi tiada Treadmill Data atau Control Point.'];
+  const t=rep.tests||{},ok=c=>c===1,set=[t.spd,t.inc1,t.inc0];
+  if(t.ctrl==null)return['q','Control Point wujud — belum diuji','Tekan “Minta kawalan” untuk sahkan sama ada treadmill benarkan kawalan.'];
+  if(!ok(t.ctrl))return['n','Baca sahaja — kawalan ditolak',`Minta kawalan: ${cpText({code:t.ctrl})}. Mod panduan akan digunakan.`];
+  const sOK=ok(t.spd),iOK=ok(t.inc1)||ok(t.inc0);
+  if(sOK&&iOK)return['y','Kawalan penuh ✓','Treadmill terima arahan laju dan tanjakan. Mod Auto akan kawal treadmill semasa larian.'];
+  if(sOK||iOK)return['q','Kawalan separa',`${sOK?'Laju':'Tanjakan'} boleh dikawal; ${sOK?'tanjakan':'laju'} ${set.some(c=>c!=null)?'ditolak/belum diuji':'belum diuji'}. Yang tidak disokong akan dipandu dengan isyarat.`];
+  if(set.some(c=>c!=null))return['n','Kawalan dibenarkan tetapi arahan ditolak',`Laju: ${t.spd!=null?cpText({code:t.spd}):'belum diuji'} · Tanjakan: ${t.inc1!=null?cpText({code:t.inc1}):t.inc0!=null?cpText({code:t.inc0}):'belum diuji'}. Sesetengah treadmill hanya terima arahan selepas tali sawat bergerak (Mula 0x07).`];
+  return['q','Kawalan dibenarkan — uji set laju/tanjakan','“Minta kawalan” berjaya. Uji “Set tanjakan 1%” dan (dengan berhati-hati) “Mula” + “Set laju” untuk sahkan kawalan penuh.']}
+function renderDiag(){
+  const rep=D.rep,[c,t,s]=verdict(rep);
+  $('#dVerdict').innerHTML=`<div class="verdict ${c}">${esc(t)}<small>${esc(s)}</small></div>`;
+  const ck=(ok,l,x='')=>`<li class="${ok===true?'y':ok===false?'n':'q'}">${ok===true?'✓':ok===false?'✗':'•'} ${esc(l)}${x?` <span class="mut">${esc(x)}</span>`:''}</li>`;
+  if(rep&&rep.services){const T=rep.tests||{},tc=k=>T[k]==null?null:T[k]===1,tt=k=>T[k]==null?'belum diuji':cpText({code:T[k]});
+    const ft=rep.feat;
+    $('#dChecks').innerHTML=ck(rep.ftms,'Fitness Machine Service (0x1826)')+ck(rep.td,'Treadmill Data (0x2ACD)')+
+      ck(rep.cp,'Control Point (0x2AD9)',rep.cp?'['+rep.cpProps.join(', ')+']':'')+
+      (ft?ck(!!(ft.t&1),'Feature: sasaran laju disokong')+ck(!!(ft.t&2),'Feature: sasaran tanjakan disokong'):'')+
+      (rep.cp?ck(tc('ctrl'),'Ujian minta kawalan',tt('ctrl'))+ck(tc('inc1')||tc('inc0'),'Ujian set tanjakan',T.inc1!=null?tt('inc1'):tt('inc0'))+ck(tc('spd'),'Ujian set laju',tt('spd')):'');
+    let info=`<p><b>${esc(rep.name)}</b> · diimbas ${esc(rep.at||'')}</p>`;
+    if(ft)info+=`<p>Data dilaporkan: ${esc(bitsList(ft.m,MF).join(', ')||'—')}<br>Sasaran boleh diset: ${esc(bitsList(ft.t,TF).join(', ')||'tiada')}</p>`;
+    if(rep.spdRange)info+=`<p>Julat laju: ${rep.spdRange.min}–${rep.spdRange.max} km/j (langkah ${rep.spdRange.inc})`+(rep.incRange?` · Julat tanjakan: ${rep.incRange.min}–${rep.incRange.max}% (langkah ${rep.incRange.inc})`:'')+'</p>';
+    $('#dInfo').innerHTML=info;
+    $('#dSvc').innerHTML=rep.services.length?rep.services.map(s=>`<details${s.uuid==='0x1826'?' open':''}><summary><b>${esc(s.name||'Service tidak dikenali')}</b> <code>${esc(s.uuid)}</code></summary><ul>${s.chars.map(c=>`<li>${esc(c.name||'Tidak dikenali')} <code>${esc(c.uuid)}</code>${c.value?` — <b>${esc(c.value)}</b>`:''}<em>${esc(c.props.join(', '))}</em></li>`).join('')}${s.err?`<li class="mut">${esc(s.err)}</li>`:''}</ul></details>`).join('')+
+      '<p class="mut small">Nota: Web Bluetooth hanya boleh lihat service yang disenaraikan oleh app (FTMS, Device Info, Battery, HR, RSC, CSC, Power). Service vendor khas tidak dipaparkan.</p>':'<p class="mut small">Tiada service boleh dibaca.</p>';
+  }else{$('#dChecks').innerHTML='';$('#dInfo').innerHTML='';$('#dSvc').innerHTML=''}
+  $('#dLog').textContent=D.log.join('\n')||'—';renderLive()}
+function renderLive(){const el=$('#dLive');if(TM.state!=='on'||!TM.dataAt){el.textContent=TM.state==='on'?'Bersambung — menunggu data… (gerakkan tali sawat jika perlu)':'Tiada data. Sambung treadmill dahulu.';return}
+  const r=TM.lastParsed||{},age=((Date.now()-TM.dataAt)/1000).toFixed(1);
+  el.textContent=`Flags 0x${TM.flags.toString(16).padStart(4,'0')} · ${age}s lalu\nRaw: ${TM.raw}\n`+
+    `Laju: ${TM.spd!=null?TM.spd.toFixed(2)+' km/j':'—'}   Tanjakan: ${TM.inc!=null?TM.inc+' %':'—'}\n`+
+    `Jarak: ${TM.dist!=null?TM.dist+' m':'—'}   Tenaga: ${TM.kcal!=null?TM.kcal+' kcal':'—'}   Nadi: ${TM.hr||'—'}\n`+
+    `Masa (treadmill): ${TM.el!=null?fmtT(TM.el):'—'}${r.met!=null?'   MET: '+r.met:''}${r.power!=null?'   Kuasa: '+r.power+' W':''}`}
+setInterval(()=>{if(view==='set')renderLive()},1000);
+function reportText(){const rep=D.rep,[,t,s]=verdict(rep);let o=`LAPORAN DIAGNOSTIK TREADMILL\n${navigator.userAgent}\n\nKeputusan: ${t}\n${s}\n`;
+  if(rep&&rep.services){o+=`\nPeranti: ${rep.name} (${rep.at})\n`;for(const sv of rep.services){o+=`\n[${sv.uuid}] ${sv.name}\n`;for(const c of sv.chars)o+=`  ${c.uuid} ${c.name} {${c.props.join(',')}}${c.value?' = '+c.value:''}\n`}
+    if(rep.feat)o+=`\nFeature: machine=0x${rep.feat.m.toString(16)} target=0x${rep.feat.t.toString(16)}\n`;
+    o+=`Ujian: ${JSON.stringify(rep.tests||{})}\n`}
+  if(TM.raw)o+=`\nData terakhir: ${TM.raw}\n`;return o+`\nLOG\n${D.log.join('\n')}`}
+$('#dScan').onclick=()=>diagScan(false);$('#dScanAll').onclick=()=>diagScan(true);
+$$('[data-t]').forEach(b=>b.onclick=()=>diagTest(b.dataset.t));
+$('#dCopy').onclick=async()=>{const t=reportText();try{await navigator.clipboard.writeText(t);toast('Laporan disalin','ok')}catch(e){$('#dLog').textContent=t;toast('Tidak dapat salin — laporan dipaparkan dalam log','warn')}};
+$('#dClear').onclick=()=>{D.log=[];LS.set('tm.diagLog',D.log);$('#dLog').textContent='—'};
 
-/* ---------- tab ---------- */
-let lastV='P';
-function show(v){
-  for(const k of ['P','R','H','S','F','T'])$('#v'+k).classList.toggle('hide',v!==k);
-  $('#tP').className=v==='P'?'on':'sec';$('#tR').className=v==='R'?'on':'sec';$('#tF').className=(v==='F'||v==='S')?'on':'sec';
-  if(v==='H')renderHist();
-  if(v==='F')renderProfile();
-  if(v==='T')renderEq();
-  if(v!=='T')lastV=v;
-  if(v==='R'&&!run.on){const p=P();drawChart($('#chartR'),p,0);$('#rTot').textContent=fmt(total(p));$('#rSeg').textContent=p.name;$('#rLeft').textContent=fmt(total(p));$('#rTgt').textContent='Sedia untuk mula';$('#rNext').textContent='';$('#rBar').style.width='0';$('#rEl').textContent='00:00';$('#rGo').textContent='Mula'}
-  window.scrollTo(0,0);
-}
-$('#tP').onclick=()=>show('P');$('#tR').onclick=()=>show('R');$('#tF').onclick=()=>show('F');$('#bRun').onclick=()=>show('R');
-loadAll();
+/* ============================== SETTINGS / DATA ============================== */
+$$('[data-set]').forEach(el=>{const k=el.dataset.set;
+  if(el.type==='checkbox')el.checked=!!S[k];else el.value=String(S[k]);
+  el.addEventListener('change',()=>{let v;
+    if(el.type==='checkbox')v=el.checked;
+    else if('num' in el.dataset){v=num(el.value);if(v==null){el.value=S[k];return}if(el.min)v=clamp(v,+el.min,+el.max);el.value=v}
+    else v=el.value;
+    S[k]=v;LS.set('tm.settings',S);
+    if(k==='mode'&&run){if(v==='auto'&&TM.state==='on')ensureControl().then(ok=>{if(ok&&run){run.sentSpd=run.sentInc=null;applyTargets()}});else toast('Mod panduan: laras sendiri di treadmill','warn')}
+    renderConn()})});
+$('#testSnd').onclick=()=>{audio();SND.guide();buzz([200,100,200]);say('Laju lima perpuluhan lima. Tanjakan dua peratus.')};
+$('#expBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'treadmill-program',v:1,programs:P.map(p=>({name:p.name,segs:p.segs.map(({min,speed,incl})=>({min,speed,incl}))}))},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='program-treadmill.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('#impBtn').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());const list=(Array.isArray(j)?j:j.programs||[]).filter(validProg);if(!list.length)throw new Error('Tiada program sah dalam fail');
+    list.forEach(p=>P.push({id:uid(),name:String(p.name).slice(0,60),segs:p.segs.map(s=>({id:uid(),min:clamp(+s.min,0.1,600),speed:clamp(+s.speed,0.5,25),incl:clamp(+s.incl,0,30)}))}));
+    saveProgs(1);renderProgList();toast(`${list.length} program diimport`,'ok')}catch(err){toast('Import gagal: '+err.message,'bad')}};
+$('#rstBtn').onclick=async()=>{if(!await ask('Set semula semua?','<p>Semua program dan tetapan akan dipadam dan diganti dengan contoh asal.</p>','Set semula','Batal',true))return;
+  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist'].forEach(LS.del);location.reload()};
+
+/* ============================== INIT ============================== */
+if(!hasBT()){const w=$('#btWarn');w.hidden=false;w.textContent=!window.isSecureContext?'Halaman ini bukan https — Web Bluetooth dimatikan. Buka melalui GitHub Pages (https).':'Pelayar ini tiada Web Bluetooth. Guna Chrome di Android. App masih boleh digunakan dalam mod panduan.';
+  ['#tmCon','#tmConAll','#hrCon','#dScan','#dScanAll'].forEach(s=>$(s).disabled=true)}
+else if(navigator.bluetooth.getAvailability)navigator.bluetooth.getAvailability().then(a=>{if(!a){const w=$('#btWarn');w.hidden=false;w.textContent='Bluetooth tidak tersedia. Hidupkan Bluetooth pada telefon.'}}).catch(()=>{});
+renderProgList();renderConn();
+restoreRun();
 </script>
 </body>
 </html>
