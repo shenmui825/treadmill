@@ -476,7 +476,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-30'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-31'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1249,30 +1249,116 @@ function shareCard(a){ensurePw(a);
   g.textAlign='center';g.font=F(500,24);g.fillStyle='#8a7767';
   g.fillText(`Kalori ${a.kcalSrc==='hr'?'ikut heart rate':'anggaran'} · ${a.dur>=60?Math.round(a.dur/60)+' min':fmtT(a.dur)}`,W/2,Hc-48);
   return cv}
-function jpegPdf(jpg,wPx,hPx){
+/* ---------- laporan PDF terperinci (A4, 2 halaman, latar putih untuk cetak) ---------- */
+function reportPages(a){ensurePw(a);
+  const W=1240,Hh=1754,M=80,CW=W-M*2,ACC='#e8741a',TX='#1f1712',MU='#7a6a5e',LN='#e6ddd5',BOX='#f7f2ee';
+  const F=(w,s)=>`${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+  const hasHr=a.samples.some(p=>p[3]>0),pct=a.total?Math.min(100,Math.round(a.dur/a.total*100)):100;
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,Hh);g.textBaseline='alphabetic';return[c,g]};
+  const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  const fit=(g,t,max)=>{t=String(t);if(g.measureText(t).width<=max)return t;while(t.length>1&&g.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
+  const txt=(g,t,x,y,font,col,al='left')=>{g.font=font;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y)};
+  const header=(g,pg,tot)=>{txt(g,'Program ',M,92,F(800,34),TX);g.font=F(800,34);txt(g,'Treadmill',M+g.measureText('Program ').width,92,F(800,34),ACC);
+    txt(g,'Laporan aktiviti · halaman '+pg+'/'+tot,W-M,90,F(500,22),MU,'right');g.fillStyle=ACC;g.fillRect(M,112,CW,4)};
+  const footer=g=>{txt(g,`Dijana ${fmtDate(Date.now())} · Program Treadmill v${APP_VERSION} · ${a.pwEst?'Power: formula Horizon, berat '+(+S.weight||70)+' kg':'Power: bacaan treadmill'}`,W/2,Hh-40,F(500,18),MU,'center')};
+  const section=(g,t,y)=>{txt(g,t,M,y,F(800,28),TX);g.fillStyle=LN;g.fillRect(M,y+14,CW,2);return y+44};
+  const pages=[];
+  // ================= HALAMAN 1 =================
+  {const[c,g]=mk();let y=170;
+    txt(g,fit(g,a.name,CW-220),M,y,F(800,44),TX);
+    if(!a.done){g.font=F(800,24);const w=g.measureText('DNF').width+24;rr(g,W-M-w,y-34,w,40,8);g.fillStyle='#e5483b';g.fill();txt(g,'DNF',W-M-w/2,y-5,F(800,24),'#fff','center')}
+    else{g.font=F(800,22);const w=g.measureText('SELESAI ✓').width+24;rr(g,W-M-w,y-34,w,40,8);g.fillStyle='#2f9e63';g.fill();txt(g,'SELESAI ✓',W-M-w/2,y-6,F(800,22),'#fff','center')}
+    y+=42;txt(g,`${fmtDate(a.at)} · ${S.uname||'Saya'} · Horizon 7.0AT${a.device?' ('+a.device+')':''}`,M,y,F(500,24),MU);
+    // KPI
+    y+=34;rr(g,M,y,CW,150,18);g.fillStyle=BOX;g.fill();
+    [[a.dist.toFixed(2),'km'],[fmtT(a.dur),'tempoh'],[String(a.kcal),'kcal'],[a.avgSpd.toFixed(1),'km/j purata'],[String(a.avgPw),'W purata']].forEach((k,i,arr)=>{const cw=CW/arr.length,cx=M+cw*i+cw/2;
+      txt(g,k[0],cx,y+84,F(800,50),ACC,'center');txt(g,k[1],cx,y+122,F(500,21),MU,'center');if(i){g.fillStyle=LN;g.fillRect(M+cw*i,y+30,2,92)}});
+    // carta program
+    y+=196;y=section(g,'Program',y);
+    const segs=a.segs,tot=segs.reduce((s,x)=>s+x.min,0)||1,mx=Math.max(6,...segs.map(s=>s.speed)),ch=170;let x=M;
+    segs.forEach(s=>{const w=s.min/tot*CW,h=Math.max(6,s.speed/mx*ch);g.fillStyle=inclColor(s.incl);g.fillRect(x+1.5,y+ch-h,Math.max(1,w-3),h);
+      if(w>46){txt(g,s.speed.toFixed(1),x+w/2,y+ch-h+26,F(700,19),'#3a2a1f','center')}x+=w});
+    const doneX=M+Math.min(1,a.dur/(tot*60))*CW;g.strokeStyle='#1f1712';g.lineWidth=3;g.setLineDash([8,6]);g.beginPath();g.moveTo(doneX,y-6);g.lineTo(doneX,y+ch+6);g.stroke();g.setLineDash([]);
+    y+=ch+34;txt(g,`Bar = speed (km/j), warna = incline (0–${S.maxIncline}%) · garis putus = tempat berhenti · ${pct}% program disiapkan`,M,y,F(500,20),MU);
+    // jadual statistik
+    y+=50;y=section(g,'Statistik terperinci',y);
+    const segEnd=[];let cc=0;segs.forEach(s=>segEnd.push(cc+=s.min*60));const segDone=segEnd.filter(e=>e<=a.dur+1).length;
+    const rows=[['Speed',a.avgSpd.toFixed(1)+' km/j',a.maxSpd.toFixed(1)+' km/j'],['Incline',fmtI(a.avgInc)+' %',fmtI(a.maxInc)+' %'],
+      ['Power',a.avgPw+' W',a.maxPw+' W'],['Heart rate',hasHr?a.avgHr+' bpm':'—',hasHr?a.maxHr+' bpm':'—'],
+      ...(hasHr&&a.hrLim?[['Masa atas had heart rate',fmtT(a.hrOver||0)+` (had ${a.hrLim} bpm)`]]:[]),
+      ['Jarak',a.dist.toFixed(2)+' km'],['Pendakian',a.elev+' m'],['Tempoh',fmtT(a.dur)+' / '+fmtT(a.total)],
+      ['Kalori',a.kcal+' kcal ('+(a.kcalSrc==='hr'?'ikut heart rate':'anggaran ACSM')+')'],['Segmen disiapkan',segDone+' / '+segs.length],
+      ['Mod',a.ctl?'Kawalan automatik':'Panduan'],['Berat (untuk power)',(+S.weight||70)+' kg']];
+    const c1=M+20,c2=M+CW*0.42,c3=M+CW*0.72,rh=50;
+    txt(g,'',c1,y,F(700,20),MU);txt(g,'PURATA',c2,y+4,F(700,19),MU);txt(g,'MAKS',c3,y+4,F(700,19),MU);y+=18;
+    rows.forEach((r,i)=>{if(i%2===0){g.fillStyle=BOX;g.fillRect(M,y,CW,rh)}
+      txt(g,r[0],c1,y+33,F(500,23),MU);
+      if(r.length===3){txt(g,r[1],c2,y+33,F(800,24),TX);txt(g,r[2],c3,y+33,F(800,24),TX)}else txt(g,r[1],c2,y+33,F(800,24),TX);y+=rh});
+    footer(g);pages.push(c)}
+  // ================= HALAMAN 2 =================
+  {const[c,g]=mk();let y=170;y=section(g,'Analisis aktiviti',y);
+    const series=[{k:1,n:'Speed',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:2,n:'Incline',u:'%',c:'#d9a21b',step:1,dec:1},{k:4,n:'Power',u:'W',c:'#c9b400',step:1,dec:0},...(hasHr?[{k:3,n:'Heart rate',u:'bpm',c:'#e5483b',step:0,dec:0}]:[])];
+    const gh=hasHr?200:270,dur=Math.max(a.dur,1);
+    series.forEach(s=>{const pts=a.samples.filter(p=>s.k!==3||p[3]>0),vals=pts.map(p=>p[s.k]);
+      const mxv=vals.length?Math.max(...vals):0,av=vals.length?vals.reduce((q,v)=>q+v,0)/vals.length:0;
+      txt(g,s.n,M,y+6,F(800,24),TX);txt(g,vals.length?`purata ${s.dec?av.toFixed(1):Math.round(av)} · maks ${s.dec?mxv.toFixed(1):mxv} ${s.u}`:'tiada data',W-M,y+6,F(500,21),MU,'right');
+      const L=M+56,R=W-M,T=y+22,B=y+gh-34;
+      if(pts.length>1){let mn=s.k===3?Math.max(0,Math.floor((Math.min(...vals)-10)/10)*10):0;const st=niceStep(Math.max(mxv-mn,1)/4),top=Math.max(mn+st,Math.ceil(mxv*1.05/st)*st);
+        const X=t=>L+t/dur*(R-L),Y=v=>B-(v-mn)/(top-mn)*(B-T);
+        g.strokeStyle=LN;g.lineWidth=1.5;for(let v=mn;v<=top+1e-9;v+=st){const yy=Y(v);g.beginPath();g.moveTo(L,yy);g.lineTo(R,yy);g.stroke();txt(g,String(+v.toFixed(1)),L-10,yy+7,F(500,18),MU,'right')}
+        for(let i=0;i<=6;i++){const t=dur*i/6;txt(g,fmtT(t),X(t),B+26,F(500,17),MU,i===0?'left':i===6?'right':'center')}
+        const path=()=>{g.beginPath();g.moveTo(X(pts[0][0]),Y(pts[0][s.k]));for(let i=1;i<pts.length;i++){if(s.step)g.lineTo(X(pts[i][0]),Y(pts[i-1][s.k]));g.lineTo(X(pts[i][0]),Y(pts[i][s.k]))}};
+        const grd=g.createLinearGradient(0,T,0,B);grd.addColorStop(0,s.c+'55');grd.addColorStop(1,s.c+'08');
+        path();g.lineTo(X(pts[pts.length-1][0]),Y(mn));g.lineTo(X(pts[0][0]),Y(mn));g.closePath();g.fillStyle=grd;g.fill();
+        path();g.strokeStyle=s.c;g.lineWidth=3;g.lineJoin='round';g.stroke();
+        if(s.k===3&&a.hrLim){const yy=Y(a.hrLim);g.setLineDash([10,7]);g.strokeStyle='#e5483b';g.lineWidth=2;g.beginPath();g.moveTo(L,yy);g.lineTo(R,yy);g.stroke();g.setLineDash([]);txt(g,'had '+a.hrLim,R-4,yy-8,F(600,17),'#e5483b','right')}
+      }else txt(g,'Tiada data',(L+R)/2,(T+B)/2,F(500,20),MU,'center');
+      y+=gh+14});
+    // jadual segmen
+    y+=6;y=section(g,'Segmen program',y);
+    const segs=a.segs,RH=36,cols=[M+16,M+110,M+300,M+520,M+740],starts=[];let cc=0;segs.forEach(s=>{starts.push(cc);cc+=s.min*60});
+    const bLine=a.badges&&a.badges.length?'🏅 Lencana dibuka dalam aktiviti ini: '+a.badges.map(id=>(BADGES.find(b=>b.id===id)||{n:id}).n).join(', '):'';
+    let i0=0,G=g,C=c;
+    for(;;){['#','Minit','Speed','Incline','Status'].forEach((h,k)=>txt(G,h,cols[k],y+4,F(700,19),MU));y+=16;
+      const room=Math.floor((Hh-110-y)/RH),left=segs.length-i0,n=Math.min(left,room-(left<=room&&bLine?2:0));
+      for(let i=i0;i<i0+n;i++){const s=segs[i],st=starts[i],en=st+s.min*60;if(i%2===0){G.fillStyle=BOX;G.fillRect(M,y,CW,RH)}
+        const status=en<=a.dur+1?['✓ siap','#2f9e63']:st<a.dur?[`separuh (${Math.round((a.dur-st)/(en-st)*100)}%)`,'#d9821b']:['— tidak dibuat','#9a8a7e'];
+        G.fillStyle=inclColor(s.incl);G.fillRect(M,y,6,RH);
+        txt(G,String(i+1),cols[0],y+26,F(600,21),TX);txt(G,nfmt(s.min),cols[1],y+26,F(600,21),TX);txt(G,s.speed.toFixed(1)+' km/j',cols[2],y+26,F(600,21),TX);
+        txt(G,fmtI(s.incl)+' %',cols[3],y+26,F(600,21),TX);txt(G,status[0],cols[4],y+26,F(700,21),status[1]);y+=RH}
+      i0+=n;if(i0>=segs.length)break;
+      footer(G);pages.push(C);[C,G]=mk();y=170;y=section(G,'Segmen program (sambungan)',y)}
+    if(bLine){y+=40;G.font=F(700,22);const words=bLine.split(' ');let line='';for(const w of words){if(G.measureText(line+w).width>CW){txt(G,line,M,y,F(700,22),TX);y+=32;line=''}line+=w+' '}txt(G,line,M,y,F(700,22),TX)}
+    footer(G);pages.push(C)}
+  pages.forEach((c,i)=>header(c.getContext('2d'),i+1,pages.length));
+  return pages}
+function jpegPdfPages(imgs){ // imgs: [{jpg:Uint8Array,w,h}] → satu halaman A4 setiap imej
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;
   const push=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};
-  const wPt=Math.round(wPx*.5),hPt=Math.round(hPx*.5),cs=`q ${wPt} 0 0 ${hPt} 0 0 cm /Im0 Do Q`;
+  const PW=595,PH=842,n=imgs.length,obj=(id,body,stream)=>{offs[id]=len;push(`${id} 0 obj\n${body}\n`);if(stream){push('stream\n');push(stream);push('\nendstream\n')}push('endobj\n')};
   push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  const obj=(n,body,stream)=>{offs[n]=len;push(`${n} 0 obj\n${body}\n`);if(stream){push('stream\n');push(stream);push('\nendstream\n')}push('endobj\n')};
   obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
-  obj(4,`<< /Type /XObject /Subtype /Image /Width ${wPx} /Height ${hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`,jpg);
-  obj(5,`<< /Length ${cs.length} >>`,cs);
-  const x=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join(''));
-  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  obj(2,`<< /Type /Pages /Kids [${imgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')}] /Count ${n} >>`);
+  imgs.forEach((im,i)=>{const p=3+i*3,cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    obj(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${p+1} 0 R >> >> /Contents ${p+2} 0 R >>`);
+    obj(p+1,`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpg.length} >>`,im.jpg);
+    obj(p+2,`<< /Length ${cs.length} >>`,cs)});
+  const total=3+n*3,x=len;push(`xref\n0 ${total}\n0000000000 65535 f \n`+Array.from({length:total-1},(_,i)=>String(offs[i+1]).padStart(10,'0')+' 00000 n \n').join(''));
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(parts,{type:'application/pdf'})}
 async function sharePick(a){
-  const p=ask('Kongsi ringkasan',`<div class="spick"><button class="btn acc" data-k="img">🖼️ Gambar<small>Instagram, WhatsApp Status, TikTok, Facebook</small></button><button class="btn" data-k="pdf">📄 PDF<small>WhatsApp chat, Telegram, e-mel, simpan</small></button></div>`,'Batal',null);
+  const p=ask('Kongsi ringkasan',`<div class="spick"><button class="btn acc" data-k="img">🖼️ Gambar<small>Instagram, WhatsApp Status, TikTok, Facebook</small></button><button class="btn" data-k="pdf">📄 PDF laporan terperinci<small>2 halaman A4: statistik penuh, 4 graf, jadual segmen · untuk simpan, cetak, e-mel</small></button></div>`,'Batal',null);
   $('#mOk').className='btn ghost';$$('#mBody [data-k]').forEach(b=>b.onclick=()=>modalDone&&modalDone(b.dataset.k));
   const k=await p;if(k==='img'||k==='pdf')await shareAct(a,k)}
 async function shareAct(a,kind){
   try{
-    const cv=shareCard(a),img=kind==='img';const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
+    const img=kind==='img',toJ=cv=>new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
     const d=new Date(a.at),pad=n=>String(n).padStart(2,'0');
-    const fn=`treadmill-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.${img?'jpg':'pdf'}`;
-    const file=img?new File([jb],fn,{type:'image/jpeg'}):new File([jpegPdf(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height)],fn,{type:'application/pdf'});
+    const fn=`treadmill-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}${img?'':'-laporan'}.${img?'jpg':'pdf'}`;
+    let file;
+    if(img)file=new File([await toJ(shareCard(a))],fn,{type:'image/jpeg'});
+    else{const pages=[];for(const cv of reportPages(a))pages.push({jpg:new Uint8Array(await(await toJ(cv)).arrayBuffer()),w:cv.width,h:cv.height});
+      file=new File([jpegPdfPages(pages)],fn,{type:'application/pdf'})}
     const txt=`${a.name} — ${a.dist.toFixed(2)} km · ${fmtT(a.dur)} · ${a.kcal} kcal`;
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:'Ringkasan larian',text:txt})}catch(e){if(e.name!=='AbortError')throw e}
