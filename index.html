@@ -260,7 +260,7 @@ body.wide main{max-width:1240px}
 .kpis b{display:block;font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums}.kpis span{font-size:11.5px;color:var(--mut)}
 .donebar{height:8px;background:var(--bg2);border-radius:5px;overflow:hidden;margin:14px 0 4px}.donebar i{display:block;height:100%;background:var(--acc)}
 .ablk{margin-top:16px}.ablk:first-of-type{margin-top:6px}
-.ah{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.ah b{font-size:14px}.ah span{color:var(--mut)}
+.ah{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.ah b{font-size:14px}.ah span{color:var(--mut)}.ah .pwv{color:var(--tx);font-size:15px}
 .cv{position:relative;height:150px;touch-action:pan-y}
 .cv canvas{position:absolute;inset:0;width:100%;height:100%}
 .vline{position:absolute;top:6px;bottom:22px;width:1px;background:#ffffffaa;pointer-events:none}
@@ -476,7 +476,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-24'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-25'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -762,7 +762,7 @@ function onTD(e){const dv=e.target.value,r=parseTD(dv),now=Date.now();
   if(r.speed!=null){TM.spd=r.speed;TM.spdAt=now}
   if(r.incl!=null){TM.inc=r.incl;TM.incAt=now}
   if(r.dist!=null)TM.dist=r.dist;if(r.kcal!=null)TM.kcal=r.kcal;if(r.elapsed!=null)TM.el=r.elapsed;
-  if(r.hr){TM.hr=r.hr;TM.hrAt=now}
+  if(r.hr){TM.hr=r.hr;TM.hrAt=now}if(r.power!=null&&r.power>0){TM.pw=r.power;TM.pwAt=now}
   if(view==='set'&&now-liveT>300){liveT=now;renderLive()}}
 function onCP(e){const dv=e.target.value;if(dv.byteLength>=3&&dv.getUint8(0)===0x80){const op=dv.getUint8(1),code=dv.getUint8(2);
   if(TM.pending&&TM.pending.op===op){const p=TM.pending;TM.pending=null;clearTimeout(p.t);p.res({op,code})}}}
@@ -914,7 +914,7 @@ function tick(){
     if(hr){const lim=hrLimit();if(hr>=lim){r.hrOver=(r.hrOver||0)+dt;r.hrAbove=(r.hrAbove||0)+dt;
       if(S.hrWarn&&r.hrAbove>=5&&r.elapsed-(r.hrLastWarn??-99)>=30){r.hrLastWarn=r.elapsed;r.hrHigh=true;hrAlarm(hr,lim)}}
       else{r.hrAbove=0;if(r.hrHigh&&hr<lim-3){r.hrHigh=false;toast(`Heart rate kembali di bawah had (${hr} bpm)`,'ok')}}}
-    if(r.elapsed-r.lastSmp>=2){r.lastSmp=r.elapsed;r.samples.push([Math.round(r.elapsed),r1(spd),r1(inc),hr||0])}
+    if(r.elapsed-r.lastSmp>=2){r.lastSmp=r.elapsed;r.samples.push([Math.round(r.elapsed),r1(spd),r1(inc),hr||0,TM.state==='on'&&Date.now()-(TM.pwAt||0)<3000?Math.round(TM.pw):0])}
   }
   if(r.elapsed>=r.total){finishRun(true);return}
   const i=segAt(r.elapsed);if(i!==r.idx)onSegChange(i);
@@ -1153,16 +1153,19 @@ function renderHist(){
     <div class="chart mini">${chartHTML(a.segs)}</div></div>`).join(''):'<div class="card mut">Belum ada larian. Selesaikan satu larian dan ringkasan aktivitinya akan muncul di sini.</div>'}
 $('#histList').addEventListener('click',e=>{const c=e.target.closest('[data-act]');if(c)openActivity(c.dataset.act)});
 function closeActivity(){actId=null;$('#actView').hidden=true;$('#histWrap').hidden=false;renderHist()}
-const SER=[{k:1,n:'Speed',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:2,n:'Incline',u:'%',c:'#ffc24d',step:1,dec:1},{k:3,n:'Heart rate',u:'bpm',c:'#ff5b4d',step:0,dec:0}];
+const SER=[{k:1,n:'Speed',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:4,n:'Power',u:'W',c:'#ffe14d',step:1,dec:0,avg:1},{k:3,n:'Heart rate',u:'bpm',c:'#ff5b4d',step:0,dec:0}];
+/* power: bacaan treadmill jika ada, jika tidak anggaran dari speed, incline & berat badan */
+function powerEst(spd,inc,kg){const v=spd/3.6,g=inc/100;if(v<=0)return 0;const k=spd>=8?1.04:spd<=6?.55:.55+(spd-6)/2*.49;return Math.max(0,k*kg*v+kg*9.81*v*(g>0?g:g*.5))}
+function ensurePw(a){if(a._pw)return;const kg=+S.weight||70;if(a.pwEst===undefined)a.pwEst=!a.samples.some(p=>p[4]>0);a.samples.forEach(p=>{if(!(p[4]>0))p[4]=Math.round(powerEst(p[1],p[2],kg))});const v=a.samples.map(p=>p[4]);a.avgPw=v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):0;a.maxPw=v.length?Math.max(...v):0;Object.defineProperty(a,'_pw',{value:1})}
 function openActivity(id){
   actId=id;if(view!=='hist'){show('hist');return}
-  const a=H.find(x=>x.id===id);if(!a)return closeActivity();
+  const a=H.find(x=>x.id===id);if(!a)return closeActivity();ensurePw(a);
   $('#histWrap').hidden=true;const v=$('#actView');v.hidden=false;
   const pct=a.total?Math.min(100,Math.round(a.dur/a.total*100)):100;
   let c=0;const segDone=a.segs.filter(s=>(c+=s.min*60)<=a.dur+1).length;
   const hasHr=a.samples.some(p=>p[3]>0);
   const ser=SER.map((s,i)=>{const vals=a.samples.map(p=>p[s.k]).filter(x=>s.k!==3||x>0);const mx=vals.length?Math.max(...vals):0;
-    return `<div class="ablk"><div class="ah"><b>${s.n}</b><span>${vals.length?`maks ${s.dec?mx.toFixed(1):mx} ${s.u}`:'tiada data'}</span></div><div class="cv" data-s="${i}"><canvas></canvas><div class="vline" hidden></div><div class="tip" hidden></div></div></div>`}).join('');
+    return `<div class="ablk"><div class="ah"><b>${s.n}</b><span>${!vals.length?'tiada data':s.avg?`<b class="pwv">${a.avgPw} W</b> purata${a.pwEst?' (anggaran)':''}`:`maks ${s.dec?mx.toFixed(1):mx} ${s.u}`}</span></div><div class="cv" data-s="${i}"><canvas></canvas><div class="vline" hidden></div><div class="tip" hidden></div></div></div>`}).join('');
   const row=(l,v1,v2)=>`<tr><td>${l}</td>${v2==null?`<td colspan="2"><b>${v1}</b></td>`:`<td><small>purata</small><b>${v1}</b></td><td><small>maks</small><b>${v2}</b></td>`}</tr>`;
   v.innerHTML=`<div class="actbar"><button class="btn ghost" id="actBack">‹ Senarai</button><h2>Ringkasan aktiviti</h2><button class="btn acc" id="actShare">Kongsi</button><button class="btn danger" id="actDel">Padam</button></div>
   <div class="actgrid">
@@ -1181,6 +1184,7 @@ function openActivity(id){
     <div class="actside"><div class="card"><table class="kv">
       ${row('Speed',a.avgSpd.toFixed(1)+' km/j',a.maxSpd.toFixed(1)+' km/j')}
       ${row('Incline',fmtI(a.avgInc)+' %',fmtI(a.maxInc)+' %')}
+      ${row('Power'+(a.pwEst?' <span class="mut">(anggaran)</span>':''),a.avgPw+' W',a.maxPw+' W')}
       ${row('Heart rate',hasHr?a.avgHr+' bpm':'—',hasHr?a.maxHr+' bpm':'—')}
       ${hasHr&&a.hrLim?row('Atas had heart rate',fmtT(a.hrOver||0)+` <span class="mut">(had ${a.hrLim} bpm)</span>`):''}
       ${row('Jarak',a.dist.toFixed(2)+' km')}
@@ -1199,7 +1203,7 @@ function openActivity(id){
   requestAnimationFrame(drawActCharts);
 }
 /* ---------- kongsi ringkasan (PDF) ---------- */
-function shareCard(a){
+function shareCard(a){ensurePw(a);
   const W=1080,Hc=1350,cv=document.createElement('canvas');cv.width=W;cv.height=Hc;const g=cv.getContext('2d');
   const F=(w,s)=>`${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
   const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
