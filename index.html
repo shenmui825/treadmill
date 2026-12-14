@@ -170,6 +170,31 @@ details li em{display:block;font-style:normal;color:var(--mut);font-size:12px}
 .tests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tests .btn{font-size:13px;min-height:42px;padding:6px 8px}
 .tests .btn.w{border-color:#7a5a1f}
+/* larian: landskap telefon (skrin diputar) */
+@media (orientation:landscape) and (max-height:540px){
+  body.runlive{padding-bottom:0}
+  body.runlive header,body.runlive nav{display:none}
+  body.runlive main{max-width:none;padding:8px 10px}
+  body.runlive #runLive:not([hidden]){display:grid;gap:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px);
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"ban ban" "seg tiles" "next tiles" "chart adj" "ctrl skip"}
+  body.runlive #lostBanner{grid-area:ban;margin:0}
+  body.runlive .segbox{grid-area:seg;padding:0}
+  body.runlive .segbox .big{font-size:56px}
+  body.runlive .next{grid-area:next;margin:0;padding:5px 8px;font-size:13px}
+  body.runlive .grid{grid-area:tiles;margin:0;align-self:start}
+  body.runlive .tile{padding:5px 4px}
+  body.runlive .tile b{font-size:24px}
+  body.runlive #runChart{grid-area:chart;height:auto;min-height:70px}
+  body.runlive .adj{grid-area:adj;margin:0;align-self:end}
+  body.runlive .adj button{min-height:44px;font-size:24px}
+  body.runlive .ctrl{grid-area:ctrl}
+  body.runlive .ctrl .btn.xl{min-height:48px;font-size:16px}
+  body.runlive .skip{grid-area:skip;margin:0}
+  body.runlive .skip .btn{min-height:48px}
+  .flash{top:8px}
+  body:not(.runlive) .flash{top:62px}
+}
 /* history + activity summary (laptop sahaja) */
 @media(max-width:899px){nav button[data-v="hist"]{display:none}}
 body.wide main{max-width:1240px}
@@ -488,7 +513,7 @@ function show(v){if(v==='hist'&&!isWide())v='prog';view=v;$$('main>section').for
   if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
   if(v==='set'){renderConn();renderDiag()}
   if(v==='hist'){actId&&H.find(a=>a.id===actId)?openActivity(actId):closeActivity()}
-  document.body.classList.toggle('wide',v==='hist');
+  document.body.classList.toggle('wide',v==='hist');syncRunLive();
   window.scrollTo(0,0)}
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('#chipTM').onclick=$('#chipHR').onclick=()=>show('set');
@@ -717,11 +742,13 @@ $('#tmCon').onclick=()=>connectTM(false);$('#tmConAll').onclick=()=>connectTM(tr
 $('#hrCon').onclick=()=>connectHR();$('#hrOff').onclick=()=>disconnectHR();
 
 /* ============================== RUN ============================== */
-function renderRunIdle(){$('#runIdle').hidden=false;$('#runLive').hidden=true;
+function renderRunIdle(){$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive();
   $('#runSel').innerHTML=P.map(p=>`<option value="${p.id}"${p.id===curPid?' selected':''}>${esc(p.name)}</option>`).join('');
   const p=curProg();$('#idleChart').innerHTML=chartHTML(p.segs,{labels:1});$('#idleLegend').innerHTML=legendHTML();$('#idleStats').innerHTML=statsHTML(p);renderConn()}
 $('#runSel').onchange=e=>{selectProg(e.target.value);renderRunIdle()};
-function showRunLive(){$('#runIdle').hidden=true;$('#runLive').hidden=false}
+function showRunLive(){$('#runIdle').hidden=true;$('#runLive').hidden=false;syncRunLive()}
+function syncRunLive(){document.body.classList.toggle('runlive',view==='run'&&!!run&&!$('#runLive').hidden)}
+window.addEventListener('orientationchange',()=>setTimeout(()=>{if(run)renderRun()},300));
 function newRun(name,pid,segs){let c=0;const ends=segs.map(s=>c+=s.min*60);return{name,pid,segs,ends,total:c,elapsed:0,last:performance.now(),paused:false,idx:-1,so:0,io:0,dist:0,kcal:0,hrS:0,hrT:0,hrMax:0,warnKey:'',sentSpd:null,sentInc:null,fails:0,startAt:Date.now(),saved:0,
   samples:[],lastSmp:-99,maxSpd:0,maxInc:0,incS:0,elev:0,device:'',ctlUsed:false}}
 const segAt=t=>{const i=run.ends.findIndex(e=>t<e);return i<0?run.segs.length-1:i};
@@ -861,7 +888,7 @@ function finishRun(done){
   if(!run)return;const r=run;run=null;clearInterval(tickT);clearTimeout(applyT);LS.del('tm.run');wakeOff();
   if(controlling())cpSend([0x08,0x01]).then(x=>dlog('Henti (0x08 01) → '+cpText(x)));
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
-  renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true}
+  renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive()}
   const avg=r.elapsed>0?r.dist/(r.elapsed/3600):0;
   const saved=r.elapsed>=30?saveActivity(r,done):null,rec=isWide()?saved:null;
   ask(done?'Tahniah! Larian selesai 🎉':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p><div class="sum">
