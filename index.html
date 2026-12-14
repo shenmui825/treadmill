@@ -209,9 +209,22 @@ body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
   body.runlive .skip .btn{min-height:48px}
   .flash{top:8px}
   body:not(.runlive) .flash{top:62px}
+  body.runidle{padding-bottom:0}
+  body.runidle nav button{padding:5px 0 6px}
+  body.runidle header{padding:6px 12px}
+  body.runidle main{max-width:none;padding:8px 12px}
+  body.runidle #runIdle:not([hidden]){display:grid;gap:4px 14px;height:calc(100vh - 126px);height:calc(100dvh - 126px);
+    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"chart sel" "chart stats" "chart start" "legend note"}
+  body.runidle #runSel{grid-area:sel;margin:0}
+  body.runidle #idleChart{grid-area:chart;height:auto;min-height:120px;margin:0}
+  body.runidle #idleLegend{grid-area:legend;margin:0 2px}
+  body.runidle #idleStats{grid-area:stats;margin:4px 2px}
+  body.runidle #runStart{grid-area:start;align-self:end}
+  body.runidle #runIdle>p{grid-area:note;margin:0;font-size:11px}
 }
 /* history + activity summary (laptop sahaja) */
-@media(max-width:899px){nav button[data-v="hist"]{display:none}}
+@media (max-width:899px),(max-height:540px){nav button[data-v="hist"]{display:none}}
 body.wide main{max-width:1240px}
 .hlist .pcard{cursor:pointer}
 .hmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:4px}.hmeta b{color:var(--tx)}
@@ -222,7 +235,7 @@ body.wide main{max-width:1240px}
 .acthead .ttl{text-align:center;font-weight:800;font-size:18px;margin:8px 0 6px}
 .chart.act{height:190px}
 #idleChart{height:230px;margin-top:4px}
-@media (min-width:900px){#idleChart{height:320px}}
+@media (min-width:900px) and (min-height:541px){#idleChart{height:320px}}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;text-align:center}
 .kpis div+div{border-left:1px solid var(--line)}
 .kpis b{display:block;font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums}.kpis span{font-size:11.5px;color:var(--mut)}
@@ -239,7 +252,7 @@ table.kv tr:last-child td{border-bottom:0}
 table.kv td:first-child{color:var(--mut);width:34%}
 table.kv td small{display:block;color:var(--mut);font-size:11px}
 table.kv td b{font-variant-numeric:tabular-nums}
-@media(min-width:900px){
+@media (min-width:900px) and (min-height:541px){
   .hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.hlist .pcard{margin:0}
   .actgrid{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
   .actside{position:sticky;top:64px}
@@ -436,7 +449,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.14-5'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.14-6'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -776,7 +789,7 @@ function renderRunIdle(){$('#runIdle').hidden=false;$('#runLive').hidden=true;sy
   const p=curProg();$('#idleChart').innerHTML=chartHTML(p.segs,{labels:1});$('#idleLegend').innerHTML=legendHTML();$('#idleStats').innerHTML=statsHTML(p);renderConn()}
 $('#runSel').onchange=e=>{selectProg(e.target.value);renderRunIdle()};
 function showRunLive(){$('#runIdle').hidden=true;$('#runLive').hidden=false;syncRunLive()}
-function syncRunLive(){document.body.classList.toggle('runlive',view==='run'&&!!run&&!$('#runLive').hidden)}
+function syncRunLive(){document.body.classList.toggle('runlive',view==='run'&&!!run&&!$('#runLive').hidden);document.body.classList.toggle('runidle',view==='run'&&!$('#runIdle').hidden)}
 window.addEventListener('orientationchange',()=>setTimeout(()=>{if(run)renderRun()},300));
 /* paksa landskap tanpa Auto-rotate: skrin penuh + screen.orientation.lock (Chrome Android) */
 const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
@@ -1038,7 +1051,7 @@ function chartHover(box,e){const G=seriesGeom(box);if(G.pts.length<2)return;cons
   const t=(x-G.L)/(G.W-G.L-G.R)*G.dur;let best=G.pts[0];for(const p of G.pts){if(Math.abs(p[0]-t)<Math.abs(best[0]-t))best=p}
   const px=G.X(best[0]),vl=box.querySelector('.vline'),tp=box.querySelector('.tip');vl.hidden=tp.hidden=false;vl.style.left=px+'px';
   tp.textContent=`${fmtT(best[0])} · ${G.s.dec?best[G.s.k].toFixed(1):best[G.s.k]} ${G.s.u}`;tp.style.left=clamp(px,60,G.W-60)+'px'}
-const WIDE=window.matchMedia('(min-width:900px)'),isWide=()=>WIDE.matches;
+const WIDE=window.matchMedia('(min-width:900px) and (min-height:541px)'),isWide=()=>WIDE.matches;
 let rsT=null;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(view==='hist'){if(!isWide())show('prog');else if(actId)drawActCharts()}},150)});
 
 /* ============================== DIAGNOSTICS ============================== */
