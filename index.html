@@ -294,6 +294,77 @@ table.kv td b{font-variant-numeric:tabular-nums}
   .kpis b{font-size:28px}
 }
 pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto;margin:0}
+/* ===== skrin aktiviti telefon ===== */
+.ph{display:none}
+@media not all and (min-width:900px) and (min-height:541px){
+  #runLive>:not(.ph):not(#lostBanner){display:none!important}
+  #runLive>.ph{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"l l" "c c" "strip strip" "cur nxt" "r r" "ctl ctl"}
+  .phL{grid-area:l;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .pt{position:relative;background:var(--card);border:1px solid transparent;border-radius:20px;padding:8px 6px 10px;text-align:center;min-width:0;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;color:var(--tx);font:inherit}
+  .pt .h{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);text-align:left;white-space:nowrap}
+  .pt .h svg{width:28px;height:28px;padding:5px;border-radius:50%;background:var(--bg2);fill:none;stroke:var(--tx);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .pt b{font-size:27px;font-weight:800;font-style:italic;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .pt b.long{font-size:19px;line-height:1.55}
+  .pt .d{position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:var(--bg2);border-radius:9px;padding:3px 6px}
+  .pt .d i{width:5px;height:5px;border-radius:50%;background:#7b685b}.pt .d i.on{background:#fff}
+  .pt.hrhi{border-color:var(--bad);background:#4a1d18}.pt.hrhi b{color:#ff8f84}
+  .phC{grid-area:c;min-width:0;display:flex;flex-direction:column}
+  .phS{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);min-height:20px;white-space:nowrap;overflow:hidden}
+  .phS b{color:var(--tx)}.phS #pState{overflow:hidden;text-overflow:ellipsis}.phS.warn #pState{color:var(--warn);font-weight:700}
+  .phS .lg{margin-left:auto;display:flex;gap:5px;align-items:center;font-size:11px}.phS .lg i{width:14px;height:3px;background:#fff;border-radius:2px}.phS .lg i.q{width:9px;height:9px;background:var(--warn);margin-left:4px}
+  .phG{position:relative;height:230px;margin:8px 24px 20px 24px}
+  .phG .gl{position:absolute;left:0;right:0;border-top:1px dashed #57453a}.phG .gl.z{border-top:1px solid #7b685b}
+  .phG .gl span{position:absolute;top:-8px;font-size:11.5px;line-height:16px;color:var(--tx);font-variant-numeric:tabular-nums}.phG .gl .a{right:calc(100% + 6px)}.phG .gl .z2{left:calc(100% + 6px)}
+  .phG .tx{position:absolute;top:calc(100% + 4px);transform:translateX(-50%);font-size:11.5px;color:var(--tx)}
+  .phB{position:absolute;inset:0;display:flex;align-items:flex-end}
+  .phB>i{display:block;min-width:1px;height:100%;position:relative;border-right:1px solid var(--bg)}
+  .phB>i>u{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--g) 55%,var(--bg));border-top:5px solid var(--g)}
+  .phB>i.past{opacity:.4}
+  .phG svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .phG svg path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+  .phN{position:absolute;top:0;bottom:0;width:1px;background:#ffffff80;pointer-events:none}
+  .phN i{position:absolute;left:-7px;width:15px;height:15px;margin-bottom:-7px;border-radius:50%;border:4px solid #fff;background:var(--bg)}
+  .phT{grid-area:strip;position:relative;height:30px;min-width:0}
+  .phT>div{position:absolute;inset:0;overflow:hidden}
+  .phT>div>div{position:absolute;left:0;top:10px;height:10px;display:flex}
+  .phT>div>div>i{height:100%;padding:0 2px;box-sizing:border-box}.phT>div>div>i::before{content:"";display:block;height:100%;border-radius:6px;background:var(--g)}
+  .phT>div>div>i.past{opacity:.35}
+  .phT>s{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;border-radius:2px;background:#fff}
+  .pp{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:24px;min-height:46px;padding:0 5px 0 0;min-width:0}
+  .pp button{width:46px;height:46px;border-radius:50%;border:0;background:var(--bg2);color:var(--tx);font-size:16px;flex:none;padding:0}
+  .pp span{flex:1;text-align:center;border-radius:18px;background:var(--g,var(--card2));color:#1c1411;font-weight:800;font-size:13.5px;line-height:36px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+  .pp.n0 span{background:none;color:var(--mut)}
+  #pCur{grid-area:cur}#pNxt{grid-area:nxt}
+  #pNxt.soon{box-shadow:0 0 0 3px var(--acc)}
+  .phR{grid-area:r;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pc{display:flex;flex-direction:row-reverse;gap:6px;min-width:0}
+  .pc button{flex:1;min-width:0;min-height:56px;border:4px solid var(--card);border-radius:22px;background:var(--bg2);color:var(--tx);font-size:24px;font-weight:700;padding:0}
+  .pc button:active{background:var(--acc);color:#1c1411}
+  .pc>div{flex:1.3;min-width:0;background:var(--card);border:1px solid transparent;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .pc>div span{font-size:11px;color:var(--mut)}.pc>div b{font-size:21px;font-weight:800;font-style:italic;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pc>div small{font-size:10.5px;color:var(--mut);min-height:13px;white-space:nowrap}
+  .pc.off>div{border-color:var(--warn)}.pc.off small{color:var(--warn)}
+  #pLeft{grid-column:1/3;background:var(--card);border-radius:22px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--mut)}
+  #pLeft b{font-size:22px;font-weight:800;font-style:italic;color:var(--tx);font-variant-numeric:tabular-nums}
+  .phK{grid-area:ctl;display:grid;grid-template-columns:1fr 1fr 48px;gap:8px}
+  .phK button{min-height:48px;border:0;border-radius:24px;background:var(--card2);color:var(--tx);font-size:15px;font-weight:700;padding:0 4px}
+  .phK #pPause.acc{background:var(--acc);color:#1c1411}.phK .e{background:#5a231c;color:#ffd5cf}
+}
+@media (orientation:landscape) and (max-height:540px){
+  body.runlive main{padding:8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  body.runlive #runLive:not([hidden]){display:flex;flex-direction:column;gap:6px;height:calc(100vh - 16px);height:calc(100dvh - 16px - env(safe-area-inset-bottom))}
+  #runLive>.ph{flex:1;min-height:0;gap:8px 12px;grid-template-columns:178px minmax(0,1fr) 142px;grid-template-rows:minmax(0,1fr) 46px 46px;grid-template-areas:"l c r" "ctl c r" "cur strip nxt"}
+  .phL{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:9px 8px}
+  .pt{min-height:0;padding:5px 5px 7px;border-radius:16px}.pt .h{font-size:12px;gap:5px}.pt .h svg{width:24px;height:24px;padding:4px}
+  .pt b{font-size:24px}.pt b.long{font-size:17px;line-height:1.4}
+  .phG{flex:1;height:auto;min-height:0}
+  .phT{align-self:center}
+  .phR{grid-template-rows:minmax(0,1fr) 42px;gap:8px}
+  .pc{flex-direction:column}.pc button{min-height:44px;flex:1}.pc>div{flex:1.5}
+  #pLeft{min-height:0}
+  .phK{grid-template-columns:1fr 1fr 40px;gap:6px}.phK button{min-height:46px;font-size:13px}
+  body.runlive .flash{left:calc(204px + env(safe-area-inset-left));right:calc(168px + env(safe-area-inset-right));padding:6px 8px}body.runlive .flash b{font-size:24px}body.runlive .flash small,body.runlive .flash span{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -347,6 +418,26 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
   <div id="runLive" hidden>
     <div id="lostBanner" class="banner" hidden></div>
+    <div class="ph" id="ph">
+      <div class="phL">
+        <button class="pt" data-pt="t"><span class="h"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg><span id="ptTu"></span></span><b id="ptT">0:00</b><span class="d"><i></i><i></i></span></button>
+        <button class="pt" data-pt="p"><span class="h"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0M12 16l4-5"/></svg><span id="ptPu"></span></span><b id="ptP">--</b><span class="d"><i></i><i></i></span></button>
+        <div class="pt"><span class="h"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>m</span><b id="ptD">0</b></div>
+        <div class="pt"><span class="h"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 1-3 0-6 2-9z"/></svg>kcal</span><b id="ptK">0</b></div>
+        <button class="pt" data-pt="h" id="ptHt"><span class="h"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg><span id="ptHu"></span></span><b id="ptH">--</b><span class="d"><i></i><i></i></span></button>
+        <div class="pt"><span class="h"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>m naik</span><b id="ptE">0</b></div>
+      </div>
+      <div class="phC"><div class="phS" id="phS"><b id="pSeg"></b><span id="pState"></span><span class="lg"><i></i>km/j<i class="q"></i>incline %</span></div><div class="phG" id="phG"></div></div>
+      <div class="phR">
+        <div class="pc" id="pcS"><button data-adj="s+" aria-label="Tambah speed">+</button><div><span>km/j</span><b id="pSpd">0.0</b><small id="pSpdT"></small></div><button data-adj="s-" aria-label="Kurangkan speed">−</button></div>
+        <div class="pc" id="pcI"><button data-adj="i+" aria-label="Tambah incline">+</button><div><span>incline</span><b id="pInc">0 %</b><small id="pIncT"></small></div><button data-adj="i-" aria-label="Kurangkan incline">−</button></div>
+        <div id="pLeft">baki <b id="pLeftT">0:00</b></div>
+      </div>
+      <div class="phK"><button id="pPause" data-px="rPause">❚❚ Jeda</button><button class="e" data-px="rEnd">■ Tamat</button><button data-px="rRot" aria-label="Putar skrin">⟳</button></div>
+      <div class="pp" id="pCur"><button data-px="rPrev" aria-label="Segmen sebelum">⏮</button><span></span></div>
+      <div class="phT" id="phT"></div>
+      <div class="pp" id="pNxt"><button data-px="rNextB" aria-label="Segmen seterusnya">⏭</button><span></span></div>
+    </div>
     <div class="segbox" id="segbox">
       <div class="mut">Segmen <b id="rSegN">1/1</b> · <span id="rState">baki segmen</span></div>
       <div class="big" id="rSegLeft">0:00</div>
@@ -502,7 +593,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.15-4'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.15-5'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -927,7 +1018,7 @@ async function beginRun(resumed,startP){
   if(resumed){run.idx=segAt(run.elapsed)}
   clearInterval(tickT);tickT=setInterval(tick,250);tick();
 }
-function buildRunChart(){$('#runChart').innerHTML=chartHTML(run.segs,{labels:1,pos:1})}
+function buildRunChart(){buildPhone();$('#runChart').innerHTML=chartHTML(run.segs,{labels:1,pos:1})}
 function tick(){
   const r=run;if(!r)return;const now=performance.now(),dt=Math.max(0,(now-r.last)/1000);r.last=now;
   if(!r.paused&&r.idx>=0){
@@ -1014,7 +1105,7 @@ function renderRun(){
   const lb=$('#lostBanner');let msg='';
   if(TM.state==='lost')msg=`⚠ Treadmill terputus — cuba sambung semula (#${TM.retry}). Larian diteruskan: ikut bunyi isyarat & laras sendiri.`;
   else if(HR.state==='lost')msg=`⚠ Monitor heart rate terputus — cuba sambung semula (#${HR.retry}).`;
-  lb.hidden=!msg;if(msg&&lb.textContent!==msg)lb.textContent=msg;
+  lb.hidden=!msg;if(msg&&lb.textContent!==msg)lb.textContent=msg;renderPhone();
 }
 $$('[data-adj]').forEach(b=>b.onclick=()=>{if(!run||run.idx<0)return;const k=b.dataset.adj,s=curSeg();
   if(k[0]==='s'){const l=speedLim();const v=r1(clamp(s.speed+run.so+(k[1]==='+'?S.spdStep:-S.spdStep),l.min,l.max));run.so=r1(v-s.speed)}
@@ -1819,6 +1910,43 @@ $('#gdOut').onclick=()=>{try{GD.tok&&google.accounts.oauth2.revoke(GD.tok,()=>{}
 const GD_CID_DEF='286567169135-kh1v8k93sg3ubfepol1m5laj26oirrpf.apps.googleusercontent.com';
 if(!gdCidOk((S.gClientId||'').trim())){S.gClientId=GD_CID_DEF;LS.set('tm.settings',S);const ci=$('[data-set="gClientId"]');if(ci)ci.value=S.gClientId}
 renderGd();
+/* ============================== SKRIN AKTIVITI TELEFON ============================== */
+const PHS=Object.assign({t:0,p:0,h:0},LS.get('tm.ph',{})),PHW=600; // PHW: jalur bawah tunjuk 10 minit
+const gradeCol=v=>v<=2?'#58c98a':v<=5?'#ffc24d':v<=9?'#ff8a2b':'#ff5b4d';
+let phA=null;
+function buildPhone(){const r=run;if(!r)return;const tot=r.total||1,ms=Math.max(...r.segs.map(s=>s.speed)),mi=Math.max(...r.segs.map(s=>s.incl));
+  const st=ms<=9.5?2:ms<=14.5?3:ms<=19?4:5,it=mi<=5?1:mi<=10?2:mi<=15?3:6;phA={sp:st*5,inc:it*5};
+  let h='';for(let i=0;i<=5;i++)h+=`<div class="gl${i?'':' z'}" style="bottom:${i*20}%"><span class="a">${i*st}</span><span class="z2">${i*it}</span></div>`;
+  h+='<div class="phB">'+r.segs.map(s=>`<i style="flex:${s.min} 1 0;--g:${gradeCol(s.incl)}"><u style="height:${clamp(s.incl/phA.inc*100,0,100)}%"></u></i>`).join('')+'</div>';
+  let d='',x=0;r.segs.forEach((s,i)=>{const y=(100-s.speed/phA.sp*100).toFixed(2);d+=`${i?'L':'M'}${x.toFixed(2)} ${y}`;x+=s.min*60/tot*100;d+=`L${x.toFixed(2)} ${y}`});
+  h+=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" stroke="#1c1411" stroke-width="5"/><path d="${d}" stroke="#fff" stroke-width="2.5"/></svg>`;
+  const m=tot/60,step=[1,2,5,10,15,20,30,60].find(k=>m/k<=5)||120;for(let k=step;k<=m+.01;k+=step)h+=`<span class="tx" style="left:${k/m*100}%">${fmtT(k*60)}</span>`;
+  $('#phG').innerHTML=h+'<div class="phN"><i></i></div>';
+  $('#phT').innerHTML=`<div><div style="width:${Math.max(1,tot/PHW)*100}%">${r.segs.map(s=>`<i style="flex:${s.min} 1 0;--g:${gradeCol(s.incl)}"></i>`).join('')}</div></div><s></s>`;renderPhone()}
+function renderPhone(){const r=run;if(!r||!phA)return;const i=Math.max(0,r.idx),s=r.segs[i],q=r.segs[i+1],a=actual(),ts=tgtSpeed(),ti=tgtIncl(),spd=a.spd!=null?a.spd:ts,inc=a.inc!=null?a.inc:ti,left=r.ends[i]-r.elapsed;
+  const put=(id,v)=>{const e=$(id);if(e.textContent!==v){e.textContent=v;e.classList.toggle('long',v.length>5)}},pc=v=>v<.5?'--':fmtT(3600/v);
+  put('#ptT',fmtT(PHS.t?r.total-r.elapsed:r.elapsed));$('#ptTu').textContent=PHS.t?'baki':'masa';
+  const av=r.elapsed>5?r.dist/r.elapsed*3600:0;put('#ptP',pc(PHS.p?av:spd));$('#ptPu').textContent=PHS.p?'/km pur.':'/km';
+  put('#ptD',String(Math.round(r.dist*1000)));put('#ptK',String(Math.round(r.kcal)));put('#ptE',String(Math.round(r.elev||0)));
+  const hr=curHR(),hi=!!hr&&S.hrWarn&&hr>=hrLimit();put('#ptH',PHS.h?(r.hrT>0?String(Math.round(r.hrS/r.hrT)):'--'):String(hr||'--'));
+  $('#ptHu').textContent=PHS.h?'purata':hr?'bpm Z'+(hrZone(hr)+1):'bpm';$('#ptHt').classList.toggle('hrhi',hi);$('#ptH').style.color=hr&&!hi&&!PHS.h?ZN[hrZone(hr)].c:'';
+  $('#pSpd').textContent=spd.toFixed(1);$('#pInc').textContent=fmtI(inc)+' %';
+  const os=!r.paused&&a.spd!=null&&Math.abs(a.spd-ts)>.25,oi=!r.paused&&a.inc!=null&&Math.abs(a.inc-ti)>.45,of=(v,f)=>v?(v>0?'+':'')+f(v):'';
+  $('#pcS').classList.toggle('off',os);$('#pcI').classList.toggle('off',oi);
+  $('#pSpdT').textContent=os?'sasaran '+ts.toFixed(1):of(r.so,v=>v.toFixed(1));$('#pIncT').textContent=oi?'sasaran '+fmtI(ti):of(r.io,fmtI);
+  $('#pLeftT').textContent=fmtT(left);
+  $('#pSeg').textContent=`Segmen ${i+1}/${r.segs.length}`;$('#pState').textContent=r.paused?'❚❚ DIJEDA':'· '+$('#rMode').textContent;$('#phS').classList.toggle('warn',r.paused);
+  const pb=$('#pPause');pb.textContent=r.paused?'▶ Sambung':'❚❚ Jeda';pb.classList.toggle('acc',r.paused);
+  const pill=(el,v)=>{el.classList.toggle('n0',!v);el.style.setProperty('--g',v?gradeCol(v.incl):'');el.querySelector('span').textContent=v?`${v.speed.toFixed(1)} · ${fmtI(v.incl)}%`:'tamat'};
+  pill($('#pCur'),s);pill($('#pNxt'),q);$('#pNxt').classList.toggle('soon',left<=10&&!r.paused);
+  const x=clamp(r.elapsed/r.total*100,0,100),n=$('#phG .phN');n.style.left=x+'%';n.firstChild.style.bottom=clamp(spd/phA.sp*100,0,100)+'%';
+  $$('#phG .phB>i').forEach((b,k)=>b.classList.toggle('past',k<i));
+  const w=Math.min(r.total,PHW),o=clamp(r.elapsed-w*.15,0,r.total-w),tr=$('#phT>div>div');tr.style.transform=`translateX(${-o/Math.max(r.total,PHW)*100}%)`;
+  $('#phT>s').style.left=(r.elapsed-o)/w*100+'%';[...tr.children].forEach((b,k)=>b.classList.toggle('past',k<i))}
+function phDots(){$$('[data-pt]').forEach(b=>b.querySelectorAll('.d i').forEach((d,k)=>d.classList.toggle('on',k===PHS[b.dataset.pt])))}
+$$('[data-pt]').forEach(b=>b.onclick=()=>{const k=b.dataset.pt;PHS[k]=PHS[k]?0:1;LS.set('tm.ph',PHS);phDots();renderPhone()});phDots();
+$$('[data-px]').forEach(b=>b.onclick=()=>$('#'+b.dataset.px).click());
+new MutationObserver(()=>{const t=$('#rState').textContent;if(!run||run.idx<0){$('#pState').textContent=t;$('#phS').classList.add('warn')}}).observe($('#rState'),{childList:true,characterData:true,subtree:true});
 /* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
 let newVer=null,updHidden=false;
 $('#verNow').textContent=APP_VERSION;
