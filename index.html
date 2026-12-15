@@ -319,9 +319,28 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   body.runlive .flash b{font-size:22px}body.runlive .flash small,body.runlive .flash span{font-size:12px;margin:0}
 }
 @media (orientation:landscape) and (max-height:540px){
-  body.runlive .phw{grid-area:chart;min-height:0}
+  /* graf besar: jubin sebaris di atas, graf kiri, masa & butang di kanan */
+  body.runlive #runLive:not([hidden]){gap:6px 8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 224px;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"ban ban ban" "tiles tiles tiles" "chart chart seg" "chart chart next" "chart chart adj" "ctrl skip skip"}
+  body.runlive #runLive .grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+  body.runlive #runLive .tile{padding:3px 2px}body.runlive #runLive .tile span,body.runlive #runLive .tile small{font-size:10.5px}
+  body.runlive .segbox .big{font-size:48px;line-height:.98}body.runlive .segbox .mut{font-size:12.5px}body.runlive .segbox .small{font-size:10.5px;white-space:nowrap}
+  body.runlive .next{font-size:11.5px;padding:5px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.runlive .adj{grid-template-columns:1fr;gap:6px}
+  body.runlive .adj>div{grid-template-columns:62px minmax(0,1fr) 62px;align-items:center;padding:3px;gap:2px}
+  body.runlive .adj>div>span{grid-column:2;grid-row:1}body.runlive .adj>div>span b{display:block}
+  body.runlive .adj button{grid-row:1}
+  body.runlive .phw{grid-area:chart;height:0;min-height:100%}
   body.runlive .phG{flex:1;height:auto;min-height:0}
-  body.runlive .flash{top:108px;left:8px;right:auto;width:calc(47.6% - 10px);margin:0}
+  body.runlive .flash{top:82px;left:8px;right:244px}
+  body.runlive .adj{gap:4px}body.runlive .adj>div{padding:2px}
+  body.runlive #lostBanner{padding:5px 10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.runlive #lostBanner:not([hidden])~.next{display:none}
+  body.runlive #lostBanner:not([hidden])~.adj{grid-row:4/6}
+}
+@media (orientation:landscape) and (max-height:385px){
+  body.runlive .segbox .big{font-size:38px}body.runlive .next{padding:3px 4px}
+  body.runlive .ctrl .btn.xl,body.runlive .skip .btn{min-height:44px}
 }
 </style>
 </head>
@@ -534,7 +553,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.15-7'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.15-8'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
