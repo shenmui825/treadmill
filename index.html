@@ -294,6 +294,35 @@ table.kv td b{font-variant-numeric:tabular-nums}
   .kpis b{font-size:28px}
 }
 pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto;margin:0}
+/* ===== larian di telefon: graf dua paksi, pace & pendakian ===== */
+.phw,.tile.pho{display:none}
+@media not all and (min-width:900px) and (min-height:541px){
+  #runLive .tile.pho{display:block}#runLive .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #runLive .tile b{font-size:24px}#runLive .tile b.s{font-size:15px;line-height:1.84}#runLive .tile span{font-size:11px;white-space:nowrap}
+  #runLive #runChart{display:none}
+  .phw{display:flex;flex-direction:column;background:var(--bg2);border-radius:12px;padding:6px 8px 4px;min-width:0}
+  .phw .lg{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}.phw .lg span{display:flex;align-items:center;gap:5px}
+  .phw .lg i{width:14px;height:3px;background:#fff;border-radius:2px}.phw .lg i.q{width:9px;height:9px;background:var(--warn)}
+  .phG{position:relative;height:150px;margin:9px 20px 19px}
+  .phG .gl{position:absolute;left:0;right:0;border-top:1px dashed #4a3a30}.phG .gl.z{border-top:1px solid #7b685b}
+  .phG .gl span{position:absolute;top:-8px;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums}.phG .gl .a{right:calc(100% + 5px)}.phG .gl .b{left:calc(100% + 5px)}
+  .phG .tx{position:absolute;top:calc(100% + 3px);transform:translateX(-50%);font-size:11px}
+  .phB{position:absolute;inset:0;display:flex}
+  .phB>i{display:block;min-width:1px;height:100%;position:relative;border-right:1px solid var(--bg2)}
+  .phB>i>u{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--g) 55%,var(--bg2));border-top:4px solid var(--g)}
+  .phB>i.past{opacity:.4}
+  .phG svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .phG svg path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+  .phN{position:absolute;top:0;bottom:0;width:1px;background:#ffffff80;pointer-events:none}
+  .phN i{position:absolute;left:-7px;width:14px;height:14px;margin-bottom:-7px;border-radius:50%;border:4px solid #fff;background:var(--bg)}
+  body.runlive .flash{padding:6px 10px;max-width:420px}
+  body.runlive .flash b{font-size:22px}body.runlive .flash small,body.runlive .flash span{font-size:12px;margin:0}
+}
+@media (orientation:landscape) and (max-height:540px){
+  body.runlive .phw{grid-area:chart;min-height:0}
+  body.runlive .phG{flex:1;height:auto;min-height:0}
+  body.runlive .flash{top:108px;left:8px;right:auto;width:calc(47.6% - 10px);margin:0}
+}
 </style>
 </head>
 <body>
@@ -357,11 +386,14 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
       <div class="tile main" id="tSpd"><span>Speed km/j</span><b id="rSpd">0.0</b><small id="rSpdT"></small></div>
       <div class="tile main" id="tInc"><span>Incline %</span><b id="rInc">0</b><small id="rIncT"></small></div>
       <div class="tile" id="tHr"><span>Heart rate bpm</span><b id="rHr">--</b><small id="rHrT"></small></div>
+      <div class="tile pho"><span>Pace /km</span><b id="rPace">--</b><small id="rPaceT"></small></div>
       <div class="tile"><span>Jarak km</span><b id="rDist">0.00</b><small id="rDistT"></small></div>
       <div class="tile"><span>Kalori kcal</span><b id="rKcal">0</b><small id="rKcalT">anggaran</small></div>
+      <div class="tile pho"><span>Pendakian m</span><b id="rElev">0</b><small>terkumpul</small></div>
       <div class="tile"><span>Mod</span><b class="s" id="rMode">Panduan</b><small id="rModeT"></small></div>
     </div>
     <div class="chart run" id="runChart"></div>
+    <div class="phw"><div class="lg"><span><i></i>Speed km/j</span><span>Incline %<i class="q"></i></span></div><div class="phG" id="phG"></div></div>
     <div class="adj">
       <div><span>Speed <b id="rSo"></b></span><button data-adj="s-" aria-label="Kurangkan speed">−</button><button data-adj="s+" aria-label="Tambah speed">+</button></div>
       <div><span>Incline <b id="rIo"></b></span><button data-adj="i-" aria-label="Kurangkan incline">−</button><button data-adj="i+" aria-label="Tambah incline">+</button></div>
@@ -502,7 +534,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.15-6'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.15-7'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -927,7 +959,7 @@ async function beginRun(resumed,startP){
   if(resumed){run.idx=segAt(run.elapsed)}
   clearInterval(tickT);tickT=setInterval(tick,250);tick();
 }
-function buildRunChart(){$('#runChart').innerHTML=chartHTML(run.segs,{labels:1,pos:1})}
+function buildRunChart(){buildPhone();$('#runChart').innerHTML=chartHTML(run.segs,{labels:1,pos:1})}
 function tick(){
   const r=run;if(!r)return;const now=performance.now(),dt=Math.max(0,(now-r.last)/1000);r.last=now;
   if(!r.paused&&r.idx>=0){
@@ -1014,7 +1046,7 @@ function renderRun(){
   const lb=$('#lostBanner');let msg='';
   if(TM.state==='lost')msg=`⚠ Treadmill terputus — cuba sambung semula (#${TM.retry}). Larian diteruskan: ikut bunyi isyarat & laras sendiri.`;
   else if(HR.state==='lost')msg=`⚠ Monitor heart rate terputus — cuba sambung semula (#${HR.retry}).`;
-  lb.hidden=!msg;if(msg&&lb.textContent!==msg)lb.textContent=msg;
+  lb.hidden=!msg;if(msg&&lb.textContent!==msg)lb.textContent=msg;renderPhone();
 }
 $$('[data-adj]').forEach(b=>b.onclick=()=>{if(!run||run.idx<0)return;const k=b.dataset.adj,s=curSeg();
   if(k[0]==='s'){const l=speedLim();const v=r1(clamp(s.speed+run.so+(k[1]==='+'?S.spdStep:-S.spdStep),l.min,l.max));run.so=r1(v-s.speed)}
@@ -1819,6 +1851,21 @@ $('#gdOut').onclick=()=>{try{GD.tok&&google.accounts.oauth2.revoke(GD.tok,()=>{}
 const GD_CID_DEF='286567169135-kh1v8k93sg3ubfepol1m5laj26oirrpf.apps.googleusercontent.com';
 if(!gdCidOk((S.gClientId||'').trim())){S.gClientId=GD_CID_DEF;LS.set('tm.settings',S);const ci=$('[data-set="gClientId"]');if(ci)ci.value=S.gClientId}
 renderGd();
+/* ============================== LARIAN DI TELEFON: graf dua paksi, pace, pendakian ============================== */
+const gradeCol=v=>v<=2?'#58c98a':v<=5?'#ffc24d':v<=9?'#ff8a2b':'#ff5b4d';
+let phMax=1;
+function buildPhone(){const r=run;if(!r)return;const tot=r.total||1,ms=Math.max(...r.segs.map(s=>s.speed)),mi=Math.max(...r.segs.map(s=>s.incl));
+  const st=ms<=9.5?2:ms<=14.5?3:ms<=19?4:5,it=mi<=5?1:mi<=10?2:mi<=15?3:6;phMax=st*5;
+  let h='';for(let i=0;i<=5;i++)h+=`<div class="gl${i?'':' z'}" style="bottom:${i*20}%"><span class="a">${i*st}</span><span class="b">${i*it}</span></div>`;
+  h+='<div class="phB">'+r.segs.map(s=>`<i style="flex:${s.min} 1 0;--g:${gradeCol(s.incl)}"><u style="height:${clamp(s.incl/it*20,0,100)}%"></u></i>`).join('')+'</div>';
+  let d='',x=0;r.segs.forEach((s,i)=>{const y=(100-s.speed/phMax*100).toFixed(2);d+=`${i?'L':'M'}${x.toFixed(2)} ${y}`;x+=s.min*60/tot*100;d+=`L${x.toFixed(2)} ${y}`});
+  h+=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" stroke="#140e0c" stroke-width="5"/><path d="${d}" stroke="#fff" stroke-width="2.5"/></svg>`;
+  const m=tot/60,step=[1,2,5,10,15,20,30,60].find(k=>m/k<=5)||120;for(let k=step;k<=m+.01;k+=step)h+=`<span class="tx" style="left:${k/m*100}%">${fmtT(k*60)}</span>`;
+  $('#phG').innerHTML=h+'<div class="phN"><i></i></div>';renderPhone()}
+function renderPhone(){const r=run,n=$('#phG .phN');if(!r||!n)return;const a=actual(),v=a.spd!=null?a.spd:tgtSpeed(),pc=x=>x<.5?'--':fmtT(3600/x);
+  $('#rPace').textContent=pc(v);$('#rPaceT').textContent=r.elapsed>5?'purata '+pc(r.dist/r.elapsed*3600):'';$('#rElev').textContent=Math.round(r.elev||0);
+  n.style.left=clamp(r.elapsed/r.total*100,0,100)+'%';n.firstChild.style.bottom=clamp(v/phMax*100,0,100)+'%';
+  $$('#phG .phB>i').forEach((b,k)=>b.classList.toggle('past',k<r.idx))}
 /* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
 let newVer=null,updHidden=false;
 $('#verNow').textContent=APP_VERSION;
