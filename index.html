@@ -186,7 +186,6 @@ details li em{display:block;font-style:normal;color:var(--mut);font-size:12px}
 .updbar span{flex:1}.updbar .btn{min-height:40px;padding:6px 12px}
 body.runlive .updbar{display:none}
 .note.pulse{animation:pop .35s}
-#btBar.updbar{top:calc(62px + env(safe-area-inset-top));bottom:auto!important}
 nav{transition:transform .25s ease}.updbar{transition:bottom .25s ease}
 body.navhide nav{transform:translateY(105%)}
 body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
@@ -569,7 +568,6 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Tetapan</button>
 </nav>
 
-<div id="btBar" class="updbar" hidden><span id="btBarTxt">Sambung semula peranti Bluetooth</span><button id="btBarBtn" class="btn acc">Sambung</button><button id="btBarX" class="btn ghost" aria-label="Tutup">✕</button></div>
 <div id="updBar" class="updbar" hidden><span>⬆ Versi baru tersedia <b id="updVer"></b></span><button id="updBtn" class="btn acc">Kemas kini</button><button id="updX" class="btn ghost" aria-label="Tutup">✕</button></div>
 <div id="flash" class="flash" hidden></div>
 <div id="cd" class="cd" hidden><span class="mut">Bersedia…</span><b id="cdN">3</b><button id="cdX" class="btn ghost">Batal</button></div>
@@ -578,7 +576,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.16-9'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.16-10'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1632,21 +1630,14 @@ function waitAdv(dev,ms){return new Promise(res=>{if(!dev.watchAdvertisements)re
   const fin=()=>{if(done)return;done=true;try{ac.abort()}catch(e){}res()};
   dev.addEventListener('advertisementreceived',fin,{once:true});dev.watchAdvertisements({signal:ac.signal}).catch(fin);setTimeout(fin,ms)})}
 async function autoReconnect(){
-  const want=[];const sTM=LS.get('tm.btTM',null),sHR=LS.get('tm.btHR',null);
+  const sTM=LS.get('tm.btTM',null),sHR=LS.get('tm.btHR',null);
   if(sTM&&TM.state==='off'){const d=await knownDev(sTM.id);if(d){TM.dev=d;TM.userOff=false;if(!d._tmL){d.addEventListener('gattserverdisconnected',onTMLost);d._tmL=1}
       let ok=false;for(let i=0;i<3&&!ok&&!TM.userOff;i++){try{if(i)await waitAdv(d,8000);await setupTM();ok=true}catch(e){dlog('Auto-sambung treadmill #'+(i+1)+' gagal: '+e.message)}}
-      if(ok)toast('Treadmill disambung semula ✓','ok');else{setTM('off');want.push('treadmill')}}
-    else want.push('treadmill')}
+      if(ok)toast('Treadmill disambung semula ✓','ok');else setTM('off')}}
   if(sHR&&HR.state==='off'){const d=await knownDev(sHR.id);if(d){HR.dev=d;HR.userOff=false;if(!d._hrL){d.addEventListener('gattserverdisconnected',onHRLost);d._hrL=1}
       let ok=false;for(let i=0;i<3&&!ok&&!HR.userOff;i++){try{if(i)await waitAdv(d,8000);await setupHR();ok=HR.state==='on'}catch(e){}}
-      if(ok)toast('Monitor heart rate disambung semula ✓','ok');else{setHR('off');want.push('monitor heart rate')}}
-    else want.push('monitor heart rate')}
-  if(want.length){$('#btBarTxt').textContent='Sambung semula '+want.join(' & ');$('#btBar').hidden=false;$('#btBar').dataset.w=want.join(',')}
+      if(ok)toast('Monitor heart rate disambung semula ✓','ok');else setHR('off')}}
 }
-$('#btBarBtn').onclick=async()=>{const w=($('#btBar').dataset.w||'').split(',').filter(Boolean);$('#btBar').hidden=true;if(!w.length)return;
-  const first=w.shift();if(first==='treadmill')await connectTM(false);else await connectHR();
-  if(w.length){$('#btBarTxt').textContent='Sambung semula '+w.join(' & ');$('#btBar').dataset.w=w.join(',');$('#btBar').hidden=false}};
-$('#btBarX').onclick=()=>{$('#btBar').hidden=true};
 if(hasBT())setTimeout(autoReconnect,500);
 /* Bluetooth telefon hidup/mati: tukar butang Sambung kepada "Hidupkan Bluetooth" */
 function renderBtAvail(){const off=BTON===false;$('#btOff').hidden=!off;
