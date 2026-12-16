@@ -510,6 +510,11 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <p class="mut small">Pasang di telefon supaya app dibuka skrin penuh dengan ikon sendiri, boleh dibuka tanpa internet, dan butang Landskap terus mengunci skrin.</p>
     <div class="btns"><button id="installBtn" class="btn acc">Pasang app Treadmill</button></div>
   </div>
+  <div class="card" id="wgCard" hidden>
+    <h2>Widget <span class="mut small">(ujian)</span></h2>
+    <p class="mut small">Perlu app <b>Widget Treadmill</b> dipasang dahulu di telefon ini. Selepas hantaran pertama, widget dikemas kini setiap kali kau tutup ringkasan larian.</p>
+    <div class="btns"><button id="wgSend" class="btn acc">Hantar ke widget</button><button id="wgOff" class="btn ghost" hidden>Henti hantar</button></div>
+  </div>
   <div class="card">
     <h2>Data</h2>
     <p class="mut small">Semua data (program, sejarah, lencana, berat, tetapan) disimpan dalam telefon ini sahaja. Buat <b>sandaran penuh</b> dan simpan fail itu di Google Drive atau e-mel, supaya data tidak hilang bila cache dibersihkan atau tukar telefon.</p>
@@ -553,7 +558,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.15-8'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.16-1'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1096,7 +1101,7 @@ function finishRun(done){
   ask(done?'Tahniah! Larian selesai 🎉':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p><div class="sum">
     <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
     <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut heart rate":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata speed</span><b>${avg.toFixed(1)} km/j</b></div>
-    <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(v&&rec)openActivity(rec.id)})}
+    <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(rec&&LS.get('tm.wg',0))wgGo(wgURL());if(v&&rec)openActivity(rec.id)})}
 const RUNX=['hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT'];
 function saveRun(){if(!run)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
 async function restoreRun(){const sv=LS.get('tm.run',null);if(!sv)return;
@@ -1885,6 +1890,17 @@ function renderPhone(){const r=run,n=$('#phG .phN');if(!r||!n)return;const a=act
   $('#rPace').textContent=pc(v);$('#rPaceT').textContent=r.elapsed>5?'purata '+pc(r.dist/r.elapsed*3600):'';$('#rElev').textContent=Math.round(r.elev||0);
   n.style.left=clamp(r.elapsed/r.total*100,0,100)+'%';n.firstChild.style.bottom=clamp(v/phMax*100,0,100)+'%';
   $$('#phG .phB>i').forEach((b,k)=>b.classList.toggle('past',k<r.idx))}
+/* Widget Android (APK berasingan, cabang git "widget"): hantar ringkasan matlamat melalui pautan treadmillwidget:// */
+function wgURL(){const w=weekSum(weekStart()),p=P.find(x=>x.id===curPid);
+  return 'treadmillwidget://kemas?m='+Math.round(w.min)+'&gm='+(+S.goalMin||150)+'&n='+w.n+'&gs='+(+S.goalSes||3)+'&w='+weekStart()+'&l='+Math.round(H.length?H[0].at:0)+'&p='+encodeURIComponent(p?p.name.slice(0,60):'')}
+const wgGo=u=>{location.href=u};
+function renderWg(){$('#wgCard').hidden=!/Android/i.test(navigator.userAgent);$('#wgOff').hidden=!LS.get('tm.wg',0)}
+$('#wgSend').onclick=()=>{if(run){toast('Tamatkan larian dahulu','warn');return}LS.set('tm.wg',1);renderWg();wgGo(wgURL())};
+$('#wgOff').onclick=()=>{LS.del('tm.wg');renderWg();toast('Widget tidak lagi dikemas kini')};
+renderWg();
+/* Butang Mula pada widget membuka #aktiviti */
+function fromWidget(){const h=location.hash;if(h!=='#aktiviti'&&h!=='#app')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(h==='#aktiviti')show('run')}
+window.addEventListener('hashchange',fromWidget);fromWidget();
 /* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
 let newVer=null,updHidden=false;
 $('#verNow').textContent=APP_VERSION;
