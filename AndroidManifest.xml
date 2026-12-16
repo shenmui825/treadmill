@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.shenmui825.treadmill.widget">
+  <queries>
+    <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent>
+  </queries>
+  <application android:label="Widget Treadmill" android:icon="@mipmap/ic" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
+    <activity android:name="w.Main" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <!-- Terima angka matlamat dari app web. Tiada kebenaran internet. -->
+    <activity android:name="w.Terima" android:exported="true" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="" android:theme="@android:style/Theme.NoDisplay">
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="treadmillwidget" android:host="kemas"/></intent-filter>
+    </activity>
+    <receiver android:name="w.Widget" android:exported="true" android:label="Matlamat Treadmill">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
+    </receiver>
+  </application>
+</manifest>
