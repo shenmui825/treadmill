@@ -357,7 +357,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 .wbig{width:100%;height:auto;display:block}.wbig text{text-anchor:middle;fill:var(--mut);font-size:11px}.wbig .v{fill:var(--tx);font-size:12px;font-weight:600}.wbig .d{fill:var(--tx);font-size:13px}
 .whist>div{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0}.whist>div:first-child{border-top:0}.whist span{flex:1;min-width:0}.whist small{display:block;color:var(--mut);font-size:12px}.whist i{font-style:normal;font-size:13px;color:var(--mut)}.whist b{font-variant-numeric:tabular-nums}.whist button{width:44px;height:44px;background:none;border:0;color:var(--mut);font-size:15px}
 .whist .wh{flex:1;min-width:0;width:auto;height:auto;min-height:48px;display:flex;align-items:center;gap:10px;padding:0;text-align:left;font:inherit;color:var(--tx)}.whist .wh svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.whist .wh[aria-expanded=true] svg{transform:rotate(180deg);stroke:var(--acc)}
-.whist>.wd{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:2px 0 14px}.whist>.wd[hidden]{display:none}.wd p{margin:0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.wd em{display:block;font-style:normal;font-size:13px;color:var(--mut)}.wd p b{display:block;font-size:20px;line-height:1.3}.wd p b small{display:inline;font-size:13px;font-weight:500;margin-left:3px}
+.whist>.wd{display:block;border:0;padding:0 0 12px}.whist>.wd[hidden]{display:none}.wd p{margin:0 0 8px;display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 8px 8px 12px}.wd span{flex:0 0 106px}.wd em{display:block;font-style:normal;font-size:13px;color:var(--mut)}.wd p b{display:block;font-size:20px;line-height:1.3}.wd p b small{display:inline;font-size:13px;font-weight:500;margin-left:3px}.wd svg{flex:1;min-width:0;width:100%;height:auto;display:block}.wd text{font-size:12px;text-anchor:middle;fill:var(--mut)}.wd .s{fill:var(--tx);font-weight:700}
 .wform{display:grid;gap:6px;text-align:left}.wform label{font-size:14px;font-weight:600;margin-top:6px}.wform label small{display:block;font-weight:400;color:var(--mut)}.wform input{width:100%;min-height:46px;font-size:18px;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color-scheme:dark}
 </style>
 </head>
@@ -579,7 +579,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.17-3'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.17-4'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1796,9 +1796,14 @@ async function askWGoal(){const l=WLOG[WLOG.length-1];if(!l)return;
 let wRange='7',wAll=false,wOpen=0;
 /* statistik penuh satu rekod; beza dikira dengan rekod sebelumnya yang ada bacaan sama */
 const wHas=e=>e.f!=null||e.m!=null||!!e.p;
+/* graf kecil: hingga 7 bacaan di sekitar rekod yang ditekan; rekod itu ditanda */
+function wSpark(get,e,nm,dp){const A=WLOG.filter(q=>get(q)!=null),at=A.indexOf(e),s0=clamp(at-5,0,Math.max(0,A.length-7)),L=A.slice(s0,s0+7),s=at-s0,n=L.length,W=200,T=26,B=62,v=L.map(get),mn=Math.min(...v),mx=Math.max(...v),sp=mx-mn;
+  const X=i=>n===1?W/2:r1(20+i/(n-1)*(W-40)),Y=i=>sp?r1(B-(v[i]-mn)/sp*(B-T)):44,day=q=>{const d=new Date(q.t);return d.getDate()+'/'+(d.getMonth()+1)},lab=i=>i===s||((i===0||i===n-1)&&Math.abs(X(i)-X(s))>=38);
+  let d=`M${X(0)},${Y(0)}`;for(let i=1;i<n;i++){const c=r1((X(i-1)+X(i))/2);d+=`C${c},${Y(i-1)} ${c},${Y(i)} ${X(i)},${Y(i)}`}
+  return `<svg viewBox="0 0 ${W} 92" role="img" aria-label="Graf ${nm}: ${L.map((q,i)=>day(q)+' '+v[i].toFixed(dp)).join(', ')}">${n>1?`<path d="${d}L${X(n-1)},74L${X(0)},74Z" fill="#ff8a2b" opacity=".14"/>`:''}<path d="M8 74H${W-8}" stroke="#45342a"/><path d="M${X(s)} ${Y(s)}V74" stroke="#ff8a2b" stroke-dasharray="3 3"/>${n>1?`<path d="${d}" fill="none" stroke="#ff8a2b" stroke-width="2.5" stroke-linecap="round"/>`:''}${L.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(i)}" r="${i===s?5:3}" fill="${i===s?'#fff':'#ff8a2b'}" stroke="${i===s?'#ff8a2b':'none'}" stroke-width="2.5"/>${lab(i)?`<text x="${X(i)}" y="${Y(i)-10}"${i===s?' class="s"':''}>${v[i].toFixed(dp)}</text><text x="${X(i)}" y="89"${i===s?' class="s"':''}>${day(q)}</text>`:''}`).join('')}</svg>`}
 function wStat(e){const i=WLOG.indexOf(e),h=+S.height>=100?S.height/100:0,fat=q=>q.f!=null?r1(q.kg*q.f/100):null;
   const cell=(nm,get,u,dp=1)=>{const v=get(e);if(v==null)return '';let pv=null;for(let k=i-1;k>=0&&pv==null;k--)pv=get(WLOG[k]);const d=pv==null?null:r1(v-pv);
-    return `<p><em>${nm}</em><b>${v.toFixed(dp)}<small>${u}</small></b><em>${d==null?'Bacaan pertama':d===0?'Tiada perubahan':(d<0?'▼ ':'▲ ')+Math.abs(d).toFixed(dp)+(u?' '+u:'')}</em></p>`};
+    return `<p><span><em>${nm}</em><b>${v.toFixed(dp)}<small>${u}</small></b><em>${d==null?'Bacaan pertama':d===0?'Tiada perubahan':(d<0?'▼ ':'▲ ')+Math.abs(d).toFixed(dp)+(u?' '+u:'')}</em></span>${wSpark(get,e,nm,dp)}</p>`};
   return cell('Berat',q=>q.kg,'kg')+cell('BMI',q=>h?r1(q.kg/(h*h)):null,'')+cell('Lemak badan',q=>q.f!=null?q.f:null,'%')+cell('Berat lemak',fat,'kg')+cell('Jisim otot',q=>q.m!=null?q.m:null,'kg')+cell('Denyutan jantung',q=>q.p||null,'bpm',0)}
 function wChart(){const L=wRange==='7'?WLOG.slice(-7):WLOG;if(!L.length)return '';const g=S.wGoal,G=g?g.kg:null,W=340,B=G==null?150:200,T=34,n=L.length,ks=L.map(e=>e.kg),k0=Math.min(...ks),k1=Math.max(...ks),mn=G==null?k0:Math.min(k0,G),mx=G==null?k1:Math.max(k1,G),sp=Math.max(mx-mn,.5),t0=L[0].t,tt=Math.max(L[n-1].t-t0,1);
   const P=L.map((e,i)=>[n===1?W/2:24+(wRange==='7'?i/(n-1):(e.t-t0)/tt)*(W-48),B-22-(e.kg-mn)/sp*(B-22-T)]);
