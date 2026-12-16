@@ -576,7 +576,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.16-10'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.16-11'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1786,12 +1786,12 @@ async function askWGoal(){const l=WLOG[WLOG.length-1];if(!l)return;
 
 /* ============================== TAB TIMBANG ============================== */
 let wRange='7',wAll=false;
-function wChart(){const L=wRange==='7'?WLOG.slice(-7):WLOG;if(!L.length)return '';const W=340,B=150,T=34,n=L.length,ks=L.map(e=>e.kg),k0=Math.min(...ks),k1=Math.max(...ks),G=S.wGoal&&!S.wGoal.done&&Math.abs(S.wGoal.kg-L[n-1].kg)<=Math.max(3,(k1-k0)*2)?S.wGoal.kg:null,mn=G==null?k0:Math.min(k0,G),mx=G==null?k1:Math.max(k1,G),sp=Math.max(mx-mn,.5),t0=L[0].t,tt=Math.max(L[n-1].t-t0,1);
+function wChart(){const L=wRange==='7'?WLOG.slice(-7):WLOG;if(!L.length)return '';const g=S.wGoal,G=g?g.kg:null,W=340,B=G==null?150:200,T=34,n=L.length,ks=L.map(e=>e.kg),k0=Math.min(...ks),k1=Math.max(...ks),mn=G==null?k0:Math.min(k0,G),mx=G==null?k1:Math.max(k1,G),sp=Math.max(mx-mn,.5),t0=L[0].t,tt=Math.max(L[n-1].t-t0,1);
   const P=L.map((e,i)=>[n===1?W/2:24+(wRange==='7'?i/(n-1):(e.t-t0)/tt)*(W-48),B-22-(e.kg-mn)/sp*(B-22-T)]);
   let d=`M${P[0].map(r1)}`;for(let i=1;i<n;i++){const c=r1((P[i-1][0]+P[i][0])/2);d+=`C${c},${r1(P[i-1][1])} ${c},${r1(P[i][1])} ${r1(P[i][0])},${r1(P[i][1])}`}
   const lab=i=>wRange==='7'||n<=7||i===0||i===n-1;
-  return `<svg class="wbig" viewBox="0 0 ${W} 186" role="img" aria-label="Graf berat, ${n} rekod, ${k0} hingga ${k1} kg"><defs><linearGradient id="wgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2b" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a2b" stop-opacity="0"/></linearGradient></defs>
-    ${n>1?`<path d="${d}L${r1(P[n-1][0])},${B}L${r1(P[0][0])},${B}Z" fill="url(#wgr)"/>`:''}<path d="M8 ${B}H${W-8}" stroke="#45342a"/>${G!=null?(y=>`<path d="M8 ${y}H${W-8}" stroke="#58c98a" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W/2}" y="${y+14}" style="fill:#58c98a">sasaran ${G.toFixed(1)}</text>`)(r1(B-22-(G-mn)/sp*(B-22-T))):''}<path d="${d}" fill="none" stroke="#ff8a2b" stroke-width="3" stroke-linecap="round"/>
+  return `<svg class="wbig" viewBox="0 0 ${W} ${B+36}" role="img" aria-label="Graf berat, ${n} rekod, ${k0} hingga ${k1} kg${G==null?'':', target '+G.toFixed(1)+' kg'}"><defs><linearGradient id="wgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2b" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a2b" stop-opacity="0"/></linearGradient></defs>
+    ${n>1?`<path d="${d}L${r1(P[n-1][0])},${B}L${r1(P[0][0])},${B}Z" fill="url(#wgr)"/>`:''}<path d="M8 ${B}H${W-8}" stroke="#45342a"/>${G!=null?(y=>`<path d="M8 ${y}H${W-8}" stroke="#58c98a" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W/2}" y="${g.dir==='up'?y-8:y+15}" style="fill:#58c98a;font-size:12px;font-weight:600">Target ${G.toFixed(1)} kg · ${esc(wDay(new Date(g.by+'T12:00')))}</text>`)(r1(B-22-(G-mn)/sp*(B-22-T))):''}<path d="${d}" fill="none" stroke="#ff8a2b" stroke-width="3" stroke-linecap="round"/>
     ${P.map((p,i)=>(lab(i)?`<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="4.5" fill="#ff8a2b" stroke="#271d18" stroke-width="2"/><text x="${r1(p[0])}" y="${r1(p[1]-11)}" class="v">${L[i].kg.toFixed(1)}</text><text x="${r1(p[0])}" y="${B+17}" class="d">${new Date(L[i].t).getDate()}</text><text x="${r1(p[0])}" y="${B+31}" class="m">${esc(new Date(L[i].t).toLocaleDateString('ms-MY',{month:'short'}))}</text>`:'')).join('')}</svg>`}
 function renderWeigh(){const el=$('#v-weigh');if(!el||el.hidden)return;wFill();const n=WLOG.length,l=WLOG[n-1],pv=WLOG[n-2],last=q=>{for(let i=n-1;i>=0;i--)if(WLOG[i][q]!=null)return WLOG[i];return null},F=last('f'),M=last('m'),h=+S.height>=100?+S.height:0,df=l&&pv?r1(l.kg-pv.kg):null;
   const tile=(id,ic,nm,v,u,s)=>`<button class="wt" id="${id}"><span class="wtn"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${nm}</span><b>${v}${u?`<small>${u}</small>`:''}</b><em>${s}</em></button>`;
