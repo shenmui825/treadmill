@@ -343,6 +343,11 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   body.runlive .ctrl .btn.xl,body.runlive .skip .btn{min-height:44px}
 }
 /* tab Timbang */
+.wgl{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.wgl b{font-size:28px;font-variant-numeric:tabular-nums}.wgl small,.wgf small{font-size:13px;font-weight:500;color:var(--mut)}.wgl span{font-weight:700;color:var(--acc2)}
+.wgb{height:12px;border-radius:6px;background:var(--card2);overflow:hidden;margin:10px 0 6px}.wgb i{display:block;height:100%;border-radius:6px;background:var(--acc)}.wgs{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.wgf{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin:10px 0 0;padding-top:10px;font-size:14px}.wgf span{color:var(--mut)}
+.wgset{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0}.wgset input{width:140px;font-size:32px;font-weight:700;text-align:center;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:6px}.wgset .btn{width:52px;height:52px;font-size:24px;padding:0}
+#gR{width:100%;height:36px;accent-color:var(--acc)}#gInfo{min-height:40px;margin:4px 0 6px}#gDir button{min-height:42px}
 .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.wt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;color:var(--tx);min-width:0;font:inherit}
 .wtn{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:13px;font-weight:600}.wtn svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wt b{display:block;font-size:32px;line-height:1.15;margin:8px 0 4px;font-variant-numeric:tabular-nums}.wt b small{font-size:16px;font-weight:500;color:var(--mut);margin-left:4px}.wt em{font-style:normal;font-size:12px;color:var(--mut);display:block}
@@ -572,7 +577,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.16-7'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.16-8'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -589,7 +594,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,fastRot:true,sex:'m',clickSnd:true};
+const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,wGoal:null,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,fastRot:true,sex:'m',clickSnd:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -1729,7 +1734,7 @@ function bodyComp(kg,z){const Z=sclOhm(z),H=Math.trunc(+S.height||0),A=Math.trun
   const Q=Math.trunc(clamp((R/10-L)*10000/R,50,750)),B=Math.trunc(Q*R/1000),N=Math.trunc(T*.5158-(male?1.802:2.4569)),K=N+(N>22?1:-1);return{f:Q/10,m:(R-B-K)/10}}
 function wFill(){let c=0;for(const e of WLOG)if(e.z&&e.f==null&&e.m==null){const b=bodyComp(e.kg,e.z);if(b){e.f=b.f;e.m=b.m;c++}}if(c)LS.set('tm.wlog',WLOG)}
 function wSync(){const l=WLOG[WLOG.length-1];if(l){S.weight=l.kg;LS.set('tm.settings',S);const f=$('[data-set="weight"]');if(f)f.value=S.weight}}
-function saveWeight(v,x,t){wlogAdd(v,t,x);wFill();wSync();toast(`Berat ${r1(v)} kg direkod ✓`,'ok');renderWeigh()}
+function saveWeight(v,x,t){wlogAdd(v,t,x);wFill();wSync();wGoalCheck();toast(`Berat ${r1(v)} kg direkod ✓`,'ok');renderWeigh()}
 const wDay=t=>new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short'});
 async function askWeight(){const iso=d=>new Date(d-new Date(d).getTimezoneOffset()*6e4).toISOString().slice(0,10),today=iso(Date.now()),l=WLOG[WLOG.length-1];let msg='',d=[today,l?l.kg:'','',''];
   for(;;){const p=ask('Rekod berat',`${msg?`<p class="small" role="alert" style="color:var(--warn)">${esc(msg)}</p>`:''}<div class="wform"><label for="wD">Tarikh</label><input id="wD" type="date" max="${today}" value="${esc(d[0])}"><label for="wIn">Berat (kg)</label><input id="wIn" type="text" inputmode="decimal" value="${esc(String(d[1]))}"><label for="wF">Lemak badan (%)<small>Pilihan, dari app eufy</small></label><input id="wF" type="text" inputmode="decimal" value="${esc(d[2])}"><label for="wM">Jisim otot (kg)<small>Pilihan, dari app eufy</small></label><input id="wM" type="text" inputmode="decimal" value="${esc(d[3])}"></div>`,'Simpan','Batal');
@@ -1740,14 +1745,60 @@ async function askWeight(){const iso=d=>new Date(d-new Date(d).getTimezoneOffset
 async function askHeight(){let msg='',v=+S.height||'';for(;;){const p=ask('Tinggi badan',`${msg?`<p class="small" role="alert" style="color:var(--warn)">${esc(msg)}</p>`:''}<p class="mut small">Untuk mengira BMI.</p><input id="hIn" class="bigin" type="text" inputmode="decimal" aria-label="Tinggi dalam cm" value="${esc(String(v))}"> <b>cm</b>`,'Simpan','Batal');const i=$('#hIn');if(!await p)return;const h=num(v=i.value);
     if(h!=null&&h>=100&&h<=230){S.height=r1(h);LS.set('tm.settings',S);wFill();const f=$('[data-set="height"]');if(f)f.value=S.height;renderWeigh();return}msg='Tinggi mesti antara 100 dan 230 cm.'}}
 
+/* ============================== SASARAN BERAT ============================== S.wGoal={dir,kg,f,by,kg0,t0,done} */
+const isoDay=d=>new Date(d-new Date(d).getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const wPace=(cur,kg,by)=>{const wk=(new Date(by+'T23:59')-Date.now())/6048e5;return wk>0?Math.abs(cur-kg)/wk:Infinity};
+const wFatLast=()=>[...WLOG].reverse().find(e=>e.f!=null);
+function wGoalCheck(){const g=S.wGoal,l=WLOG[WLOG.length-1];if(!g||g.done||!l)return;
+  if(g.dir==='up'?l.kg>=g.kg:l.kg<=g.kg){g.done=l.t;LS.set('tm.settings',S);setTimeout(()=>toast(`🎯 Sasaran ${g.kg.toFixed(1)} kg tercapai!`,'ok'),600)}}
+function wGoalHTML(){const g=S.wGoal,l=WLOG[WLOG.length-1];if(!l)return '';
+  if(!g)return `<div class="card"><div class="rowh" style="margin:0"><h3 style="margin:0">Sasaran</h3><button class="btn sm" id="wGoal">Tetapkan sasaran</button></div></div>`;
+  const tot=Math.abs(g.kg0-g.kg)||.1,left=Math.max(0,r1(g.dir==='up'?g.kg-l.kg:l.kg-g.kg)),pc=g.done?100:Math.round(clamp((tot-left)/tot,0,1)*100);
+  const days=Math.round((new Date(g.by+'T12:00')-new Date(isoDay(Date.now())+'T12:00'))/864e5),F=wFatLast(),by=new Date(g.by+'T12:00').toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'});
+  return `<div class="card"><div class="rowh"><h3>Sasaran</h3><button class="btn sm" id="wGoal">${g.done||days<0?'Sasaran baru':'Ubah'}</button></div>
+    <div class="wgl"><b>${g.kg.toFixed(1)} <small>kg</small></b><span>${g.done?'Tercapai pada '+esc(wDay(g.done)):left.toFixed(1)+' kg lagi'}</span></div>
+    <div class="wgb" role="progressbar" aria-label="Kemajuan sasaran berat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>
+    <div class="wgs"><span>Mula ${g.kg0.toFixed(1)} kg</span><span>${pc}%</span></div>
+    ${g.f!=null?`<p class="wgf"><span>Lemak badan</span><b>${F?F.f.toFixed(1)+'%':'—'} <small>sasaran ${g.f.toFixed(1)}%</small></b></p>`:''}
+    <p class="wgf"><span>Tarikh siap</span><b>${esc(by)} <small>${g.done?'':days<0?'sudah lepas':days===0?'hari ini':days+' hari lagi'}</small></b></p>
+    ${!g.done&&days>0&&left>0?`<p class="mut small" style="margin:8px 0 0">Perlu ${g.dir==='up'?'naik':'turun'} kira-kira ${wPace(l.kg,g.kg,g.by).toFixed(1)} kg seminggu.</p>`:''}</div>`}
+async function askWGoal(){const l=WLOG[WLOG.length-1];if(!l)return;
+  const cur=l.kg,F=wFatLast(),today=isoDay(Date.now()),tmr=isoDay(Date.now()+864e5),h=+S.height>=100?S.height/100:0;
+  const old=S.wGoal&&!S.wGoal.done&&S.wGoal.by>today?S.wGoal:null;
+  const d={dir:old?old.dir:'down',kg:old?old.kg:r1(cur*.98),f:old&&old.f!=null?String(old.f):'',by:old?old.by:isoDay(Date.now()+28*864e5)};let msg='';
+  for(;;){
+    const p=ask('Sasaran berat',`${msg?`<p class="small" role="alert" style="color:var(--warn)">${esc(msg)}</p>`:''}<div class="seg2 full" id="gDir"><button type="button" data-d="down">Turun berat</button><button type="button" data-d="up">Naik berat</button></div>
+      <div class="wgset"><button type="button" class="btn" id="gMi" aria-label="Kurang 0.1 kg">−</button><input id="gKg" type="text" inputmode="decimal" aria-label="Sasaran berat dalam kg"><button type="button" class="btn" id="gPl" aria-label="Tambah 0.1 kg">+</button></div>
+      <input id="gR" type="range" step="0.1" aria-label="Laras sasaran berat"><p class="small" id="gInfo" role="status"></p>
+      <div class="wform"><label for="gF">Sasaran lemak badan (%)<small>Pilihan${F?'. Sekarang '+F.f.toFixed(1)+'%':''}</small></label><input id="gF" type="text" inputmode="decimal" value="${esc(d.f)}"><label for="gBy">Tarikh siap</label><input id="gBy" type="date" min="${tmr}" value="${esc(d.by)}"></div>${S.wGoal?'<div class="btns"><button type="button" class="btn sm ghost" id="gDel">Padam sasaran</button></div>':''}`,'Simpan','Batal');
+    const kg=$('#gKg'),rg=$('#gR'),inf=$('#gInfo'),by=$('#gBy'),fEl=$('#gF');
+    const info=()=>{const k=num(kg.value),x=k==null?0:Math.abs(cur-k);if(!x||!by.value){inf.textContent='';return}
+      const r=wPace(cur,k,by.value),fast=r/cur>.01;inf.style.color=fast?'var(--warn)':'var(--mut)';
+      inf.textContent=!isFinite(r)?'Pilih tarikh selepas hari ini.':`${x.toFixed(1)} kg ${k<cur?'turun':'naik'}, kira-kira ${r.toFixed(1)} kg seminggu. `+(fast?'Agak laju. Pilih tarikh yang lebih lama.':k>cur?'':`Panduan app eufy: 0.5% berat badan seminggu (${(cur*.005).toFixed(1)} kg).`)};
+    const setKg=v=>{d.kg=r1(v);kg.value=d.kg.toFixed(1);rg.value=d.kg;info()};
+    const setDir=(q,keep)=>{d.dir=q;$$('#gDir button').forEach(b=>{b.classList.toggle('act',b.dataset.d===q);b.setAttribute('aria-pressed',b.dataset.d===q)});
+      rg.min=r1(q==='down'?cur*.8:cur+.1);rg.max=r1(q==='down'?cur-.1:cur*1.2);setKg(keep?d.kg:q==='down'?cur*.98:cur*1.02)};
+    $$('#gDir button').forEach(b=>b.onclick=()=>setDir(b.dataset.d));rg.oninput=()=>setKg(+rg.value);$('#gMi').onclick=()=>setKg(d.kg-.1);$('#gPl').onclick=()=>setKg(d.kg+.1);
+    kg.oninput=()=>{const v=num(kg.value);if(v!=null){d.kg=r1(v);rg.value=v}info()};by.oninput=info;setDir(d.dir,true);
+    const del=$('#gDel');if(del)del.onclick=async()=>{modalDone(false);if(await ask('Padam sasaran?','<p>Rekod berat tidak dipadam.</p>','Padam','Batal',true)){S.wGoal=null;LS.set('tm.settings',S);renderWeigh();toast('Sasaran dipadam')}};
+    if(!await p)return;
+    const k=num(kg.value),lo=h?Math.ceil(18.5*h*h*10)/10:0;d.f=fEl.value.trim();d.by=by.value;const f=d.f?num(d.f):null;if(k!=null)d.kg=r1(k);
+    if(k==null||k<30||k>250)msg='Sasaran mesti antara 30 dan 250 kg.';
+    else if(d.dir==='down'?d.kg>=cur:d.kg<=cur)msg=`Sasaran mesti ${d.dir==='down'?'kurang':'lebih'} daripada berat sekarang (${cur.toFixed(1)} kg).`;
+    else if(d.dir==='down'&&lo&&d.kg<lo)msg=`Terlalu rendah untuk tinggi ini. Pilih sekurang-kurangnya ${lo.toFixed(1)} kg.`;
+    else if(d.f&&(f==null||f<5||f>75))msg='Lemak badan mesti antara 5 dan 75%.';
+    else if(!d.by||d.by<tmr)msg='Pilih tarikh selepas hari ini.';
+    else{const same=old&&old.dir===d.dir&&(d.dir==='down'?old.kg0>d.kg:old.kg0<d.kg);
+      S.wGoal={dir:d.dir,kg:d.kg,f:f==null?null:r1(f),by:d.by,kg0:same?old.kg0:cur,t0:same?old.t0:Date.now()};LS.set('tm.settings',S);renderWeigh();toast('Sasaran disimpan ✓','ok');return}}}
+
 /* ============================== TAB TIMBANG ============================== */
 let wRange='7',wAll=false;
-function wChart(){const L=wRange==='7'?WLOG.slice(-7):WLOG;if(!L.length)return '';const W=340,B=150,T=34,n=L.length,ks=L.map(e=>e.kg),mn=Math.min(...ks),mx=Math.max(...ks),sp=Math.max(mx-mn,.5),t0=L[0].t,tt=Math.max(L[n-1].t-t0,1);
+function wChart(){const L=wRange==='7'?WLOG.slice(-7):WLOG;if(!L.length)return '';const W=340,B=150,T=34,n=L.length,ks=L.map(e=>e.kg),k0=Math.min(...ks),k1=Math.max(...ks),G=S.wGoal&&!S.wGoal.done&&Math.abs(S.wGoal.kg-L[n-1].kg)<=Math.max(3,(k1-k0)*2)?S.wGoal.kg:null,mn=G==null?k0:Math.min(k0,G),mx=G==null?k1:Math.max(k1,G),sp=Math.max(mx-mn,.5),t0=L[0].t,tt=Math.max(L[n-1].t-t0,1);
   const P=L.map((e,i)=>[n===1?W/2:24+(wRange==='7'?i/(n-1):(e.t-t0)/tt)*(W-48),B-22-(e.kg-mn)/sp*(B-22-T)]);
   let d=`M${P[0].map(r1)}`;for(let i=1;i<n;i++){const c=r1((P[i-1][0]+P[i][0])/2);d+=`C${c},${r1(P[i-1][1])} ${c},${r1(P[i][1])} ${r1(P[i][0])},${r1(P[i][1])}`}
   const lab=i=>wRange==='7'||n<=7||i===0||i===n-1;
-  return `<svg class="wbig" viewBox="0 0 ${W} 186" role="img" aria-label="Graf berat, ${n} rekod, ${mn} hingga ${mx} kg"><defs><linearGradient id="wgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2b" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a2b" stop-opacity="0"/></linearGradient></defs>
-    ${n>1?`<path d="${d}L${r1(P[n-1][0])},${B}L${r1(P[0][0])},${B}Z" fill="url(#wgr)"/>`:''}<path d="M8 ${B}H${W-8}" stroke="#45342a"/><path d="${d}" fill="none" stroke="#ff8a2b" stroke-width="3" stroke-linecap="round"/>
+  return `<svg class="wbig" viewBox="0 0 ${W} 186" role="img" aria-label="Graf berat, ${n} rekod, ${k0} hingga ${k1} kg"><defs><linearGradient id="wgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2b" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a2b" stop-opacity="0"/></linearGradient></defs>
+    ${n>1?`<path d="${d}L${r1(P[n-1][0])},${B}L${r1(P[0][0])},${B}Z" fill="url(#wgr)"/>`:''}<path d="M8 ${B}H${W-8}" stroke="#45342a"/>${G!=null?(y=>`<path d="M8 ${y}H${W-8}" stroke="#58c98a" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W/2}" y="${y+14}" style="fill:#58c98a">sasaran ${G.toFixed(1)}</text>`)(r1(B-22-(G-mn)/sp*(B-22-T))):''}<path d="${d}" fill="none" stroke="#ff8a2b" stroke-width="3" stroke-linecap="round"/>
     ${P.map((p,i)=>(lab(i)?`<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="4.5" fill="#ff8a2b" stroke="#271d18" stroke-width="2"/><text x="${r1(p[0])}" y="${r1(p[1]-11)}" class="v">${L[i].kg.toFixed(1)}</text><text x="${r1(p[0])}" y="${B+17}" class="d">${new Date(L[i].t).getDate()}</text><text x="${r1(p[0])}" y="${B+31}" class="m">${esc(new Date(L[i].t).toLocaleDateString('ms-MY',{month:'short'}))}</text>`:'')).join('')}</svg>`}
 function renderWeigh(){const el=$('#v-weigh');if(!el||el.hidden)return;wFill();const n=WLOG.length,l=WLOG[n-1],pv=WLOG[n-2],last=q=>{for(let i=n-1;i>=0;i--)if(WLOG[i][q]!=null)return WLOG[i];return null},F=last('f'),M=last('m'),h=+S.height>=100?+S.height:0,df=l&&pv?r1(l.kg-pv.kg):null;
   const tile=(id,ic,nm,v,u,s)=>`<button class="wt" id="${id}"><span class="wtn"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${nm}</span><b>${v}${u?`<small>${u}</small>`:''}</b><em>${s}</em></button>`;
@@ -1762,10 +1813,11 @@ function renderWeigh(){const el=$('#v-weigh');if(!el||el.hidden)return;wFill();c
     ${l&&l.p?tile('wtP','<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/>','Denyutan jantung',l.p,'bpm','Semasa menimbang'):''}
   </div>
   ${hasBT()?'<button class="btn acc wgo" id="wScale">Timbang sekarang</button>':''}
+  ${wGoalHTML()}
   <div class="card"><div class="rowh"><h3>Berat</h3><div class="seg2">${[['7','7 terakhir'],['all','Semua']].map(([k,t])=>`<button data-wr="${k}" class="${wRange===k?'act':''}">${t}</button>`).join('')}</div></div>${n?wChart():'<p class="mut small">Graf akan keluar selepas rekod pertama.</p>'}</div>
   ${n?`<div class="card"><h3>Sejarah</h3><div class="whist">${(wAll?rows:rows.slice(0,7)).map(({e,d})=>`<div><span>${esc(new Date(e.t).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}))}<small>${[e.f!=null?'lemak '+e.f+'%':'',e.m!=null?'otot '+e.m+' kg':'',e.p?e.p+' bpm':''].filter(Boolean).join(' · ')}</small></span><i>${d==null||!d?'':(d<0?'▼ ':'▲ ')+Math.abs(d).toFixed(1)}</i><b>${e.kg.toFixed(1)} kg</b><button data-wx="${e.t}" aria-label="Padam rekod ${esc(wDay(e.t))}">✕</button></div>`).join('')}</div>${n>7?`<button class="btn sm ghost" id="wMore">${wAll?'Tunjuk 7 sahaja':'Tunjuk semua ('+n+')'}</button>`:''}</div>`:''}
   <p class="mut small">Lemak badan dan jisim otot dikira daripada rintangan badan yang dihantar penimbang, bersama tinggi, umur dan jantina dalam Tetapan. Ia anggaran. Timbang tanpa kasut dan stokin. Berat terkini juga digunakan untuk kiraan kalori larian.</p>`;
-  const s=$('#wScale');if(s)s.onclick=()=>weighScale();$('#wtK').onclick=$('#wtF').onclick=$('#wtM').onclick=askWeight;$('#wtB').onclick=askHeight;const mo=$('#wMore');if(mo)mo.onclick=()=>{wAll=!wAll;renderWeigh()};
+  const s=$('#wScale');if(s)s.onclick=()=>weighScale();const gb=$('#wGoal');if(gb)gb.onclick=askWGoal;$('#wtK').onclick=$('#wtF').onclick=$('#wtM').onclick=askWeight;$('#wtB').onclick=askHeight;const mo=$('#wMore');if(mo)mo.onclick=()=>{wAll=!wAll;renderWeigh()};
   $$('[data-wr]',el).forEach(b=>b.onclick=()=>{wRange=b.dataset.wr;renderWeigh()});
   $$('[data-wx]',el).forEach(b=>b.onclick=async()=>{const e=WLOG.find(q=>q.t===+b.dataset.wx);if(!e||!await ask('Padam rekod?',`<p>${esc(wDay(e.t))} · ${e.kg.toFixed(1)} kg</p>`,'Padam','Batal',true))return;WLOG=WLOG.filter(q=>q!==e);LS.set('tm.wlog',WLOG);wSync();renderWeigh();toast('Rekod dipadam')})}
 
