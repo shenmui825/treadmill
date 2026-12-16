@@ -579,7 +579,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.17-6'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.17-7'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1693,7 +1693,7 @@ document.addEventListener('visibilitychange',keepAwake);
 ['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,keepAwake,{passive:true}));
 keepAwake();
 let navT=null,lastY=window.scrollY;
-function navShow(){document.body.classList.remove('navhide');clearTimeout(navT);if(isPhone())navT=setTimeout(()=>document.body.classList.add('navhide'),4000)}
+function navShow(){document.body.classList.remove('navhide');clearTimeout(navT);if(isPhone())navT=setTimeout(()=>document.body.classList.add('navhide'),6000)}
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,navShow,{passive:true}));
 window.addEventListener('scroll',()=>{const y=window.scrollY;if(isPhone()&&y>lastY+8){clearTimeout(navT);document.body.classList.add('navhide')}else if(y<lastY-8)navShow();lastY=y},{passive:true});
 WIDE.addEventListener('change',()=>{if(!isPhone()){clearTimeout(navT);document.body.classList.remove('navhide')}else{navShow();keepAwake()}});
