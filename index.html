@@ -468,7 +468,8 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <h2>Larian</h2>
     <div class="fr"><label>Nama<small>Dipaparkan pada ringkasan aktiviti</small></label><input type="text" data-set="uname" maxlength="40"></div>
     <div class="fr"><label>Umur<small>Heart rate maks (Tanaka) = 208 − 0.7 × umur</small></label><input type="text" inputmode="numeric" data-set="age" data-num min="10" max="100"></div>
-    <div class="fr"><label>Heart rate rehat (bpm)<small>Ukur pagi selepas bangun tidur. 0 = tidak diketahui (Karvonen tidak digunakan)</small></label><input type="text" inputmode="numeric" data-set="hrRest" data-num min="0" max="120"></div>
+    <div class="fr"><label>Heart rate rehat dari timbangan<small>Ambil sendiri denyutan jantung semasa menimbang: bacaan terendah daripada 7 timbangan terakhir</small></label><span class="sw"><input type="checkbox" data-set="hrRestW"><i></i></span></div>
+    <div class="fr"><label>Heart rate rehat (bpm)<small id="hrRestSrc"></small></label><input type="text" inputmode="numeric" data-set="hrRest" data-num min="0" max="120"></div>
     <div class="btns" style="margin-top:0"><button id="hrRestNow" class="btn ghost">Guna heart rate semasa sebagai heart rate rehat</button></div>
     <div class="fr"><label>Heart rate maks sendiri (bpm)<small>Jika pernah diukur. 0 = guna formula Tanaka</small></label><input type="text" inputmode="numeric" data-set="hrMaxOwn" data-num min="0" max="230"></div>
     <div class="fr"><label>Amaran heart rate<small>Bunyi, getar &amp; banner merah bila heart rate melepasi had</small></label><span class="sw"><input type="checkbox" data-set="hrWarn"><i></i></span></div>
@@ -576,7 +577,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.16-11'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.17-1'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -593,7 +594,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,wGoal:null,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,fastRot:true,sex:'m',clickSnd:true};
+const DEF={uname:'',age:35,hrRest:0,hrRestW:true,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,wGoal:null,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,fastRot:true,sex:'m',clickSnd:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -1602,11 +1603,11 @@ $$('[data-set]').forEach(el=>{const k=el.dataset.set;
     if(el.type==='checkbox')v=el.checked;
     else if('num' in el.dataset){v=num(el.value);if(v==null){el.value=S[k];return}if(el.min)v=clamp(v,+el.min,+el.max);el.value=v}
     else v=el.value;
-    S[k]=v;LS.set('tm.settings',S);renderHrInfo();if(k==='height')wFill();if(k==='weight')wlogAdd(v);if(k==='hrCtl'||k==='age'||k==='hrRest'||k==='hrMaxOwn')renderHrCtlNote();if(k==='gClientId'){el.value=S[k]=String(v).replace(/\s+/g,'');LS.set('tm.settings',S);if(S[k]&&!gdCidOk(S[k]))toast(gdCidErr(S[k]),'bad');else if(S[k])toast('Client ID disimpan ✓','ok');if(window.renderGd)renderGd()}
+    S[k]=v;if(k==='hrRest')S.hrRestW=false;LS.set('tm.settings',S);renderHrInfo();if(k==='height')wFill();if(k==='hrRest'||k==='hrRestW')wRest();if(k==='weight')wlogAdd(v);if(k==='hrCtl'||k==='age'||k==='hrRest'||k==='hrMaxOwn')renderHrCtlNote();if(k==='gClientId'){el.value=S[k]=String(v).replace(/\s+/g,'');LS.set('tm.settings',S);if(S[k]&&!gdCidOk(S[k]))toast(gdCidErr(S[k]),'bad');else if(S[k])toast('Client ID disimpan ✓','ok');if(window.renderGd)renderGd()}
     if(k==='mode'&&run){if(v==='auto'&&TM.state==='on')ensureControl().then(ok=>{if(ok&&run){run.sentSpd=run.sentInc=null;applyTargets()}});else toast('Mod panduan: laras sendiri di treadmill','warn')}
     renderConn()})});
 $('#hrRestNow').onclick=()=>{const b=curHR();if(!b){toast('Sambung monitor heart rate dahulu, kemudian duduk/baring tenang 2–3 minit','warn');return}
-  S.hrRest=b;LS.set('tm.settings',S);$('[data-set="hrRest"]').value=b;renderHrInfo();toast(`Heart rate rehat ditetapkan: ${b} bpm`,'ok')};
+  S.hrRest=b;S.hrRestW=false;LS.set('tm.settings',S);$('[data-set="hrRest"]').value=b;renderHrInfo();wRest();toast(`Heart rate rehat ditetapkan: ${b} bpm`,'ok')};
 $('#testSnd').onclick=()=>{audio();SND.guide();buzz([200,100,200]);say('Speed lima perpuluhan lima. Incline dua peratus.')};
 $('#expBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'treadmill-program',v:1,programs:P.map(p=>({name:p.name,segs:p.segs.map(({min,speed,incl})=>({min,speed,incl}))}))},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='program-treadmill.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
@@ -1725,9 +1726,14 @@ function bodyComp(kg,z){const Z=sclOhm(z),H=Math.trunc(+S.height||0),A=Math.trun
   if(male){if(R<610)L*=.98}else{if(R<500)L*=1.02;else if(R>600)L*=.96;if(H>160)L*=1.03}
   const Q=Math.trunc(clamp((R/10-L)*10000/R,50,750)),B=Math.trunc(Q*R/1000),N=Math.trunc(T*.5158-(male?1.802:2.4569)),K=N+(N>22?1:-1);return{f:Q/10,m:(R-B-K)/10}}
 function wFill(){let c=0;for(const e of WLOG)if(e.z&&e.f==null&&e.m==null){const b=bodyComp(e.kg,e.z);if(b){e.f=b.f;e.m=b.m;c++}}if(c)LS.set('tm.wlog',WLOG)}
-function wSync(){const l=WLOG[WLOG.length-1];if(l){S.weight=l.kg;LS.set('tm.settings',S);const f=$('[data-set="weight"]');if(f)f.value=S.weight}}
+/* heart rate rehat: terendah daripada 7 timbangan terakhir yang ada denyutan (timbang selepas berlari tidak menaikkannya) */
+function wRest(){const L=WLOG.filter(e=>e.p>=35&&e.p<=100).slice(-7),e=L.reduce((a,b)=>!a||b.p<=a.p?b:a,null),sw=$('[data-set="hrRestW"]'),src=$('#hrRestSrc');
+  if(S.hrRestW&&e&&S.hrRest!==e.p){S.hrRest=e.p;LS.set('tm.settings',S);const i=$('[data-set="hrRest"]');if(i)i.value=e.p;renderHrInfo();renderHrCtlNote()}
+  if(sw)sw.checked=!!S.hrRestW;if(src)src.textContent=!S.hrRestW?'Diisi sendiri. 0 = tidak diketahui (Karvonen tidak digunakan)':e?'Dari timbangan '+wDay(e.t):'Belum ada denyutan dari timbangan. Boleh isi sendiri'}
+function wSync(){const l=WLOG[WLOG.length-1];if(l){S.weight=l.kg;LS.set('tm.settings',S);const f=$('[data-set="weight"]');if(f)f.value=S.weight}wRest()}
 function saveWeight(v,x,t){wlogAdd(v,t,x);wFill();wSync();wGoalCheck();toast(`Berat ${r1(v)} kg direkod ✓`,'ok');renderWeigh()}
 const wDay=t=>new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short'});
+setTimeout(wRest,0);
 async function askWeight(){const iso=d=>new Date(d-new Date(d).getTimezoneOffset()*6e4).toISOString().slice(0,10),today=iso(Date.now()),l=WLOG[WLOG.length-1];let msg='',d=[today,l?l.kg:'','',''];
   for(;;){const p=ask('Rekod berat',`${msg?`<p class="small" role="alert" style="color:var(--warn)">${esc(msg)}</p>`:''}<div class="wform"><label for="wD">Tarikh</label><input id="wD" type="date" max="${today}" value="${esc(d[0])}"><label for="wIn">Berat (kg)</label><input id="wIn" type="text" inputmode="decimal" value="${esc(String(d[1]))}"><label for="wF">Lemak badan (%)<small>Pilihan, dari app eufy</small></label><input id="wF" type="text" inputmode="decimal" value="${esc(d[2])}"><label for="wM">Jisim otot (kg)<small>Pilihan, dari app eufy</small></label><input id="wM" type="text" inputmode="decimal" value="${esc(d[3])}"></div>`,'Simpan','Batal');
     const els=['#wD','#wIn','#wF','#wM'].map(q=>$(q));setTimeout(()=>{if(els[1].isConnected){els[1].focus();els[1].select()}},60);if(!await p)return;d=els.map(e=>e.value.trim());
