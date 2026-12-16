@@ -25,7 +25,7 @@ public class Main extends Activity {
       if (!m.isRequestPinAppWidgetSupported() || !m.requestPinAppWidget(new ComponentName(this, Widget.class), null, null))
         Toast.makeText(this, "Tekan lama skrin utama, Widget, Widget Treadmill", Toast.LENGTH_LONG).show();
     });
-    o.setOnClickListener(v -> { try { startActivity(Widget.appIntent(this, "")); } catch (ActivityNotFoundException e) { Toast.makeText(this, "Tiada pelayar", Toast.LENGTH_LONG).show(); } });
+    o.setOnClickListener(v -> { try { startActivity(Widget.appIntent(this, "#app")); } catch (ActivityNotFoundException e) { Toast.makeText(this, "Tiada pelayar", Toast.LENGTH_LONG).show(); } });
     setContentView(l);
   }
   @Override protected void onResume() { super.onResume(); box.removeAllViews(); box.addView(Widget.views(this).apply(this, box)); Widget.refresh(this); }

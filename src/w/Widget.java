@@ -28,7 +28,7 @@ public class Widget extends AppWidgetProvider {
     v.setTextViewText(R.id.prog, p.isEmpty() ? "Treadmill" : p);
     v.setTextViewText(R.id.last, !d.contains("w") ? "Belum ada data" : last(d.getLong("l", 0)));
     v.setOnClickPendingIntent(R.id.mula, open(c, 1, "#aktiviti"));
-    v.setOnClickPendingIntent(R.id.root, open(c, 2, ""));
+    v.setOnClickPendingIntent(R.id.root, open(c, 2, "#app"));
     return v;
   }
 
