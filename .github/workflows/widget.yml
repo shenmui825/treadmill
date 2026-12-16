@@ -16,10 +16,11 @@ jobs:
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           (yes || true) | sdkmanager --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" > /dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" out
           echo no | avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_5
-          emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > emu.log 2>&1 &
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > out/emu.txt 2>&1 &
+          sleep 10; tail -5 out/emu.txt; timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 15; bash uji.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: ujian, path: "out/*.png\nout/crash.txt"}
+        with: {name: ujian, path: "out/*.png\nout/*.txt\nout/*.xml"}
