@@ -468,7 +468,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <h2>Larian</h2>
     <div class="fr"><label>Nama<small>Dipaparkan pada ringkasan aktiviti</small></label><input type="text" data-set="uname" maxlength="40"></div>
     <div class="fr"><label>Umur<small>Heart rate maks (Tanaka) = 208 − 0.7 × umur</small></label><input type="text" inputmode="numeric" data-set="age" data-num min="10" max="100"></div>
-    <div class="fr"><label>Heart rate rehat dari timbangan<small>Ambil sendiri denyutan jantung semasa menimbang: bacaan terendah daripada 7 timbangan terakhir</small></label><span class="sw"><input type="checkbox" data-set="hrRestW"><i></i></span></div>
+    <div class="fr"><label>Heart rate rehat dari timbangan<small>Ambil sendiri bacaan denyutan pertama setiap hari. Timbang semula pada hari sama tidak mengubahnya</small></label><span class="sw"><input type="checkbox" data-set="hrRestW"><i></i></span></div>
     <div class="fr"><label>Heart rate rehat (bpm)<small id="hrRestSrc"></small></label><input type="text" inputmode="numeric" data-set="hrRest" data-num min="0" max="120"></div>
     <div class="btns" style="margin-top:0"><button id="hrRestNow" class="btn ghost">Guna heart rate semasa sebagai heart rate rehat</button></div>
     <div class="fr"><label>Heart rate maks sendiri (bpm)<small>Jika pernah diukur. 0 = guna formula Tanaka</small></label><input type="text" inputmode="numeric" data-set="hrMaxOwn" data-num min="0" max="230"></div>
@@ -577,7 +577,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.17-1'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.17-2'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1716,7 +1716,7 @@ async function restoreBackup(j){const d=j.data||{};const n=Array.isArray(d['tm.h
 let WLOG=LS.get('tm.wlog',null);const wFirst=!Array.isArray(WLOG);if(wFirst)WLOG=[];
 /* rekod: {t, kg, f: lemak %, m: jisim otot kg, z: impedans mentah}. Satu rekod sehari; nilai lama hari itu dikekalkan jika tidak diisi semula */
 function wlogAdd(kg,t=Date.now(),x={}){kg=+kg;if(!(kg>=30&&kg<=250))return;const k=dayKey(t),old=WLOG.find(e=>dayKey(e.t)===k)||{};WLOG=WLOG.filter(e=>dayKey(e.t)!==k);const e={t,kg:r1(kg)};
-  const fresh=x.z!=null&&x.f==null;for(const q of ['f','m','z','p']){const v=x[q]!=null?x[q]:fresh&&q!=='p'?null:old[q];if(v!=null)e[q]=v}
+  const fresh=x.z!=null&&x.f==null;for(const q of ['f','m','z','p']){const v=x[q]!=null?x[q]:fresh&&q!=='p'?null:old[q];if(v!=null)e[q]=v}const p1=old.p1!=null?old.p1:old.p!=null?old.p:e.p;if(p1!=null)e.p1=p1; // p1 = denyutan pertama hari itu
   WLOG.push(e);WLOG.sort((a,b)=>a.t-b.t);if(WLOG.length>400)WLOG=WLOG.slice(-400);LS.set('tm.wlog',WLOG)}
 if(wFirst&&+S.weight&&+S.weight!==DEF.weight)wlogAdd(S.weight);
 /* komposisi badan eufy (rujukan: ph0ryn/AnkerScale, Apache-2.0): nyahkod impedans 24-bit -> ohm, kemudian lemak % dan jisim otot */
@@ -1726,10 +1726,10 @@ function bodyComp(kg,z){const Z=sclOhm(z),H=Math.trunc(+S.height||0),A=Math.trun
   if(male){if(R<610)L*=.98}else{if(R<500)L*=1.02;else if(R>600)L*=.96;if(H>160)L*=1.03}
   const Q=Math.trunc(clamp((R/10-L)*10000/R,50,750)),B=Math.trunc(Q*R/1000),N=Math.trunc(T*.5158-(male?1.802:2.4569)),K=N+(N>22?1:-1);return{f:Q/10,m:(R-B-K)/10}}
 function wFill(){let c=0;for(const e of WLOG)if(e.z&&e.f==null&&e.m==null){const b=bodyComp(e.kg,e.z);if(b){e.f=b.f;e.m=b.m;c++}}if(c)LS.set('tm.wlog',WLOG)}
-/* heart rate rehat: terendah daripada 7 timbangan terakhir yang ada denyutan (timbang selepas berlari tidak menaikkannya) */
-function wRest(){const L=WLOG.filter(e=>e.p>=35&&e.p<=100).slice(-7),e=L.reduce((a,b)=>!a||b.p<=a.p?b:a,null),sw=$('[data-set="hrRestW"]'),src=$('#hrRestSrc');
-  if(S.hrRestW&&e&&S.hrRest!==e.p){S.hrRest=e.p;LS.set('tm.settings',S);const i=$('[data-set="hrRest"]');if(i)i.value=e.p;renderHrInfo();renderHrCtlNote()}
-  if(sw)sw.checked=!!S.hrRestW;if(src)src.textContent=!S.hrRestW?'Diisi sendiri. 0 = tidak diketahui (Karvonen tidak digunakan)':e?'Dari timbangan '+wDay(e.t):'Belum ada denyutan dari timbangan. Boleh isi sendiri'}
+/* heart rate rehat: bacaan pertama pada hari timbangan terkini; timbang semula hari sama tidak mengubahnya */
+function wRest(){const rp=e=>e.p1!=null?e.p1:e.p,e=[...WLOG].reverse().find(q=>rp(q)>=30&&rp(q)<=120),b=e?rp(e):0,sw=$('[data-set="hrRestW"]'),src=$('#hrRestSrc');
+  if(S.hrRestW&&e&&S.hrRest!==b){S.hrRest=b;LS.set('tm.settings',S);const i=$('[data-set="hrRest"]');if(i)i.value=b;renderHrInfo();renderHrCtlNote()}
+  if(sw)sw.checked=!!S.hrRestW;if(src)src.textContent=!S.hrRestW?'Diisi sendiri. 0 = tidak diketahui (Karvonen tidak digunakan)':e?'Bacaan pertama timbangan '+wDay(e.t):'Belum ada denyutan dari timbangan. Boleh isi sendiri'}
 function wSync(){const l=WLOG[WLOG.length-1];if(l){S.weight=l.kg;LS.set('tm.settings',S);const f=$('[data-set="weight"]');if(f)f.value=S.weight}wRest()}
 function saveWeight(v,x,t){wlogAdd(v,t,x);wFill();wSync();wGoalCheck();toast(`Berat ${r1(v)} kg direkod ✓`,'ok');renderWeigh()}
 const wDay=t=>new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short'});
