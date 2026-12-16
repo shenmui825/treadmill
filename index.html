@@ -579,7 +579,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.17-5'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.17-6'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1540,7 +1540,7 @@ const TESTS={ctrl:{n:'Minta kawalan',b:[0x00]},inc1:{n:'Set incline 1%',b:[0x03,
 async function diagTest(k,auto){
   const t=TESTS[k];
   if(TM.state!=='on'){toast('Sambung treadmill dahulu (Imbas treadmill)','warn');return}
-  if(!TM.cp){dlog(`${t.n}: Control Point tiada — treadmill baca sahaja`);D.rep=D.rep||{tests:{}};D.rep.tests[k]=-3;saveDiag();renderDiag();return}
+  if(!TM.cp){dlog(`${t.n}: Control Point tiada — treadmill baca sahaja`);D.rep=D.rep||{tests:{}};D.rep.tests[k]=-3;saveDiag();renderDiag(true);return}
   if(t.w&&!auto&&!await ask('Tali sawat mungkin bergerak',`<p>Arahan “${t.n}” boleh menggerakkan tali sawat treadmill.</p><p><b>Berdiri di atas rel sisi</b> dan pastikan kunci keselamatan terpasang. Tekan “Henti” selepas ujian.</p>`,'Teruskan','Batal',true))return;
   if(k!=='ctrl'&&TM.ctrl!=='ok'){const r0=await cpSend([0x00]);dlog('→ Minta kawalan dahulu: '+cpText(r0));if(r0.code===1)TM.ctrl='ok'}
   dlog(`→ ${t.n} [${hex(t.b)}]`);const r=await cpSend(t.b);dlog(`← ${t.n}: ${cpText(r)}`);
@@ -1549,7 +1549,7 @@ async function diagTest(k,auto){
   if(k==='spd')TM.canSpd=r.code===1?true:(r.code===2||r.code===3)?false:TM.canSpd;
   if(k==='inc1'||k==='inc0')TM.canInc=r.code===1?true:(r.code===2||r.code===3)?false:TM.canInc;
   if(r.code===1)SND.ok();
-  saveDiag();renderDiag();renderConn()}
+  saveDiag();renderDiag(true);renderConn()}
 function saveDiag(){LS.set('tm.diag',D.rep)}
 function verdict(rep){
   if(!rep||!rep.services)return['q','Belum diimbas','Tekan “Imbas treadmill”. Jika treadmill tak muncul, cuba “Imbas semua peranti”.'];
@@ -1563,7 +1563,8 @@ function verdict(rep){
   if(sOK||iOK)return['q','Kawalan separa',`${sOK?'Speed':'Incline'} boleh dikawal; ${sOK?'incline':'speed'} ${set.some(c=>c!=null)?'ditolak/belum diuji':'belum diuji'}. Yang tidak disokong akan dipandu dengan isyarat.`];
   if(set.some(c=>c!=null))return['n','Kawalan dibenarkan tetapi arahan ditolak',`Speed: ${t.spd!=null?cpText({code:t.spd}):'belum diuji'} · Incline: ${t.inc1!=null?cpText({code:t.inc1}):t.inc0!=null?cpText({code:t.inc0}):'belum diuji'}. Sesetengah treadmill hanya terima arahan selepas tali sawat bergerak (Mula 0x07).`];
   return['q','Kawalan dibenarkan — uji set speed/incline','“Minta kawalan” berjaya. Uji “Set incline 1%” dan (dengan berhati-hati) “Mula” + “Set speed” untuk sahkan kawalan penuh.']}
-function renderDiag(){
+function renderDiag(keep){const opn=keep?$$('#dSvc details[open]').map(x=>x.dataset.sv):[]; // senarai service tertutup sehingga ditekan; keep = kekalkan yang dibuka semasa ujian
+  
   const rep=D.rep,[c,t,s]=verdict(rep);
   $('#dVerdict').innerHTML=`<div class="verdict ${c}">${esc(t)}<small>${esc(s)}</small></div>`;
   const ck=(ok,l,x='')=>`<li class="${ok===true?'y':ok===false?'n':'q'}">${ok===true?'✓':ok===false?'✗':'•'} ${esc(l)}${x?` <span class="mut">${esc(x)}</span>`:''}</li>`;
@@ -1577,7 +1578,7 @@ function renderDiag(){
     if(ft)info+=`<p>Data dilaporkan: ${esc(bitsList(ft.m,MF).join(', ')||'—')}<br>Sasaran boleh diset: ${esc(bitsList(ft.t,TF).join(', ')||'tiada')}</p>`;
     if(rep.spdRange)info+=`<p>Julat speed: ${rep.spdRange.min}–${rep.spdRange.max} km/j (langkah ${rep.spdRange.inc})`+(rep.incRange?` · Julat incline: ${rep.incRange.min}–${rep.incRange.max}% (langkah ${rep.incRange.inc})`:'')+'</p>';
     $('#dInfo').innerHTML=info;
-    $('#dSvc').innerHTML=rep.services.length?rep.services.map(s=>`<details${s.uuid==='0x1826'?' open':''}><summary><b>${esc(s.name||'Service tidak dikenali')}</b> <code>${esc(s.uuid)}</code></summary><ul>${s.chars.map(c=>`<li>${esc(c.name||'Tidak dikenali')} <code>${esc(c.uuid)}</code>${c.value?` — <b>${esc(c.value)}</b>`:''}<em>${esc(c.props.join(', '))}</em></li>`).join('')}${s.err?`<li class="mut">${esc(s.err)}</li>`:''}</ul></details>`).join('')+
+    $('#dSvc').innerHTML=rep.services.length?rep.services.map(s=>`<details data-sv="${esc(s.uuid)}"${opn.includes(s.uuid)?' open':''}><summary><b>${esc(s.name||'Service tidak dikenali')}</b> <code>${esc(s.uuid)}</code></summary><ul>${s.chars.map(c=>`<li>${esc(c.name||'Tidak dikenali')} <code>${esc(c.uuid)}</code>${c.value?` — <b>${esc(c.value)}</b>`:''}<em>${esc(c.props.join(', '))}</em></li>`).join('')}${s.err?`<li class="mut">${esc(s.err)}</li>`:''}</ul></details>`).join('')+
       '<p class="mut small">Nota: Web Bluetooth hanya boleh lihat service yang disenaraikan oleh app (FTMS, Device Info, Battery, HR, RSC, CSC, Power). Service vendor khas tidak dipaparkan.</p>':'<p class="mut small">Tiada service boleh dibaca.</p>';
   }else{$('#dChecks').innerHTML='';$('#dInfo').innerHTML='';$('#dSvc').innerHTML=''}
   $('#dLog').textContent=D.log.join('\n')||'—';renderLive()}
