@@ -339,7 +339,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   body.runlive #lostBanner:not([hidden])~.next{display:none}
   body.runlive #lostBanner:not([hidden])~.adj{grid-row:4/6}
   /* 10 saat terakhir: notis segmen seterusnya di hadapan graf, tidak menutup butang */
-  body.runlive #runLive .next.soon{display:block;grid-area:chart;align-self:start;justify-self:center;position:relative;z-index:40;margin:8px 0 0;max-width:calc(100% - 16px);padding:9px 18px;font-size:19px;line-height:1.25;white-space:normal;border:2px solid #fff;border-radius:14px;box-shadow:0 10px 30px #000b;pointer-events:none;animation:pop .25s}
+  body.runlive #runLive .next.soon{display:block;grid-area:chart;align-self:start;justify-self:center;position:relative;z-index:40;margin:8px 0 0;max-width:calc(100% - 16px);padding:9px 12px;font-size:17px;line-height:1.25;white-space:normal;text-wrap:balance;border:2px solid #fff;border-radius:14px;box-shadow:0 10px 30px #000b;pointer-events:none;animation:pop .25s}
 }
 @media (orientation:landscape) and (max-height:348px){body.runlive .next:not(.soon){display:none}}
 @media (orientation:landscape) and (max-height:385px){
@@ -584,7 +584,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.17-10'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.17-11'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1072,8 +1072,8 @@ function renderRun(){
   $('#rTotLeft').textContent=fmtT(r.total-r.elapsed);$('#rElapsed').textContent=fmtT(r.elapsed);
   $('#rState').textContent=r.paused?'DIJEDA':'baki segmen';$('#segbox').classList.toggle('paused',r.paused);
   const left=r.ends[i]-r.elapsed,nx=$('#rNext');
-  if(i<n-1){const q=r.segs[i+1];nx.textContent=`Seterusnya: ${q.speed.toFixed(1)} km/j · ${fmtI(q.incl)}% · ${fmtMin(q.min)}${left<=10?` — dalam ${Math.ceil(left)} s`:''}`}
-  else nx.textContent=left<=10?`Hampir selesai — ${Math.ceil(left)} s`:'Segmen terakhir';
+  if(i<n-1){const q=r.segs[i+1];nx.textContent=`Seterusnya: ${q.speed.toFixed(1)} km/j · ${fmtI(q.incl)}% · ${fmtMin(q.min)}${left<=10?` — dalam\u00a0${Math.ceil(left)}\u00a0s`:''}`}
+  else nx.textContent=left<=10?`Hampir selesai — ${Math.ceil(left)}\u00a0s`:'Segmen terakhir';
   nx.classList.toggle('soon',left<=10&&!r.paused);
   const a=actual(),ts=tgtSpeed(),ti=tgtIncl();
   $('#rSpd').textContent=(a.spd!=null?a.spd:ts).toFixed(1);$('#rSpdT').textContent=a.spd!=null?`sasaran ${ts.toFixed(1)}`:'sasaran';
