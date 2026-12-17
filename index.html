@@ -584,7 +584,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.17-11'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.17-12'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -824,7 +824,8 @@ async function setupTM(){
     try{const c=await svc.getCharacteristic(0x2ada);if(!LST.has(c)){c.addEventListener('characteristicvaluechanged',onFMStatus);LST.add(c)}await c.startNotifications()}catch(e){}
     await readFtmsInfo(svc);
     TM.retry=0;setTM('on');LS.set('tm.btTM',{id:TM.dev.id,name:TM.dev.name||''});
-    if(run&&S.mode==='auto'&&TM.cp){if(await ensureControl()){if(!run.paused)await cpSend([0x07]);run.sentSpd=run.sentInc=null;applyTargets()}}
+    if(run&&S.mode==='auto'&&TM.cp)await ensureControl();
+    if(run&&!run.paused)setTimeout(backOn,2500)
   }finally{TM.busy=false}
 }
 async function readFtmsInfo(svc){
@@ -836,15 +837,15 @@ function disconnectTM(silent){TM.userOff=true;clearTimeout(TM.retryT);try{TM.dev
 function onTMLost(e){
   if(e&&e.target!==TM.dev)return;
   TM.td=TM.cp=null;TM.ctrl='unknown';if(TM.pending){const p=TM.pending;TM.pending=null;clearTimeout(p.t);p.res({op:p.op,code:-2})}
-  if(TM.userOff||TM.busy){if(TM.userOff)setTM('off');return}
+  if(TM.userOff||(TM.busy&&TM.state!=='on')){if(TM.userOff)setTM('off');return}
   setTM('lost');dlog('Sambungan treadmill terputus');SND.lost();buzz([400,150,400]);
-  toast(run?'Treadmill terputus! Larian diteruskan dalam mod panduan. Cuba sambung semula…':'Sambungan treadmill terputus. Cuba sambung semula…','bad');
+  if(run&&!run.test&&!run.paused)faultPause('Treadmill terputus');else toast('Sambungan treadmill terputus. Cuba sambung semula…','bad');
   scheduleTMRetry();
 }
 function scheduleTMRetry(){
   clearTimeout(TM.retryT);const max=run?40:6;
   if(TM.retry>=max){setTM('off');toast('Gagal sambung semula treadmill. Tekan “Sambung” untuk cuba lagi.','bad');return}
-  const delay=Math.min(15000,1000*2**TM.retry);TM.retry++;renderConn();
+  const delay=Math.min(run&&run.fault?4000:15000,1000*2**TM.retry);TM.retry++;renderConn();
   TM.retryT=setTimeout(async()=>{if(TM.userOff||!TM.dev)return;
     try{await setupTM();SND.ok();toast('Treadmill disambung semula ✓','ok');dlog('Disambung semula')}
     catch(e){dlog('Cubaan sambung semula #'+TM.retry+' gagal: '+e.message);if(!TM.userOff){setTM('lost');scheduleTMRetry()}}},delay);
@@ -1026,6 +1027,7 @@ function tick(){
       else{r.hrAbove=0;if(r.hrHigh&&hr<lim-3){r.hrHigh=false;toast(`Heart rate kembali di bawah had (${hr} bpm)`,'ok')}}}
     if(r.elapsed-r.lastSmp>=2){r.lastSmp=r.elapsed;r.samples.push([Math.round(r.elapsed),r1(spd),r1(inc),hr||0,TM.state==='on'&&Date.now()-(TM.pwAt||0)<3000?Math.round(TM.pw):0])}
   }
+  if(faultTick(r,Math.min(dt,1)))return;
   if(r.elapsed>=r.total){finishRun(true);return}
   const i=segAt(r.elapsed);if(i!==r.idx)onSegChange(i);
   if(S.countdown&&!r.paused){const s=Math.ceil(r.ends[r.idx]-r.elapsed),k=r.idx+':'+s;if(s>=1&&s<=3&&k!==r.warnKey){r.warnKey=k;SND.tick();buzz(30)}}
@@ -1046,6 +1048,37 @@ function onSegChange(i){
 function hrAlarm(hr,lim){SND.hr();buzz([500,150,500,150,500]);
   flash('⚠ Heart rate melebihi had',`${hr} bpm`,`Had ${lim} bpm (${S.hrPct}% heart rate maks) — perlahankan atau kurangkan incline`,'hr');
   say('Amaran. Heart rate tinggi. Perlahankan.')}
+/* ---------- gangguan treadmill: elektrik terputus, tali berhenti sendiri, tiada data → jeda auto, DNF selepas 2 minit ---------- */
+const DNF_MS=120000;
+function faultPause(why,stopBelt){const r=run;if(!r||r.test||r.paused)return;
+  r.paused=true;r.fault={why,at:Date.now(),mv:0,start:0,warn:''};clearTimeout(applyT);r.stall=0;
+  if(stopBelt&&controlling())cpSend([0x08,0x02]).then(x=>dlog('Jeda (gangguan) → '+cpText(x)));
+  dlog('Larian dijeda auto: '+why);SND.lost();buzz([400,150,400,150,400]);flash('Larian dijeda',why,'Sambung dalam 2 minit, jika tidak DNF','hr');
+  say(why+'. Larian dijeda. Sambung dalam dua minit.');saveRun();renderRun()}
+function faultTick(r,dt){
+  if(r.test)return false;const a=actual();
+  if(!r.paused){ // kesan tali berhenti sendiri atau data terhenti (hanya selepas tali pernah bergerak)
+    if(TM.state!=='on'){r.stall=0;return false}
+    if(a.spd!=null&&a.spd>=0.3){r.moved=true;r.stall=0}else if(r.moved){r.stall=(r.stall||0)+dt;
+      if(a.spd!=null&&r.stall>=4)faultPause('Tali treadmill berhenti sendiri',true);
+      else if(a.spd==null&&r.stall>=5)faultPause('Tiada data dari treadmill')}
+    return false}
+  const f=r.fault;if(!f)return false;
+  f.mv=a.spd!=null&&a.spd>=0.3?f.mv+dt:0;if(f.mv>=2){toast('Tali bergerak: larian disambung ✓','ok');resumeRun(true);return false}
+  const left=DNF_MS-(Date.now()-f.at),s=Math.ceil(left/1000);
+  if(left<=0&&Date.now()-f.start>15000){finishRun(false,f.why);return true}
+  const w=s<=10?10:s<=30?30:s<=60?60:0;if(w&&w!==f.warn){f.warn=w;SND.lost();buzz([200,100,200]);say(`${w} saat lagi sebelum DNF`)}
+  return false}
+/* treadmill bersambung semula semasa larian masih berjalan (mod panduan): laras hanya jika tali memang bergerak */
+function backOn(){const r=run;if(!r||r.paused||TM.state!=='on')return;const a=actual();
+  if(a.spd!=null&&a.spd<0.3){faultPause('Treadmill bersambung tetapi tali tidak bergerak');return}
+  if(a.spd!=null){r.sentSpd=r.sentInc=null;applyTargets()}}
+/* butang Sambung selepas gangguan: mulakan tali dahulu, pemasa bersambung bila tali bergerak */
+async function faultResume(){const r=run,f=r.fault,a=actual();
+  if(f.start||TM.state!=='on'||a.spd==null||a.spd>=0.3)return resumeRun(false);
+  if(!controlling()){f.start=Date.now();toast('Tekan Start di treadmill. Larian bersambung bila tali bergerak.','warn');renderRun();return}
+  f.start=Date.now();renderRun();const x=await cpSend([0x07]);dlog('Sambung selepas gangguan (0x07) → '+cpText(x));
+  if(run===r&&r.fault===f&&x.code!==1){f.start=0;toast('Treadmill tidak dapat dimulakan ('+cpText(x)+'). Cuba tekan Start di treadmill.','warn');renderRun()}}
 let applyT=null;
 function scheduleApply(){clearTimeout(applyT);applyT=setTimeout(applyTargets,350)}
 async function applyTargets(){
@@ -1070,7 +1103,8 @@ function renderRun(){
   const r=run;if(!r||$('#runLive').hidden)return;const i=Math.max(0,r.idx),s=r.segs[i],st=i?r.ends[i-1]:0,n=r.segs.length;
   $('#rSegN').textContent=`${i+1}/${n}`;$('#rSegLeft').textContent=fmtT(r.ends[i]-r.elapsed);
   $('#rTotLeft').textContent=fmtT(r.total-r.elapsed);$('#rElapsed').textContent=fmtT(r.elapsed);
-  $('#rState').textContent=r.paused?'DIJEDA':'baki segmen';$('#segbox').classList.toggle('paused',r.paused);
+  const fl=r.paused&&r.fault?fmtT(Math.max(0,DNF_MS-(Date.now()-r.fault.at))/1000):'';
+  $('#rState').textContent=fl?'DNF dalam '+fl:r.paused?'DIJEDA':'baki segmen';$('#rState').className=fl?'dnft':'';$('#segbox').classList.toggle('paused',r.paused);
   const left=r.ends[i]-r.elapsed,nx=$('#rNext');
   if(i<n-1){const q=r.segs[i+1];nx.textContent=`Seterusnya: ${q.speed.toFixed(1)} km/j · ${fmtI(q.incl)}% · ${fmtMin(q.min)}${left<=10?` — dalam\u00a0${Math.ceil(left)}\u00a0s`:''}`}
   else nx.textContent=left<=10?`Hampir selesai — ${Math.ceil(left)}\u00a0s`:'Segmen terakhir';
@@ -1089,14 +1123,15 @@ function renderRun(){
   $('#rMode').textContent=r.test?'Ujian':!c?'Panduan':(g.spd||g.inc)?'Separa':'Auto';
   $('#rModeT').textContent=TM.state==='on'?(c?'treadmill dikawal':'baca sahaja'):TM.state==='lost'?'treadmill terputus':'tiada treadmill';
   $('#rSo').textContent=r.so?(r.so>0?'+':'')+r.so.toFixed(1):'';$('#rIo').textContent=r.io?(r.io>0?'+':'')+fmtI(r.io):'';
-  $('#rPause').textContent=r.paused?'▶ Sambung':'❚❚ Jeda';$('#rPause').className='btn xl'+(r.paused?' acc':'');
+  $('#rPause').textContent=r.paused?(r.fault&&r.fault.start?'Menunggu tali…':'▶ Sambung'):'❚❚ Jeda';$('#rPause').className='btn xl'+(r.paused?' acc':'');
   // chart
   const ch=$('#runChart'),bars=ch.querySelectorAll('.bar');
   bars.forEach((b,k)=>{b.classList.toggle('past',k<i);b.classList.toggle('cur',k===i)});
   const b=bars[i],pos=ch.querySelector('.pos');if(b&&pos)pos.style.left=(b.offsetLeft+b.offsetWidth*clamp((r.elapsed-st)/(s.min*60),0,1)-1)+'px';
   // banner
   const lb=$('#lostBanner');let msg='';
-  if(TM.state==='lost')msg=`⚠ Treadmill terputus — cuba sambung semula (#${TM.retry}). Larian diteruskan: ikut bunyi isyarat & laras sendiri.`;
+  if(fl)msg=`⚠ ${r.fault.why}. Larian dijeda · DNF dalam ${fl}${TM.state==='on'?'':' · sedang cuba sambung semula…'}`;
+  else if(TM.state==='lost')msg=`⚠ Treadmill terputus — cuba sambung semula (#${TM.retry}). Ikut bunyi isyarat & laras sendiri.`;
   else if(HR.state==='lost')msg=`⚠ Monitor heart rate terputus — cuba sambung semula (#${HR.retry}).`;
   lb.hidden=!msg;if(msg&&lb.textContent!==msg)lb.textContent=msg;renderPhone();
 }
@@ -1107,33 +1142,34 @@ $$('[data-adj]').forEach(b=>b.onclick=()=>{if(!run||run.idx<0)return;const k=b.d
 async function pauseRun(fromMachine){if(!run||run.paused)return;run.paused=true;
   if(!fromMachine&&controlling()){const r=await cpSend([0x08,0x02]);dlog('Jeda (0x08 02) → '+cpText(r))}
   beep(500,.2);buzz(60);saveRun();renderRun()}
-async function resumeRun(fromMachine){if(!run||!run.paused)return;run.paused=false;run.last=performance.now();
+async function resumeRun(fromMachine){if(!run||!run.paused)return;run.paused=false;run.fault=null;run.moved=false;run.stall=0;run.last=performance.now();
   if(run.idx<0)run.idx=segAt(run.elapsed);
   if(controlling()){if(!fromMachine){const r=await cpSend([0x07]);dlog('Sambung (0x07) → '+cpText(r))}run.sentSpd=run.sentInc=null;applyTargets()}
   const g=guideParts();if(g.spd||g.inc){SND.guide();flash('Sambung larian',`${tgtSpeed().toFixed(1)} km/j · ${fmtI(tgtIncl())}%`,'Laras di treadmill',true)}else SND.change();
   buzz(60);wakeOn();renderRun()}
-$('#rPause').onclick=()=>{audio();run&&(run.paused?resumeRun(false):pauseRun(false))};
+$('#rPause').onclick=()=>{audio();run&&(run.paused?(run.fault?faultResume():resumeRun(false)):pauseRun(false))};
 $('#rEnd').onclick=async()=>{if(!run)return;if(await ask('Tamatkan larian?','<p>Larian akan dihentikan dan ringkasan dipaparkan.</p>','Tamat','Teruskan',true))finishRun(false)};
 function skipSeg(d){if(!run)return;const i=Math.max(0,run.idx),st=i?run.ends[i-1]:0;
   if(d>0){if(i>=run.segs.length-1){$('#rEnd').click();return}run.elapsed=run.ends[i]}
   else run.elapsed=(run.elapsed-st>5||i===0)?st:(i>1?run.ends[i-2]:0);
   run.warnKey='';tick()}
 $('#rPrev').onclick=()=>skipSeg(-1);$('#rNextB').onclick=()=>skipSeg(1);
-function finishRun(done){
+function finishRun(done,why){
   if(!run)return;const r=run;run=null;clearInterval(tickT);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);if(r.test){clearTimeout(r.jump);$('#flash').hidden=true;renderConn();renderRunIdle();show('set');toast('Ujian tamat. Tiada apa direkodkan ✓','ok');return}LS.del('tm.run');if(isWide())wakeOff();
   if(controlling())cpSend([0x08,0x01]).then(x=>dlog('Henti (0x08 01) → '+cpText(x)));
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
   renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive()}
   const avg=r.elapsed>0?r.dist/(r.elapsed/3600):0;
-  const saved=r.elapsed>=30?saveActivity(r,done):null,rec=saved;
-  ask(done?'Tahniah! Larian selesai 🎉':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p><div class="sum">
+  if(why){r.dnfWhy=why;dlog('DNF: '+why)}const saved=r.elapsed>=30?saveActivity(r,done):null,rec=saved;
+  ask(done?'Tahniah! Larian selesai 🎉':why?'DNF: larian tidak lengkap':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p>${why?`<p>${esc(why)} dan larian tidak disambung dalam 2 minit.</p>`:''}<div class="sum">
     <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
     <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut heart rate":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata speed</span><b>${avg.toFixed(1)} km/j</b></div>
     <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(rec)wgSync();if(v&&rec)openActivity(rec.id)})}
-const RUNX=['hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT'];
+const RUNX=['hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT','fault'];
 function saveRun(){if(!run||run.test)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
 async function restoreRun(){const sv=LS.get('tm.run',null);if(!sv)return;
   if(!Array.isArray(sv.segs)||!sv.segs.length||Date.now()-sv.savedAt>3*3600e3){LS.del('tm.run');return}
+  if(sv.fault&&Date.now()-sv.fault.at>DNF_MS){await null;run=newRun(sv.name,sv.pid,sv.segs);Object.assign(run,{elapsed:sv.elapsed,dist:sv.dist,kcal:sv.kcal,hrS:sv.hrS||0,hrT:sv.hrT||0,hrMax:sv.hrMax||0,startAt:sv.startAt,paused:true});RUNX.forEach(k=>{if(sv[k]!=null)run[k]=sv[k]});finishRun(false,sv.fault.why);return}
   const ok=await ask('Sambung larian sebelum?',`<p>“${esc(sv.name)}” terhenti pada <b>${fmtT(sv.elapsed)}</b> (${sv.dist.toFixed(2)} km). Halaman dimuat semula atau ditutup.</p>`,'Sambung','Buang');
   if(!ok){LS.del('tm.run');return}
   run=newRun(sv.name,sv.pid,sv.segs);Object.assign(run,{elapsed:sv.elapsed,dist:sv.dist,kcal:sv.kcal,hrS:sv.hrS||0,hrT:sv.hrT||0,hrMax:sv.hrMax||0,startAt:sv.startAt,paused:true});RUNX.forEach(k=>{if(sv[k]!=null)run[k]=sv[k]});
@@ -1148,7 +1184,7 @@ function saveActivity(r,done){
   let sm=r.samples||[];if(sm.length>1200){const k=Math.ceil(sm.length/1200);sm=sm.filter((_,i)=>i%k===0)}
   const t=r.elapsed||1;
   const rec={id:uid(),name:r.name,at:r.startAt,dur:Math.round(r.elapsed),total:r.total,dist:Math.round(r.dist*1000)/1000,kcal:Math.round(r.kcal),kcalSrc:(r.kcalHrT||0)>r.elapsed/2?'hr':'est',elev:Math.round(r.elev),
-    avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,kg:+S.weight||70,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done};
+    avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,kg:+S.weight||70,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done};if(r.dnfWhy)rec.dnfWhy=r.dnfWhy;
   const gb=weekSum(weekStart());rec.badges=statAdd(ST,rec);const pbN=pbAdd(ST,rec);LS.set('tm.stats',ST);
   if(pbN.length)setTimeout(()=>pbN.forEach(k=>toast('🏆 Rekod peribadi baru: '+PBDEF.find(d=>d.k===k).n,'ok')),2400);
   if(rec.badges.length)setTimeout(()=>{SND.ok();buzz([80,60,160]);rec.badges.forEach(id=>{const b=BADGES.find(x=>x.id===id);
@@ -1287,7 +1323,7 @@ function openActivity(id){
         <div class="chart act">${chartHTML(a.segs,{labels:1})}</div>
         <div class="legend">${legendHTML()}</div>
         <div class="kpis"><div><b>${a.avgSpd.toFixed(1)}</b><span>km/j purata</span></div><div><b>${fmtT(a.dur)}</b><span>tempoh</span></div><div><b>${a.dist.toFixed(2)}</b><span>km</span></div><div><b>${a.kcal}</b><span>kcal</span></div></div>
-        <div class="donebar"><i style="width:${pct}%"></i></div><div class="mut small">${pct}% program disiapkan${a.done?' ✓':' — <b class="dnft">DNF</b> (tidak lengkap)'}</div>
+        <div class="donebar"><i style="width:${pct}%"></i></div><div class="mut small">${pct}% program disiapkan${a.done?' ✓':' — <b class="dnft">DNF</b> ('+esc(a.dnfWhy?a.dnfWhy.toLowerCase():'tidak lengkap')+')'}</div>
         ${a.badges&&a.badges.length?`<div class="actb">${a.badges.map(id=>{const b=BADGES.find(x=>x.id===id);return b?`<button class="bdg on" data-b="${id}">${badgeSVG(b,true,60)}<span>${esc(b.n)}</span></button>`:''}).join('')}</div>`:''}
       </div>
       <div class="card"><h2>Analisis aktiviti</h2>${ser}</div>
