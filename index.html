@@ -500,7 +500,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="fr"><label>Suara<small>Sebut speed &amp; incline baharu (jika telefon ada suara Melayu)</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
     <div class="fr"><label>Bunyi klik butang<small>Bunyi “klik” ringkas setiap kali butang ditekan</small></label><span class="sw"><input type="checkbox" data-set="clickSnd"><i></i></span></div>
     <div class="fr"><label>Putaran pantas<small>Skrin bertukar potret/landskap dengan sedikit condong sahaja (app yang dipasang)</small></label><span class="sw"><input type="checkbox" data-set="fastRot"><i></i></span></div>
-    <div class="btns"><button id="testSnd" class="btn ghost">Uji bunyi</button></div>
+    <div class="btns"><button id="testSnd" class="btn ghost">Uji bunyi</button><button id="testSoon" class="btn ghost">Uji notis 10 saat</button></div>
   </div>
 
   <div class="card" id="diag">
@@ -584,7 +584,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.17-9'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.17-10'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -888,9 +888,10 @@ async function cpDo(bytes,timeout){
   try{const v=new Uint8Array(bytes);if(TM.cp.writeValueWithResponse)await TM.cp.writeValueWithResponse(v);else await TM.cp.writeValue(v)}
   catch(err){clearTimeout(p.t);if(TM.pending===p)TM.pending=null;return{op:p.op,code:-4,err:err.message}}
   return resP}
-function cpSend(bytes,timeout=4000){const go=()=>cpDo(bytes,timeout);const job=TM.q.then(go,go);TM.q=job.catch(()=>{});return job}
+function cpSend(bytes,timeout=4000){if(run&&run.test&&bytes[0]!==0)return Promise.resolve({code:-2}); // ujian notis: treadmill tidak pernah digerakkan
+  const go=()=>cpDo(bytes,timeout);const job=TM.q.then(go,go);TM.q=job.catch(()=>{});return job}
 const u16=v=>[v&255,(v>>8)&255], i16=v=>u16(v<0?v+65536:v);
-const controlling=()=>S.mode==='auto'&&TM.state==='on'&&TM.ctrl==='ok';
+const controlling=()=>!(run&&run.test)&&S.mode==='auto'&&TM.state==='on'&&TM.ctrl==='ok';
 async function ensureControl(){
   if(TM.state!=='on')return false;if(!TM.cp){TM.ctrl='none';renderConn();return false}
   if(TM.ctrl==='ok')return true;
@@ -1035,8 +1036,8 @@ function onSegChange(i){
   const first=run.idx<0;run.idx=i;run.so=hrCtlOn()?run.so:0;run.io=0;run.warnKey='';run.fails=0;
   const n=run.segs.length,ts=tgtSpeed(),ti=tgtIncl();
   if(controlling())applyTargets();
-  const g=guideParts(),any=g.spd||g.inc;
-  const what=g.spd&&g.inc?'Laras speed & incline di treadmill':g.spd?'Laras SPEED di treadmill':g.inc?'Laras INCLINE di treadmill':'Treadmill dilaras automatik';
+  const g=guideParts(),any=!run.test&&(g.spd||g.inc);
+  const what=run.test?'Ujian sahaja: treadmill tidak digerakkan':g.spd&&g.inc?'Laras speed & incline di treadmill':g.spd?'Laras SPEED di treadmill':g.inc?'Laras INCLINE di treadmill':'Treadmill dilaras automatik';
   flash(`${first?'Mula · ':''}Segmen ${i+1}/${n}`,`${ts.toFixed(1)} km/j · ${fmtI(ti)}%`,what,any);
   if(any){SND.guide();buzz([250,120,250,120,450])}else{SND.change();buzz([200,100,200])}
   say(`Segmen ${i+1}. Speed ${sayNum(ts)}. Incline ${sayNum(ti)} peratus.`);
@@ -1085,7 +1086,7 @@ function renderRun(){
   $('#rHr').style.color=hr&&!hi?ZN[hrZone(hr)].c:'';
   $('#rHrT').textContent=hr?(hi?`⚠ melebihi had ${lim}`:`Z${hrZone(hr)+1} · had ${lim}`):HR.state==='lost'?'terputus':r.hrT>0?`purata ${Math.round(r.hrS/r.hrT)}`:'';
   const c=controlling(),g=guideParts();
-  $('#rMode').textContent=!c?'Panduan':(g.spd||g.inc)?'Separa':'Auto';
+  $('#rMode').textContent=r.test?'Ujian':!c?'Panduan':(g.spd||g.inc)?'Separa':'Auto';
   $('#rModeT').textContent=TM.state==='on'?(c?'treadmill dikawal':'baca sahaja'):TM.state==='lost'?'treadmill terputus':'tiada treadmill';
   $('#rSo').textContent=r.so?(r.so>0?'+':'')+r.so.toFixed(1):'';$('#rIo').textContent=r.io?(r.io>0?'+':'')+fmtI(r.io):'';
   $('#rPause').textContent=r.paused?'▶ Sambung':'❚❚ Jeda';$('#rPause').className='btn xl'+(r.paused?' acc':'');
@@ -1119,7 +1120,7 @@ function skipSeg(d){if(!run)return;const i=Math.max(0,run.idx),st=i?run.ends[i-1
   run.warnKey='';tick()}
 $('#rPrev').onclick=()=>skipSeg(-1);$('#rNextB').onclick=()=>skipSeg(1);
 function finishRun(done){
-  if(!run)return;const r=run;run=null;clearInterval(tickT);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);LS.del('tm.run');if(isWide())wakeOff();
+  if(!run)return;const r=run;run=null;clearInterval(tickT);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);if(r.test){clearTimeout(r.jump);$('#flash').hidden=true;renderConn();renderRunIdle();show('set');toast('Ujian tamat. Tiada apa direkodkan ✓','ok');return}LS.del('tm.run');if(isWide())wakeOff();
   if(controlling())cpSend([0x08,0x01]).then(x=>dlog('Henti (0x08 01) → '+cpText(x)));
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
   renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive()}
@@ -1130,7 +1131,7 @@ function finishRun(done){
     <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut heart rate":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata speed</span><b>${avg.toFixed(1)} km/j</b></div>
     <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(rec)wgSync();if(v&&rec)openActivity(rec.id)})}
 const RUNX=['hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT'];
-function saveRun(){if(!run)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
+function saveRun(){if(!run||run.test)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
 async function restoreRun(){const sv=LS.get('tm.run',null);if(!sv)return;
   if(!Array.isArray(sv.segs)||!sv.segs.length||Date.now()-sv.savedAt>3*3600e3){LS.del('tm.run');return}
   const ok=await ask('Sambung larian sebelum?',`<p>“${esc(sv.name)}” terhenti pada <b>${fmtT(sv.elapsed)}</b> (${sv.dist.toFixed(2)} km). Halaman dimuat semula atau ditutup.</p>`,'Sambung','Buang');
@@ -1617,6 +1618,10 @@ $$('[data-set]').forEach(el=>{const k=el.dataset.set;
 $('#hrRestNow').onclick=()=>{const b=curHR();if(!b){toast('Sambung monitor heart rate dahulu, kemudian duduk/baring tenang 2–3 minit','warn');return}
   S.hrRest=b;S.hrRestW=false;LS.set('tm.settings',S);$('[data-set="hrRest"]').value=b;renderHrInfo();wRest();toast(`Heart rate rehat ditetapkan: ${b} bpm`,'ok')};
 $('#testSnd').onclick=()=>{audio();SND.guide();buzz([200,100,200]);say('Speed lima perpuluhan lima. Incline dua peratus.')};
+/* Uji notis 10 saat terakhir: larian olok-olok 2 segmen, tiada arahan treadmill, tiada rekod */
+$('#testSoon').onclick=()=>{if(run){toast('Tamatkan larian dahulu','warn');return}audio();
+  run=newRun('Ujian notis','',[{min:2,speed:6,incl:1},{min:3,speed:9.5,incl:4},{min:2,speed:5,incl:0}]);const r=run;r.test=true;r.elapsed=120-14;show('run');beginRun(true);toast('Ujian: putar telefon ke landskap sekarang','');
+  r.jump=setTimeout(()=>{if(run===r&&r.elapsed<r.ends[1]-14){r.elapsed=r.ends[1]-14;r.jump=setTimeout(()=>{if(run===r)finishRun(true)},20000)}},20000)};
 $('#expBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'treadmill-program',v:1,programs:P.map(p=>({name:p.name,segs:p.segs.map(({min,speed,incl})=>({min,speed,incl}))}))},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='program-treadmill.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 $('#impBtn').onclick=()=>$('#impFile').click();
