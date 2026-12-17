@@ -332,7 +332,9 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   body.runlive .phw{grid-area:chart;height:0;min-height:100%}
   body.runlive .phG{flex:1;height:auto;min-height:0}
   body.runlive .flash{top:82px;left:8px;right:244px}
-  body.runlive .adj{gap:4px}body.runlive .adj>div{padding:2px}
+  /* butang Speed & Incline mengecil ikut baki ruang supaya tidak menindih masa segmen */
+  body.runlive .adj{gap:4px;align-self:stretch;min-height:0;grid-template-rows:repeat(2,minmax(0,42px));align-content:end}body.runlive .adj>div{padding:2px;min-height:0;grid-template-rows:minmax(0,1fr)}
+  body.runlive .adj button{min-height:0;height:100%;font-size:22px;line-height:1;padding:0}body.runlive .adj>div>span{line-height:1.1}
   body.runlive #lostBanner{padding:5px 10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.runlive #lostBanner:not([hidden])~.next{display:none}
   body.runlive #lostBanner:not([hidden])~.adj{grid-row:4/6}
@@ -582,7 +584,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.17-8'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.17-9'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
