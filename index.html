@@ -498,7 +498,9 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <div class="fr"><label>Getaran</label><span class="sw"><input type="checkbox" data-set="vibrate"><i></i></span></div>
     <div class="fr"><label>Segerak dengan treadmill<small>Bila treadmill disambung: tiada kiraan detik app, pemasa bermula bila tali treadmill mula bergerak. Tanpa treadmill: kiraan detik 3 saat.</small></label><span class="sw"><input type="checkbox" data-set="syncBelt"><i></i></span></div>
     <div class="fr"><label>Kiraan detik 3‑2‑1<small>Bip sebelum tukar segmen</small></label><span class="sw"><input type="checkbox" data-set="countdown"><i></i></span></div>
-    <div class="fr"><label>Suara<small>Sebut speed &amp; incline baharu (jika telefon ada suara Melayu)</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
+    <div class="fr"><label>Suara<small>Umum segmen seterusnya sebelum ia bermula, “sepuluh saat lagi”, kemudian kira tiga, dua, satu</small></label><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></div>
+    <div class="fr"><label>Jenis suara<small>Suara telefon perlu suara Melayu dalam telefon; ia juga sandaran jika klip gagal dimuat</small></label><select data-set="voiceSrc"><option value="m">Shahrul</option><option value="tts">Suara telefon</option></select></div>
+    <p class="mut small">Suara Shahrul oleh <a href="https://elevenlabs.io" target="_blank" rel="noopener" style="color:#ff8a2b">ElevenLabs</a></p>
     <div class="fr"><label>Bunyi klik butang<small>Bunyi “klik” ringkas setiap kali butang ditekan</small></label><span class="sw"><input type="checkbox" data-set="clickSnd"><i></i></span></div>
     <div class="fr"><label>Putaran pantas<small>Skrin bertukar potret/landskap dengan sedikit condong sahaja (app yang dipasang)</small></label><span class="sw"><input type="checkbox" data-set="fastRot"><i></i></span></div>
     <div class="btns"><button id="testSnd" class="btn ghost">Uji bunyi</button><button id="testSoon" class="btn ghost">Uji notis 10 saat</button></div>
@@ -585,7 +587,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.17-13'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.18-1'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -602,7 +604,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrRestW:true,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,wGoal:null,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,fastRot:true,sex:'m',clickSnd:true};
+const DEF={uname:'',age:35,hrRest:0,hrRestW:true,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,wGoal:null,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,voiceSrc:'m',fastRot:true,sex:'m',clickSnd:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -651,6 +653,38 @@ const SND={
 function buzz(p){if(S.vibrate&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ms-MY';const v=speechSynthesis.getVoices().find(v=>/^ms/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 const sayNum=v=>fmtI(v).replace('.',' perpuluhan ');
+/* Suara rakaman (ElevenLabs, dirakam sekali). Satu fail audio/<lelaki|perempuan>.mp3 mengandungi semua token;
+   VMAP = [mula, tempoh] setiap token dalam saat. App tidak memanggil API ElevenLabs.
+   Klip disambung ikut token; jika fail gagal dimuat → suara telefon (say). */
+const VMAP={lelaki:{s10:[0.03,1.38],next:[1.72,1.26],last:[3.37,1.12],done:[4.93,1.12],paused:[6.46,1.18],speed:[8.08,0.65],kmj:[9.05,1.25],incline:[10.63,0.77],pct:[11.73,0.75],dot:[12.77,0.79],neg:[13.87,0.59],n0:[14.95,0.58],n1:[15.91,0.62],n2:[16.85,0.56],n3:[17.79,0.51],n4:[18.68,0.49],n5:[19.49,0.58],n6:[20.42,0.53],n7:[21.27,0.51],n8:[22.15,0.63],n9:[23,0.76],n10:[23.95,0.66],n11:[24.92,0.77],n12:[25.84,0.84],n13:[26.85,0.81],n14:[27.82,0.87],n15:[28.8,0.88],n16:[29.82,0.8],n17:[30.76,0.82],n18:[31.69,0.91],n19:[32.7,1.04],n20:[33.88,0.73],n21:[34.89,1.06],n22:[36.17,0.98],n23:[37.37,1.07],n24:[38.6,1],n25:[39.81,1.06],n26:[41.08,1.04],n27:[42.29,1.04],n28:[43.54,1.12],n29:[44.8,1.21],n30:[46.21,0.73]}};
+const VTXT={s10:'Sepuluh saat lagi',next:'Segmen seterusnya',last:'Segmen terakhir',done:'Larian selesai',paused:'Larian dijeda',speed:'speed',kmj:'kilometer sejam',incline:'incline',pct:'peratus',dot:'perpuluhan',neg:'negatif'};
+const VNUM=['kosong','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan','sepuluh','sebelas','dua belas','tiga belas','empat belas','lima belas','enam belas','tujuh belas','lapan belas','sembilan belas','dua puluh','dua puluh satu','dua puluh dua','dua puluh tiga','dua puluh empat','dua puluh lima','dua puluh enam','dua puluh tujuh','dua puluh lapan','dua puluh sembilan','tiga puluh'];
+VNUM.forEach((t,i)=>VTXT['n'+i]=t);
+const VDIR={m:'lelaki',f:'perempuan'};
+const VC={buf:{},dir:'',loading:null,src:[],
+  want(){const d=VDIR[S.voiceSrc];return S.voice&&d&&VMAP[d]?d:''},
+  ensure(){const d=this.want(),a=d&&audio();if(!a||(this.dir===d&&this.loading))return this.loading;
+    this.dir=d;this.buf={};const bag=this.buf,map=VMAP[d];
+    this.loading=fetch(`audio/${d}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+      .then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no)))
+      .then(all=>{const sr=all.sampleRate;Object.keys(map).forEach(k=>{const[s,l]=map[k],i0=Math.round(s*sr),n=Math.min(Math.round(l*sr),all.length-i0);if(n<=0)return;
+        const x=a.createBuffer(all.numberOfChannels,n,sr);for(let c=0;c<all.numberOfChannels;c++)x.copyToChannel(all.getChannelData(c).subarray(i0,i0+n),c);bag[k]=x})})
+      .catch(()=>{this.loading=null}).then(()=>Object.keys(bag).length);
+    return this.loading},
+  stop(){this.src.forEach(s=>{try{s.stop()}catch(e){}});this.src=[];try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}},
+  // toks: senarai token; ',' = jeda pendek, '.' = jeda panjang
+  play(toks){const a=AC,d=this.want();if(!S.voice)return true;if(!d||!a||this.dir!==d)return false;
+    if(toks.some(k=>k!==','&&k!=='.'&&!this.buf[k]))return false;
+    this.stop();let t=a.currentTime+.05;
+    toks.forEach(k=>{if(k===',')t+=.12;else if(k==='.')t+=.3;else{const s=a.createBufferSource();s.buffer=this.buf[k];s.connect(a.destination);s.start(t);t+=s.buffer.duration;this.src.push(s)}});
+    return true}
+};
+// nombor → token: 8.5 → n8 dot n5; -1.5 → neg n1 dot n5
+function numTok(v){v=r1(v);const o=v<0?['neg']:[];v=Math.abs(v);const ip=Math.floor(v+1e-9),dp=Math.round((v-ip)*10);o.push('n'+ip);if(dp)o.push('dot','n'+dp);return o}
+const tokTxt=toks=>toks.map(k=>k===','?',':k==='.'?'.':VTXT[k]||k).join(' ').replace(/ ([,.])/g,'$1');
+// sebut: klip jika ada, jika tidak suara telefon (teks sama)
+function speak(toks,text){if(!S.voice)return;if(!VC.play(toks))say(text||tokTxt(toks))}
+const segTok=(sp,inc)=>['speed',...numTok(sp),'kmj',',','incline',...numTok(inc),'pct'];
 
 /* ============================== WAKE LOCK ============================== */
 let WL=null;
@@ -989,7 +1023,7 @@ function countdown(){return new Promise(res=>{const o=$('#cd');let n=TM.state===
   $('#cdX').onclick=()=>{clearInterval(t);o.hidden=true;res(false)}})}
 
 $('#runStart').onclick=async()=>{if(run)return;audio();
-  if(window.speechSynthesis&&S.voice)speechSynthesis.getVoices();
+  if(window.speechSynthesis&&S.voice)speechSynthesis.getVoices();VC.ensure();
   const p=curProg();const segs=p.segs.map(s=>({min:s.min,speed:s.speed,incl:s.incl}));
   // mod auto: hantar arahan Mula ke treadmill SERENTAK dengan kiraan detik app, supaya kiraan detik treadmill berjalan bersama
   const startP=S.mode==='auto'&&TM.state==='on'?tmStart():null;
@@ -1003,7 +1037,7 @@ function waitBelt(){return new Promise(res=>{const t0=Date.now();let skip=false;
   const iv=setInterval(()=>{const a=actual();
     if(!run||skip||(a.spd!=null&&a.spd>=0.3)||TM.state!=='on'||Date.now()-t0>20000){clearInterval(iv);try{tt&&tt.remove&&tt.remove()}catch(e){}res()}},150)})}
 async function beginRun(resumed,startP){
-  showRunLive();buildRunChart();wakeOn();renderConn();
+  showRunLive();buildRunChart();wakeOn();renderConn();VC.ensure();
   if(!resumed&&S.mode==='auto'&&TM.state==='on'){
     $('#rState').textContent='menyambung kawalan…';
     const st=await(startP||tmStart());if(st.startsWith('fail:'))fallbackGuide(st.slice(5))}
@@ -1032,6 +1066,7 @@ function tick(){
   if(r.elapsed>=r.total){finishRun(true);return}
   const i=segAt(r.elapsed);if(i!==r.idx)onSegChange(i);
   if(S.countdown&&!r.paused){const s=Math.ceil(r.ends[r.idx]-r.elapsed),k=r.idx+':'+s;if(s>=1&&s<=3&&k!==r.warnKey){r.warnKey=k;SND.tick();buzz(30)}}
+  voiceTick(r);
   renderRun();
   if(now-r.saved>5000){r.saved=now;saveRun()}
 }
@@ -1043,9 +1078,19 @@ function onSegChange(i){
   const what=run.test?'Ujian sahaja: treadmill tidak digerakkan':g.spd&&g.inc?'Laras speed & incline di treadmill':g.spd?'Laras SPEED di treadmill':g.inc?'Laras INCLINE di treadmill':'Treadmill dilaras automatik';
   flash(`${first?'Mula · ':''}Segmen ${i+1}/${n}`,`${ts.toFixed(1)} km/j · ${fmtI(ti)}%`,what,any);
   if(any){SND.guide();buzz([250,120,250,120,450])}else{SND.change();buzz([200,100,200])}
-  say(`Segmen ${i+1}. Speed ${sayNum(ts)}. Incline ${sayNum(ti)} peratus.`);
+  // sudah diumumkan sebelum 10 saat terakhir → jangan ulang; jika tidak (mula, lompat segmen, segmen pendek) sebut speed & incline
+  if(first||run.vAnn!==i-1)speak(segTok(ts,ti));
+  run.vAnn=-1;run.vCnt='';
   saveRun();
 }
+/* Pengumuman suara 10 saat terakhir + kiraan tiga, dua, satu */
+// Urutan: ~20 s → "Segmen seterusnya, speed …, incline …" (±7 s); 10 s → "Sepuluh saat lagi"; 3-2-1 → "tiga, dua, satu"
+function voiceTick(r){if(!S.voice||r.paused||r.idx<0)return;const i=r.idx,n=r.segs.length,left=r.ends[i]-r.elapsed,len=r.ends[i]-(i?r.ends[i-1]:0);
+  if(len<=12)return;
+  if(i<n-1&&len>=24&&left<=20.5&&left>17&&r.vAnn!==i){r.vAnn=i;const q=r.segs[i+1],l1=speedLim(),l2=inclLim();
+    speak([i+1===n-1?'last':'next',',',...segTok(clamp(q.speed+(hrCtlOn()?r.so||0:0),l1.min,l1.max),clamp(q.incl,l2.min,l2.max))])}
+  if(left<=10&&left>8.5&&r.vTen!==i){r.vTen=i;speak(['s10'])}
+  const s=Math.ceil(left),k=i+':'+s;if(s>=1&&s<=3&&r.vCnt!==k){r.vCnt=k;speak(['n'+s])}}
 function hrAlarm(hr,lim){SND.hr();buzz([500,150,500,150,500]);
   flash('⚠ Heart rate melebihi had',`${hr} bpm`,`Had ${lim} bpm (${S.hrPct}% heart rate maks) — perlahankan atau kurangkan incline`,'hr');
   say('Amaran. Heart rate tinggi. Perlahankan.')}
@@ -1055,7 +1100,7 @@ function faultPause(why,stopBelt){const r=run;if(!r||r.test||r.paused)return;
   r.paused=true;r.fault={why,at:Date.now(),mv:0,start:0,warn:''};clearTimeout(applyT);r.stall=0;
   if(stopBelt&&controlling())cpSend([0x08,0x02]).then(x=>dlog('Jeda (gangguan) → '+cpText(x)));
   dlog('Larian dijeda auto: '+why);SND.lost();buzz([400,150,400,150,400]);flash('Larian dijeda',why,'Sambung dalam 2 minit, jika tidak DNF','hr');
-  say(why+'. Larian dijeda. Sambung dalam dua minit.');saveRun();renderRun()}
+  VC.stop();speak(['paused'],why+'. Larian dijeda. Sambung dalam dua minit.');saveRun();renderRun()}
 function faultTick(r,dt){
   if(r.test)return false;const a=actual();
   if(!r.paused){ // kesan tali berhenti sendiri atau data terhenti (hanya selepas tali pernah bergerak)
@@ -1142,7 +1187,7 @@ $$('[data-adj]').forEach(b=>b.onclick=()=>{if(!run||run.idx<0)return;const k=b.d
   buzz(15);if(controlling())scheduleApply();else beep(k[1]==='+'?990:660,.08);renderRun()});
 async function pauseRun(fromMachine){if(!run||run.paused)return;run.paused=true;
   if(!fromMachine&&controlling()){const r=await cpSend([0x08,0x02]);dlog('Jeda (0x08 02) → '+cpText(r))}
-  beep(500,.2);buzz(60);saveRun();renderRun()}
+  beep(500,.2);buzz(60);VC.stop();speak(['paused']);saveRun();renderRun()}
 async function resumeRun(fromMachine){if(!run||!run.paused)return;run.paused=false;run.fault=null;run.moved=false;run.stall=0;run.last=performance.now();
   if(run.idx<0)run.idx=segAt(run.elapsed);
   if(controlling()){if(!fromMachine){const r=await cpSend([0x07]);dlog('Sambung (0x07) → '+cpText(r))}run.sentSpd=run.sentInc=null;applyTargets()}
@@ -1156,7 +1201,7 @@ function skipSeg(d){if(!run)return;const i=Math.max(0,run.idx),st=i?run.ends[i-1
   run.warnKey='';tick()}
 $('#rPrev').onclick=()=>skipSeg(-1);$('#rNextB').onclick=()=>skipSeg(1);
 function finishRun(done,why){
-  if(!run)return;const r=run;run=null;clearInterval(tickT);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);if(r.test){clearTimeout(r.jump);$('#flash').hidden=true;renderConn();renderRunIdle();show('set');toast('Ujian tamat. Tiada apa direkodkan ✓','ok');return}LS.del('tm.run');if(isWide())wakeOff();
+  if(!run)return;const r=run;run=null;clearInterval(tickT);VC.stop();if(done)speak(['done']);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);if(r.test){clearTimeout(r.jump);$('#flash').hidden=true;renderConn();renderRunIdle();show('set');toast('Ujian tamat. Tiada apa direkodkan ✓','ok');return}LS.del('tm.run');if(isWide())wakeOff();
   if(controlling())cpSend([0x08,0x01]).then(x=>dlog('Henti (0x08 01) → '+cpText(x)));
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
   renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive()}
@@ -1649,16 +1694,16 @@ $$('[data-set]').forEach(el=>{const k=el.dataset.set;
     if(el.type==='checkbox')v=el.checked;
     else if('num' in el.dataset){v=num(el.value);if(v==null){el.value=S[k];return}if(el.min)v=clamp(v,+el.min,+el.max);el.value=v}
     else v=el.value;
-    S[k]=v;if(k==='hrRest')S.hrRestW=false;LS.set('tm.settings',S);renderHrInfo();if(k==='height')wFill();if(k==='hrRest'||k==='hrRestW')wRest();if(k==='weight')wlogAdd(v);if(k==='hrCtl'||k==='age'||k==='hrRest'||k==='hrMaxOwn')renderHrCtlNote();if(k==='gClientId'){el.value=S[k]=String(v).replace(/\s+/g,'');LS.set('tm.settings',S);if(S[k]&&!gdCidOk(S[k]))toast(gdCidErr(S[k]),'bad');else if(S[k])toast('Client ID disimpan ✓','ok');if(window.renderGd)renderGd()}
+    S[k]=v;if(k==='hrRest')S.hrRestW=false;LS.set('tm.settings',S);if(k==='voice'||k==='voiceSrc'){VC.ensure();if(!S.voice)VC.stop()}renderHrInfo();if(k==='height')wFill();if(k==='hrRest'||k==='hrRestW')wRest();if(k==='weight')wlogAdd(v);if(k==='hrCtl'||k==='age'||k==='hrRest'||k==='hrMaxOwn')renderHrCtlNote();if(k==='gClientId'){el.value=S[k]=String(v).replace(/\s+/g,'');LS.set('tm.settings',S);if(S[k]&&!gdCidOk(S[k]))toast(gdCidErr(S[k]),'bad');else if(S[k])toast('Client ID disimpan ✓','ok');if(window.renderGd)renderGd()}
     if(k==='mode'&&run){if(v==='auto'&&TM.state==='on')ensureControl().then(ok=>{if(ok&&run){run.sentSpd=run.sentInc=null;applyTargets()}});else toast('Mod panduan: laras sendiri di treadmill','warn')}
     renderConn()})});
 $('#hrRestNow').onclick=()=>{const b=curHR();if(!b){toast('Sambung monitor heart rate dahulu, kemudian duduk/baring tenang 2–3 minit','warn');return}
   S.hrRest=b;S.hrRestW=false;LS.set('tm.settings',S);$('[data-set="hrRest"]').value=b;renderHrInfo();wRest();toast(`Heart rate rehat ditetapkan: ${b} bpm`,'ok')};
-$('#testSnd').onclick=()=>{audio();SND.guide();buzz([200,100,200]);say('Speed lima perpuluhan lima. Incline dua peratus.')};
+$('#testSnd').onclick=async()=>{audio();SND.guide();buzz([200,100,200]);if(!S.voice)return;await VC.ensure();setTimeout(()=>speak(['next',',',...segTok(8.5,2)]),700)};
 /* Uji notis 10 saat terakhir: larian olok-olok 2 segmen, tiada arahan treadmill, tiada rekod */
 $('#testSoon').onclick=()=>{if(run){toast('Tamatkan larian dahulu','warn');return}audio();
-  run=newRun('Ujian notis','',[{min:2,speed:6,incl:1},{min:3,speed:9.5,incl:4},{min:2,speed:5,incl:0}]);const r=run;r.test=true;r.elapsed=120-14;show('run');beginRun(true);toast('Ujian: putar telefon ke landskap sekarang','');
-  r.jump=setTimeout(()=>{if(run===r&&r.elapsed<r.ends[1]-14){r.elapsed=r.ends[1]-14;r.jump=setTimeout(()=>{if(run===r)finishRun(true)},20000)}},20000)};
+  run=newRun('Ujian notis','',[{min:2,speed:6,incl:1},{min:3,speed:9.5,incl:4},{min:2,speed:5,incl:0}]);const r=run;r.test=true;r.elapsed=120-22;show('run');beginRun(true);toast('Ujian: putar telefon ke landskap sekarang','');
+  r.jump=setTimeout(()=>{if(run===r&&r.elapsed<r.ends[1]-22){r.elapsed=r.ends[1]-22;r.jump=setTimeout(()=>{if(run===r)finishRun(true)},25000)}},25000)};
 $('#expBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'treadmill-program',v:1,programs:P.map(p=>({name:p.name,segs:p.segs.map(({min,speed,incl})=>({min,speed,incl}))}))},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='program-treadmill.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 $('#impBtn').onclick=()=>$('#impFile').click();

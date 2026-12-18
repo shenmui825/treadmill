@@ -1,11 +1,16 @@
 // Service worker: app boleh dibuka tanpa internet.
 // Halaman (index.html) guna rangkaian dahulu supaya versi baru sentiasa dimuat bila online;
-// fail lain (ikon, manifest) guna cache dahulu.
-const CACHE = 'treadmill-v2';
+// fail lain (ikon, manifest, klip suara) guna cache dahulu.
+const CACHE = 'treadmill-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
+// suara ElevenLabs (satu fail per suara, semua token di dalamnya): dimuat awal supaya suara berfungsi tanpa internet
+const VOICE = ['audio/lelaki.mp3'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)
+    // klip tidak wajib: jika satu gagal, pemasangan tetap berjaya (app guna suara telefon)
+    .then(() => Promise.all(VOICE.map(u => c.add(u).catch(() => {})))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
