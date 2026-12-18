@@ -126,6 +126,8 @@ nav .live{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;b
 .skip .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rRot.on,#rRad.on{border-color:var(--acc);color:var(--acc)}
 #rRad.busy,#chipRad.busy span{animation:pulse 1s infinite}
+.rlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rlist .btn{min-height:48px;margin:0}.rlist [data-st=off]{grid-column:1/-1}
+@media (orientation:landscape) and (max-height:540px){.rlist{grid-template-columns:repeat(3,1fr)}.rlist .btn{min-height:44px}.rlist [data-st=off]{grid-column:auto}}
 .skip .btn{min-height:40px;font-size:13.5px}
 .banner{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;font-weight:600;background:#4a1d18;border:1px solid var(--bad);color:#ffd2cc;animation:pop .25s}
 .conn .line{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -378,7 +380,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   <h1>Program <span>Treadmill</span></h1>
   <button class="chip" id="chipTM"><i></i><span>Treadmill</span></button>
   <button class="chip" id="chipHR"><i></i><span>Heart rate</span></button>
-  <button class="chip" id="chipRad" aria-label="Radio Suria FM"><i></i><span>📻</span></button>
+  <button class="chip" id="chipRad" aria-label="Radio"><i></i><span>📻</span></button>
 </header>
 
 <main>
@@ -447,7 +449,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
       <div><span>Speed <b id="rSo"></b></span><button data-adj="s-" aria-label="Kurangkan speed">−</button><button data-adj="s+" aria-label="Tambah speed">+</button></div>
       <div><span>Incline <b id="rIo"></b></span><button data-adj="i-" aria-label="Kurangkan incline">−</button><button data-adj="i+" aria-label="Tambah incline">+</button></div>
     </div>
-    <div class="ctrl"><button id="rPause" class="btn xl">❚❚ Jeda</button><button id="rEnd" class="btn danger xl">■ Tamat</button><button id="rRad" class="btn ghost xl" aria-label="Radio Suria FM">📻<span class="rt"> Radio</span></button></div>
+    <div class="ctrl"><button id="rPause" class="btn xl">❚❚ Jeda</button><button id="rEnd" class="btn danger xl">■ Tamat</button><button id="rRad" class="btn ghost xl" aria-label="Radio">📻<span class="rt"> Radio</span></button></div>
     <div class="skip"><button id="rPrev" class="btn ghost">⏮ Sebelum</button><button id="rRot" class="btn ghost">⟳ Landskap</button><button id="rNextB" class="btn ghost">Seterusnya ⏭</button></div>
   </div>
 </section>
@@ -594,7 +596,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.18-4'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.18-5'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -659,7 +661,11 @@ const SND={
 };
 /* ============================== RADIO ============================== */
 // siaran langsung; tidak melalui service worker (asal lain). Suara & bip memperlahankan radio seketika.
-const RADIO={name:'Suria FM',short:'Suria',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SURIA_FM.mp3'};
+const STNS=[{id:'suria',name:'Suria FM',short:'Suria',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SURIA_FM.mp3'},
+  {id:'sinar',name:'Sinar FM',short:'Sinar',url:'https://stream.rcs.revma.com/azatk0tbv4uvv'},
+  {id:'gegar',name:'THR Gegar',short:'Gegar',url:'https://stream.rcs.revma.com/5k0z5ssbv4uvv'},
+  {id:'hot',name:'Hot FM',short:'Hot',url:'https://stream.rcs.revma.com/drakdf8mtd3vv'}];
+let RADIO=STNS.find(s=>s.id===LS.get('tm.radio','suria'))||STNS[0];
 const RAD={el:null,on:false,busy:false,tries:0,duckT:0,retryT:0,
   init(){if(this.el)return this.el;const e=this.el=new Audio();e.preload='none';
     e.addEventListener('playing',()=>{this.busy=false;this.tries=0;this.ui()});
@@ -674,7 +680,11 @@ const RAD={el:null,on:false,busy:false,tries:0,duckT:0,retryT:0,
     if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:RADIO.name,artist:'Radio · Program Treadmill',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
       navigator.mediaSession.setActionHandler('pause',()=>this.stop());navigator.mediaSession.setActionHandler('stop',()=>this.stop());navigator.mediaSession.setActionHandler('play',()=>this.play())}catch(e){}},
   stop(){this.on=false;this.busy=false;clearTimeout(this.retryT);const e=this.el;if(e){e.pause();e.removeAttribute('src');try{e.load()}catch(x){}}this.ui()},
-  toggle(){this.on?this.stop():this.play()},
+  toggle(){this.pick()},
+  set(id){const s=STNS.find(x=>x.id===id);if(!s)return;RADIO=s;LS.set('tm.radio',id);if(this.on)this.stop();this.play()},
+  pick(){const b=STNS.map(s=>`<button class="btn ${this.on&&s===RADIO?'acc':'ghost'}" data-st="${s.id}">${esc(s.name)}</button>`).join('');
+    ask('📻 Radio',`<div class="rlist">${this.on?'<button class="btn dangerf" data-st="off">■ Matikan radio</button>':''}${b}</div>`,'Tutup','');
+    $('#mBody').querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{const v=x.dataset.st;if(modalDone)modalDone(false);v==='off'?this.stop():this.set(v)})},
   // perlahankan radio selama sec saat (suara/bip)
   duck(sec){const e=this.el;if(!this.on||!e)return;e.volume=.2;clearTimeout(this.duckT);this.duckT=setTimeout(()=>{e.volume=1},Math.max(.3,sec)*1000)},
   ui(){const st=this.on?(this.busy?'busy':'on'):'';const c=$('#chipRad');if(c)c.className='chip '+st;
