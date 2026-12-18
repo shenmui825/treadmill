@@ -62,16 +62,16 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 nav button.act{color:var(--acc)}
 nav .live{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--bad);animation:pulse 1s infinite}
 /* chart */
-.chart{display:flex;align-items:flex-end;gap:2px;height:130px;background:var(--bg2);border-radius:12px;padding:20px 6px 6px;position:relative;overflow:hidden}
+.chart{display:flex;align-items:flex-end;gap:2px;height:130px;background:var(--bg2);border-radius:12px;padding:22px 6px 6px;position:relative;overflow:hidden}
 .chart.mini{height:46px;padding:5px;margin-top:8px;border-radius:8px}
 .chart.run{height:110px;padding-top:18px}
 .bar{height:100%;display:flex;align-items:flex-end;min-width:2px;position:relative}
 .fill{width:100%;border-radius:4px 4px 1px 1px;position:relative;transition:height .2s}
-.fill em{position:absolute;top:-16px;left:-4px;right:-4px;text-align:center;font-size:10px;color:var(--mut);font-style:normal;white-space:nowrap}
+.fill em{position:absolute;top:-19px;left:-4px;right:-4px;text-align:center;font-size:13px;font-weight:700;color:var(--tx);font-style:normal;white-space:nowrap}
 .bar.past .fill{opacity:.3}
 .bar.cur .fill{box-shadow:0 0 0 2px #fff}
 .pos{position:absolute;top:4px;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px #fff;pointer-events:none;transition:left .25s linear}
-.legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);margin:6px 2px 0}
+.legend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin:6px 2px 0}
 .legend i{flex:1;height:6px;border-radius:4px}
 .stats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 4px;font-size:12.5px;color:var(--mut)}
 .stats b{color:var(--tx);font-size:15px}
@@ -320,31 +320,32 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 @media (orientation:landscape) and (max-height:540px){
   /* graf besar: jubin sebaris di atas, graf kiri, masa & butang di kanan */
   body.runlive #runLive:not([hidden]){gap:6px 8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 224px;grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;
-    grid-template-areas:"ban ban ban" "tiles tiles tiles" "chart chart seg" "chart chart next" "chart chart ctrl" "chart chart adj" "skip skip skip"}
+    grid-template-areas:"ban ban ban" "tiles tiles tiles" "chart chart seg" "chart chart next" "chart chart ctrl" "chart chart adj" "skip skip adj"}
   /* Jeda & Tamat kecil di atas butang Speed */
-  body.runlive #runLive .ctrl{gap:6px;margin:0}body.runlive #runLive .ctrl .btn.xl{min-height:30px;height:30px;font-size:14px;padding:0 6px;border-radius:10px;white-space:nowrap}
-  body.runlive #runLive .skip .btn{min-height:34px;height:34px;padding:0 6px}
+  body.runlive #runLive .ctrl{gap:6px;margin:0}body.runlive #runLive .ctrl .btn.xl{min-height:44px;height:44px;font-size:16px;padding:0 6px;border-radius:10px;white-space:nowrap}
+  body.runlive #runLive .skip .btn{min-height:44px;height:44px;padding:0 6px}
   body.runlive #runLive .grid{grid-template-columns:repeat(8,minmax(0,1fr))}
   body.runlive #runLive .tile{padding:3px 2px}body.runlive #runLive .tile span,body.runlive #runLive .tile small{font-size:10.5px}
-  body.runlive .segbox .big{font-size:48px;line-height:.98}body.runlive .segbox .mut{font-size:12.5px}body.runlive .segbox .small{font-size:10.5px;white-space:nowrap}
+  body.runlive .segbox .big{font-size:48px;line-height:.98}body.runlive .segbox .mut{font-size:12.5px}body.runlive .segbox .small{font-size:12px;white-space:nowrap}
   body.runlive .next{font-size:11.5px;padding:5px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.runlive .adj{grid-template-columns:1fr;gap:6px}
-  body.runlive .adj>div{grid-template-columns:62px minmax(0,1fr) 62px;align-items:center;padding:3px;gap:2px}
+  body.runlive .adj>div{grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;padding:3px;gap:2px}
   body.runlive .adj>div>span{grid-column:2;grid-row:1}body.runlive .adj>div>span b{display:block}
   body.runlive .adj button{grid-row:1}
   body.runlive .phw{grid-area:chart;height:0;min-height:100%}
   body.runlive .phG{flex:1;height:auto;min-height:0}
   body.runlive .flash{top:82px;left:8px;right:244px}
   /* butang Speed & Incline mengecil ikut baki ruang supaya tidak menindih masa segmen */
-  body.runlive .adj{gap:4px;align-self:stretch;min-height:0;grid-template-rows:repeat(2,minmax(0,42px));align-content:end}body.runlive .adj>div{padding:2px;min-height:0;grid-template-rows:minmax(0,1fr)}
-  body.runlive .adj button{min-height:0;height:100%;font-size:22px;line-height:1;padding:0}body.runlive .adj>div>span{line-height:1.1}
+  body.runlive .adj{gap:4px;align-self:stretch;min-height:0;grid-template-rows:repeat(2,minmax(0,64px));align-content:end}body.runlive .adj>div{padding:0;min-height:0;grid-template-rows:minmax(0,1fr)}
+  body.runlive .adj button{min-height:0;height:100%;font-size:26px;line-height:1;padding:0}body.runlive .adj>div>span{line-height:1.1}
   body.runlive #runLive #lostBanner{grid-area:chart;align-self:end;position:relative;z-index:30;margin:0 8px 8px;padding:7px 12px;font-size:13px;line-height:1.3;pointer-events:none}
   /* 10 saat terakhir: notis segmen seterusnya di hadapan graf, tidak menutup butang */
   body.runlive #runLive .next.soon{display:block;grid-area:chart;align-self:start;justify-self:center;position:relative;z-index:40;margin:8px 0 0;max-width:calc(100% - 16px);padding:9px 12px;font-size:17px;line-height:1.25;white-space:normal;text-wrap:balance;border:2px solid #fff;border-radius:14px;box-shadow:0 10px 30px #000b;pointer-events:none;animation:pop .25s}
 }
-@media (orientation:landscape) and (max-height:348px){body.runlive .next:not(.soon){display:none}body.runlive #runLive .ctrl{margin-top:-6px}}
+@media (orientation:landscape) and (max-height:300px){body.runlive .segbox .small{display:none}body.runlive #runLive .tile small{display:none}}
+@media (orientation:landscape) and (max-height:348px){body.runlive .next:not(.soon){display:none}body.runlive #runLive .ctrl{margin-top:0}}
 @media (orientation:landscape) and (max-height:385px){
-  body.runlive .segbox .big{font-size:38px}body.runlive .next{padding:3px 4px}
+  body.runlive .segbox .big{font-size:36px}body.runlive .next{padding:3px 4px}
   body.runlive .ctrl .btn.xl,body.runlive .skip .btn{min-height:44px}
 }
 /* tab Timbang */
@@ -587,7 +588,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.18-1'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.18-2'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
