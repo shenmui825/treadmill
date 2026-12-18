@@ -122,7 +122,7 @@ nav .live{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;b
 .adj button{min-height:54px;font-size:28px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
 .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .skip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-#rRad{grid-column:1/-1}
+#runLive .ctrl{grid-template-columns:1fr 1fr 1fr}#rRad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .skip .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rRot.on,#rRad.on{border-color:var(--acc);color:var(--acc)}
 #rRad.busy,#chipRad.busy span{animation:pulse 1s infinite}
@@ -328,7 +328,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   /* Jeda & Tamat kecil di atas butang Speed */
   body.runlive #runLive .ctrl{gap:6px;margin:0}body.runlive #runLive .ctrl .btn.xl{min-height:44px;height:44px;font-size:16px;padding:0 6px;border-radius:10px;white-space:nowrap}
   body.runlive #runLive .skip .btn{min-height:44px;height:44px;padding:0 6px}
-  body.runlive #runLive .skip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}body.runlive #rRad{grid-column:auto}
+  body.runlive #runLive .ctrl{grid-template-columns:1fr 1fr 46px}body.runlive #rRad .rt{display:none}body.runlive #rRad{padding:0;font-size:18px}
   body.runlive #runLive .grid{grid-template-columns:repeat(8,minmax(0,1fr))}
   body.runlive #runLive .tile{padding:3px 2px}body.runlive #runLive .tile span,body.runlive #runLive .tile small{font-size:10.5px}
   body.runlive .segbox .big{font-size:48px;line-height:.98}body.runlive .segbox .mut{font-size:12.5px}body.runlive .segbox .small{font-size:12px;white-space:nowrap}
@@ -447,8 +447,8 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
       <div><span>Speed <b id="rSo"></b></span><button data-adj="s-" aria-label="Kurangkan speed">−</button><button data-adj="s+" aria-label="Tambah speed">+</button></div>
       <div><span>Incline <b id="rIo"></b></span><button data-adj="i-" aria-label="Kurangkan incline">−</button><button data-adj="i+" aria-label="Tambah incline">+</button></div>
     </div>
-    <div class="ctrl"><button id="rPause" class="btn xl">❚❚ Jeda</button><button id="rEnd" class="btn danger xl">■ Tamat</button></div>
-    <div class="skip"><button id="rPrev" class="btn ghost">⏮ Sebelum</button><button id="rRot" class="btn ghost">⟳ Landskap</button><button id="rRad" class="btn ghost">📻 Radio</button><button id="rNextB" class="btn ghost">Seterusnya ⏭</button></div>
+    <div class="ctrl"><button id="rPause" class="btn xl">❚❚ Jeda</button><button id="rEnd" class="btn danger xl">■ Tamat</button><button id="rRad" class="btn ghost xl" aria-label="Radio Suria FM">📻<span class="rt"> Radio</span></button></div>
+    <div class="skip"><button id="rPrev" class="btn ghost">⏮ Sebelum</button><button id="rRot" class="btn ghost">⟳ Landskap</button><button id="rNextB" class="btn ghost">Seterusnya ⏭</button></div>
   </div>
 </section>
 
@@ -594,7 +594,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.18-3'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.18-4'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -659,7 +659,7 @@ const SND={
 };
 /* ============================== RADIO ============================== */
 // siaran langsung; tidak melalui service worker (asal lain). Suara & bip memperlahankan radio seketika.
-const RADIO={name:'Suria FM',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SURIA_FM.mp3'};
+const RADIO={name:'Suria FM',short:'Suria',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SURIA_FM.mp3'};
 const RAD={el:null,on:false,busy:false,tries:0,duckT:0,retryT:0,
   init(){if(this.el)return this.el;const e=this.el=new Audio();e.preload='none';
     e.addEventListener('playing',()=>{this.busy=false;this.tries=0;this.ui()});
@@ -678,7 +678,7 @@ const RAD={el:null,on:false,busy:false,tries:0,duckT:0,retryT:0,
   // perlahankan radio selama sec saat (suara/bip)
   duck(sec){const e=this.el;if(!this.on||!e)return;e.volume=.2;clearTimeout(this.duckT);this.duckT=setTimeout(()=>{e.volume=1},Math.max(.3,sec)*1000)},
   ui(){const st=this.on?(this.busy?'busy':'on'):'';const c=$('#chipRad');if(c)c.className='chip '+st;
-    const b=$('#rRad');if(b){b.className='btn ghost '+st;b.textContent=this.on?'📻 '+(this.busy?'Memuat…':RADIO.name):'📻 Radio'}}
+    const b=$('#rRad');if(b){b.className='btn ghost xl '+st;b.querySelector('.rt').textContent=' '+(this.on?RADIO.short:'Radio')}}
 };
 function buzz(p){if(S.vibrate&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();RAD.duck(Math.min(8,1+t.length*.07));const u=new SpeechSynthesisUtterance(t);u.lang='ms-MY';const v=speechSynthesis.getVoices().find(v=>/^ms/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
