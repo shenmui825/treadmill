@@ -2,7 +2,7 @@
 // Halaman (index.html) guna rangkaian dahulu supaya versi baru sentiasa dimuat bila online;
 // fail lain (ikon, manifest, klip suara) guna cache dahulu.
 const CACHE = 'treadmill-v3';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
+const SHELL = ['./', 'index.html', 'laluan.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
 // suara ElevenLabs (satu fail per suara, semua token di dalamnya): dimuat awal supaya suara berfungsi tanpa internet
 const VOICE = ['audio/lelaki.mp3'];
 
@@ -28,6 +28,13 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req)
       .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return res; })
       .catch(() => caches.match('index.html').then(r => r || caches.match('./'))));
+    return;
+  }
+  // kod peta: rangkaian dahulu supaya sentiasa sepadan dengan index.html
+  if (url.pathname.endsWith('/laluan.js')) {
+    e.respondWith(fetch(req, { cache: 'no-cache' })
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
+      .catch(() => caches.match(req)));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {

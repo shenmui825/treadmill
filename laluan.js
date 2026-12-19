@@ -1,0 +1,193 @@
+/* Larian virtual: pilih laluan atas peta, kira bukit, lukis kedudukan semasa larian.
+   Dimuat oleh index.html hanya bila diperlukan (loadRT). Guna pembantu global index.html: $, esc, LS, S, toast, ask, clamp, r1...
+   Servis: peta OpenStreetMap, laluan OSRM (FOSSGIS), carian Photon, ketinggian AWS Terrain Tiles. Semua tanpa kunci. */
+window.RT=(()=>{
+'use strict';
+const TILE=256,MAXKM=42;
+const rad=d=>d*Math.PI/180;
+const wx=(lon,z)=>(lon+180)/360*TILE*2**z;
+const wy=(lat,z)=>{const s=Math.sin(rad(clamp(lat,-85,85)));return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*TILE*2**z};
+const unLon=(x,z)=>x/(TILE*2**z)*360-180;
+const unLat=(y,z)=>{const n=Math.PI-2*Math.PI*y/(TILE*2**z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))};
+const dKm=(a,b)=>{const p=rad(b[0]-a[0]),q=rad(b[1]-a[1]),h=Math.sin(p/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(q/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const cumKm=p=>{const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+dKm(p[i-1],p[i]));return c};
+function along(p,c,km){const t=c[c.length-1];km=clamp(km,0,t);let a=0,b=c.length-1;while(b-a>1){const m=(a+b)>>1;if(c[m]<=km)a=m;else b=m}
+  const f=c[b]>c[a]?(km-c[a])/(c[b]-c[a]):0;return[p[a][0]+(p[b][0]-p[a][0])*f,p[a][1]+(p[b][1]-p[a][1])*f]}
+async function getJ(url,ms=12000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+
+/* ---------- peta kecil: seret, cubit, zum ---------- */
+class SlipMap{
+  constructor(el,o={}){this.el=el;this.o=o;this.c=o.c||[3.14,101.69];this.z=o.z||13;this.t=new Map();this.raf=0;
+    el.classList.add('rmap');el.innerHTML='<div class="rtl"></div><svg class="rov"></svg><a class="rat" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+    this.tl=el.firstChild;this.sv=el.querySelector('svg');
+    this.ro=new ResizeObserver(()=>{if(this.fitP&&!this.moved)this.fit(this.fitP);else this.draw()});this.ro.observe(el);
+    if(o.live)this.gest();else el.style.pointerEvents='none'}
+  destroy(){this.ro.disconnect();cancelAnimationFrame(this.raf);this.el.innerHTML=''}
+  size(){return[this.el.clientWidth,this.el.clientHeight]}
+  org(){const[w,h]=this.size();return[wx(this.c[1],this.z)-w/2,wy(this.c[0],this.z)-h/2]}
+  px(p,o=this.org()){return[wx(p[1],this.z)-o[0],wy(p[0],this.z)-o[1]]}
+  ll(x,y){const o=this.org();return[unLat(o[1]+y,this.z),unLon(o[0]+x,this.z)]}
+  zoomAt(x,y,z){z=clamp(z,4,18);const p=this.ll(x,y);this.z=z;const[w,h]=this.size();this.c=[unLat(wy(p[0],z)-y+h/2,z),unLon(wx(p[1],z)-x+w/2,z)];this.draw()}
+  fit(pts,pad=this.o.pad||26){this.fitP=pts;this.moved=false;const[w,h]=this.size();if(!pts.length||w<20||h<20)return;
+    let a=90,b=-90,c=180,d=-180;for(const p of pts){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}
+    const dx=Math.max(1e-9,wx(d,0)-wx(c,0)),dy=Math.max(1e-9,wy(a,0)-wy(b,0));
+    this.z=clamp(Math.log2(Math.min(Math.max(20,w-pad*2)/dx,Math.max(20,h-pad*2)/dy)),4,17);
+    this.c=[unLat((wy(a,this.z)+wy(b,this.z))/2,this.z),(c+d)/2];this.draw()}
+  draw(){if(!this.raf)this.raf=requestAnimationFrame(()=>{this.raf=0;this.now()})}
+  now(){const[w,h]=this.size();if(w<2||h<2)return;const o=this.org(),tz=clamp(Math.round(this.z),4,18),s=TILE*2**(this.z-tz),n=2**tz,want=new Set();
+    for(let y=Math.floor(o[1]/s);y<=Math.floor((o[1]+h)/s);y++)for(let x=Math.floor(o[0]/s);x<=Math.floor((o[0]+w)/s);x++){if(y<0||y>=n)continue;
+      const k=tz+'/'+x+'/'+y;want.add(k);if(!this.t.has(k)){const i=new Image();i.alt='';i.draggable=false;i.onload=()=>{i.ok=1;this.prune()};i.onerror=()=>{i.ok=2;i.style.visibility='hidden';this.prune()};
+        i.src=`https://tile.openstreetmap.org/${tz}/${((x%n)+n)%n}/${y}.png`;this.tl.appendChild(i);this.t.set(k,i)}}
+    this.want=want;
+    for(const[k,i]of this.t){const[z,x,y]=k.split('/').map(Number),q=TILE*2**(this.z-z);i.style.cssText+=`;left:0;top:0;width:${q+.6}px;height:${q+.6}px;transform:translate(${x*q-o[0]}px,${y*q-o[1]}px);z-index:${want.has(k)?1:0}`}
+    this.prune();this.sv.setAttribute('viewBox',`0 0 ${w} ${h}`);this.sv.innerHTML=this.o.over?this.o.over(p=>this.px(p,o)):''}
+  prune(){const w=this.want;if(!w)return;const all=[...w].every(k=>{const i=this.t.get(k);return i&&i.ok});for(const[k,i]of this.t)if(!w.has(k)&&(all||this.t.size>90)){i.remove();this.t.delete(k)}}
+  gest(){const el=this.el,P=new Map();let mv=0,t0=0,multi=false,last=null;
+    const pos=e=>{const r=el.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+    const st=()=>{const v=[...P.values()];return v.length>1?{x:(v[0][0]+v[1][0])/2,y:(v[0][1]+v[1][1])/2,d:Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}:{x:v[0][0],y:v[0][1],d:0}};
+    el.addEventListener('pointerdown',e=>{if(e.target.closest('a,button'))return;try{el.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,pos(e));if(P.size===1){mv=0;t0=Date.now();multi=false}else multi=true;last=st()});
+    el.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,pos(e));const n=st(),dx=n.x-last.x,dy=n.y-last.y;mv+=Math.hypot(dx,dy);
+      if(!multi&&mv<8)  {last=n;this.px0=[(this.px0||[0,0])[0]+dx,(this.px0||[0,0])[1]+dy];return}
+      const p0=this.px0||[0,0];this.px0=null;this.moved=true;const[w,h]=this.size();this.c=this.ll(w/2-dx-p0[0],h/2-dy-p0[1]);
+      if(n.d&&last.d)this.zoomAt(n.x,n.y,this.z+Math.log2(n.d/last.d));else this.draw();last=n});
+    const up=e=>{if(!P.has(e.pointerId))return;const p=pos(e);P.delete(e.pointerId);this.px0=null;if(P.size){last=st();return}
+      if(e.type==='pointerup'&&!multi&&mv<8&&Date.now()-t0<600&&this.o.tap)this.o.tap(this.ll(p[0],p[1]));else if(this.o.idle)this.o.idle()};
+    el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+    el.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);this.moved=true;this.zoomAt(p[0],p[1],this.z-Math.sign(e.deltaY)*.5)},{passive:false})}
+}
+
+/* ---------- ketinggian: jubin Terrarium (RGB → meter), dibaca dalam telefon ---------- */
+const DZ=13,DEM=new Map();
+function demTile(x,y){const k=x+'/'+y;if(!DEM.has(k)){if(DEM.size>40)DEM.clear();
+  const p=(async()=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
+    try{const r=await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${DZ}/${x}/${y}.png`,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);
+      const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=document.createElement('canvas');c.width=c.height=256;
+      const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);const d=g.getImageData(0,0,256,256).data,o=new Float32Array(65536);
+      for(let i=0;i<65536;i++)o[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768;return o}finally{clearTimeout(t)}})();
+  p.catch(()=>DEM.delete(k));DEM.set(k,p)}return DEM.get(k)}
+async function elev(pts){const need=new Map(),q=pts.map(p=>[wx(p[1],DZ)-.5,wy(p[0],DZ)-.5]);
+  for(const[x,y]of q)for(const a of[0,1])for(const b of[0,1]){const i=Math.floor(x)+a,j=Math.floor(y)+b;need.set((i>>8)+'/'+(j>>8),[i>>8,j>>8])}
+  const T={};await Promise.all([...need].map(async([k,v])=>{T[k]=await demTile(v[0],v[1])}));
+  const at=(i,j)=>T[(i>>8)+'/'+(j>>8)][(j&255)*256+(i&255)];
+  return q.map(([x,y])=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j;return Math.max(-10,(at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g)})}
+/* data satelit ada hingar (pokok, bangunan): buang lonjakan dengan median, kemudian lembutkan ±200 m */
+function smooth(e,step){const n=e.length,m=e.map((_,i)=>{const w=[];for(let k=-3;k<=3;k++)w.push(e[clamp(i+k,0,n-1)]);return w.sort((a,b)=>a-b)[3]});
+  const sg=80/step,R=Math.ceil(sg*2.5),W=[];for(let k=-R;k<=R;k++)W.push(Math.exp(-k*k/(2*sg*sg)));
+  return m.map((_,i)=>{let s=0,w=0;for(let k=-R;k<=R;k++){const j=i+k;if(j<0||j>=n)continue;s+=m[j]*W[k+R];w+=W[k+R]}return s/w})}
+/* e: ketinggian sekata sepanjang km → segmen {km,incl}; jiran yang hampir sama digabung supaya motor incline tidak asyik bergerak */
+function toSegs(e,km){const n=Math.max(1,Math.round(km*10)),L=km*1000/n,at=f=>{const x=f*(e.length-1),i=Math.min(e.length-2,Math.floor(x));return e[i]+(e[i+1]-e[i])*(x-i)};
+  const out=[];for(let i=0;i<n;i++){const g=Math.max(0,(at((i+1)/n)-at(i/n))/L*100),l=out[out.length-1];
+    if(l&&(Math.abs(l.g-g)<.75||(l.g<.5&&g<.5))){l.g=(l.g*l.km+g*L/1000)/(l.km+L/1000);l.km+=L/1000}else out.push({km:L/1000,g})}
+  const q=[];for(const s of out){const v=Math.min(15,Math.round(s.g*2)/2),l=q[q.length-1];if(l&&l.incl===v)l.km+=s.km;else q.push({km:s.km,incl:v})}
+  return q}
+async function analyse(pts){const c=cumKm(pts),km=c[c.length-1];if(km<.05)return null;
+  const n=clamp(Math.round(km*50),4,2100),smp=[];for(let i=0;i<=n;i++)smp.push(along(pts,c,km*i/n));
+  const e=smooth(await elev(smp),km*1000/n);let up=0;for(let i=1;i<e.length;i++)up+=Math.max(0,e[i]-e[i-1]);
+  const segs=toSegs(e,km),m=Math.min(160,e.length-1),el=[];for(let i=0;i<=m;i++)el.push(r1(e[Math.round(i*(e.length-1)/m)]));
+  return{km:Math.round(km*1000)/1000,up:Math.round(up),mx:Math.max(...segs.map(s=>s.incl)),el,segs:segs.map(s=>[Math.round(s.km*1000)/1000,s.incl])}}
+/* ringkaskan geometri supaya simpanan kecil */
+function thin(p,max=500){if(p.length<=max)return p;const c=cumKm(p),t=c[c.length-1],o=[];for(let i=0;i<max;i++)o.push(along(p,c,t*i/(max-1)));return o}
+const rnd=p=>p.map(q=>[Math.round(q[0]*1e5)/1e5,Math.round(q[1]*1e5)/1e5]);
+
+/* ---------- lukisan ---------- */
+const COL=v=>v<=0?'#8a7767':v<4?'#ffc24d':v<=8?'#ff8a2b':'#ff5b4d';
+const LEG='<div class="rleg"><span><i style="background:#8a7767"></i>0%</span><span><i style="background:#ffc24d"></i>bawah 4%</span><span><i style="background:#ff8a2b"></i>4–8%</span><span><i style="background:#ff5b4d"></i>lebih 8%</span></div>';
+function profSVG(r,pos){const W=300,Hh=60,e=r.el,lo=Math.min(...e),hi=Math.max(...e,lo+30),y=v=>(Hh-3-(v-lo)/(hi-lo)*(Hh-14)).toFixed(1),N=e.length-1,at=f=>{const x=clamp(f,0,1)*N,i=Math.min(N-1,Math.floor(x));return e[i]+(e[i+1]-e[i])*(x-i)};
+  let h='',c=0;for(const[k,v]of r.segs){const a=c/r.km,b=Math.min(1,(c+k)/r.km);c+=k;let d=`M${(a*W).toFixed(1)} ${Hh}L${(a*W).toFixed(1)} ${y(at(a))}`;
+    for(let i=Math.ceil(a*N+1e-6);i<b*N;i++)d+=`L${(i/N*W).toFixed(1)} ${y(e[i])}`;h+=`<path d="${d}L${(b*W).toFixed(1)} ${y(at(b))}L${(b*W).toFixed(1)} ${Hh}Z" fill="${COL(v)}"/>`}
+  if(pos)h+='<rect class="pd" width="0" height="60" fill="#140e0c" opacity=".6"/>';
+  return`<div class="rprof"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none">${h}</svg>${pos?'<i></i>':''}</div>`}
+const pathD=(p,f)=>p.map((q,i)=>{const[x,y]=f(q);return(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('');
+const LINE=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+/* ---------- halaman pilih laluan ---------- */
+let MP=null,wp=[],legs=[],cur=null,saved=null,me=null,busy=0,q=Promise.resolve(),seq=0,msg='';
+let RS=LS.get('tm.routes',[]);if(!Array.isArray(RS))RS=[];
+const store=()=>{LS.set('tm.routes',RS);if((LS.get('tm.routes',[])||[]).length!==RS.length)toast('Storan telefon penuh. Laluan tidak dapat disimpan.','bad')};
+const geo=()=>{const o=wp.length?[wp[0]]:[];legs.forEach(l=>o.push(...l.slice(o.length?1:0)));return o};
+const spd=()=>r1(clamp(+LS.get('tm.rtSpd',5)||5,1,+S.maxSpeed||19));
+function open(){const v=$('#v-rt');
+  if(!MP){v.innerHTML=`<div class="rowh"><button class="btn ghost" id="rtBack">‹ Program</button><h2>Larian virtual</h2></div>
+    <form id="rtF" class="rsrc"><input id="rtQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cari tempat" aria-label="Cari tempat"><button class="btn">Cari</button><button type="button" class="btn" id="rtMe" aria-label="Lokasi saya">📍</button></form>
+    <div id="rtRes" class="rres" hidden></div>
+    <div class="rbox"><div id="rtMap"></div><div class="rz"><button class="btn" id="rtIn" aria-label="Zum masuk">+</button><button class="btn" id="rtOut" aria-label="Zum keluar">−</button></div></div>
+    <p class="rmsg" id="rtMsg" aria-live="polite"></p>
+    <div class="ract"><button class="btn" id="rtUn">↶ Undur</button><button class="btn" id="rtLp">Balik ke mula</button><button class="btn" id="rtCl">Kosongkan</button></div>
+    <div id="rtInfo"></div><div id="rtList"></div>
+    <p class="mut small">Titik laluan dihantar ke servis peta awam untuk cari jalan. Lokasi GPS kau cuma diguna bila tekan 📍. Ketinggian daripada data satelit: bukit kecil, jambatan dan kawasan bangunan tinggi mungkin kurang tepat. Data peta © OpenStreetMap.</p>`;
+    const c=LS.get('tm.rtC',null);
+    MP=new SlipMap($('#rtMap'),{live:1,c:c?[c[0],c[1]]:null,z:c?c[2]:12,tap:addPt,idle:keepC,over:f=>{let h='';const p=geo();
+      if(p.length>1){const d=pathD(p,f);h+=LINE(d,'#140e0c',8)+LINE(d,'#ff8a2b',5)}
+      if(me){const[x,y]=f(me);h+=`<circle cx="${x}" cy="${y}" r="13" fill="#5cb8ff" opacity=".3"/><circle cx="${x}" cy="${y}" r="6" fill="#5cb8ff" stroke="#fff" stroke-width="2"/>`}
+      wp.forEach((w,i)=>{const[x,y]=f(w),e=i===wp.length-1&&i>0;h+=i&&!e?`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#140e0c" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="9" fill="${i?'#ff5b4d':'#58c98a'}" stroke="#fff" stroke-width="2.500"/>`});return h}});
+    $('#rtBack').onclick=()=>show('prog');$('#rtF').onsubmit=e=>{e.preventDefault();search()};$('#rtMe').onclick=locate;
+    $('#rtIn').onclick=()=>zm(1);$('#rtOut').onclick=()=>zm(-1);
+    $('#rtUn').onclick=()=>{q=q.then(()=>{if(!wp.length)return;wp.pop();legs.length=Math.max(0,wp.length-1);saved=null;return calc()})};
+    $('#rtCl').onclick=()=>{q=q.then(()=>{wp=[];legs=[];saved=null;return calc()})};
+    $('#rtLp').onclick=()=>{if(wp.length<2)return toast('Tanda sekurang-kurangnya 2 titik dahulu','warn');addPt(wp[0])}}
+  paint();MP.draw()}
+const zm=d=>{const[w,h]=MP.size();MP.moved=true;MP.zoomAt(w/2,h/2,Math.round(MP.z)+d);keepC()};
+const keepC=()=>LS.set('tm.rtC',[r5(MP.c[0]),r5(MP.c[1]),r1(MP.z)]);const r5=v=>Math.round(v*1e5)/1e5;
+function go(p,z){MP.moved=true;MP.c=p;MP.z=z;MP.draw();keepC()}
+function locate(){if(!navigator.geolocation)return toast('Telefon ini tiada GPS untuk pelayar','bad');say2('Mencari lokasi…');
+  navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];go(me,16);say2('');},
+    e=>{say2('');toast(e.code===1?'Akses lokasi disekat. Benarkan Lokasi untuk laman ini dalam tetapan Chrome.':'Lokasi tidak dijumpai. Hidupkan GPS dan cuba lagi.','warn')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+async function search(){const t=$('#rtQ').value.trim(),o=$('#rtRes');if(!t)return $('#rtQ').focus();$('#rtQ').blur();o.hidden=false;o.innerHTML='<p class="mut">Mencari…</p>';const id=++seq;
+  try{const j=await getJ(`https://photon.komoot.io/api/?q=${encodeURIComponent(t)}&limit=6&lat=${MP.c[0].toFixed(2)}&lon=${MP.c[1].toFixed(2)}`);if(id!==seq)return;
+    const L=(j.features||[]).filter(f=>f.geometry&&f.properties);o.innerHTML=L.length?L.map((f,i)=>{const p=f.properties,s=[...new Set([p.district,p.city,p.state,p.country].filter(x=>x&&x!==p.name))].join(', ');return`<button data-i="${i}"><b>${esc(p.name||p.street||t)}</b><small>${esc(s)}</small></button>`}).join(''):'<p class="mut">Tiada tempat dijumpai. Cuba nama lain.</p>';
+    o.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const g=L[+b.dataset.i].geometry.coordinates;o.hidden=true;go([g[1],g[0]],15)}}
+  catch(e){if(id===seq)o.innerHTML='<p class="mut">Carian gagal. Semak internet dan cuba lagi.</p>'}}
+function say2(t){msg=t;paintMsg()}
+/* titik diproses satu demi satu, walaupun ditekan laju */
+function addPt(p){$('#rtRes').hidden=true;busy++;paintMsg();
+  q=q.then(async()=>{if(!wp.length){wp=[p];legs=[];saved=null;return}
+    const a=wp[wp.length-1];
+    if(dKm(a,p)>15){toast('Titik terlalu jauh. Tanda dalam jarak 15 km.','warn');return}
+    let g=null;try{const j=await getJ(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a[1].toFixed(5)},${a[0].toFixed(5)};${p[1].toFixed(5)},${p[0].toFixed(5)}?overview=full&geometries=geojson`);
+      if(j.code==='Ok'&&j.routes[0]){g=j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);const w=j.waypoints;
+        if(w&&w[1]&&w[1].distance>250){toast('Tiada jalan berhampiran titik itu. Cuba titik lain.','warn');return}}
+      else{toast('Tiada jalan ke titik itu. Cuba titik lain.','warn');return}}
+    catch(e){toast('Servis laluan tidak menjawab. Semak internet dan cuba lagi.','bad');return}
+    if(g.length<2||cumKm(g).pop()<.01){toast('Titik terlalu dekat. Tanda lebih jauh.','warn');return}
+    const t=cumKm(geo()).pop()||0;if(t+cumKm(g).pop()>MAXKM){toast(`Laluan maksimum ${MAXKM} km`,'warn');return}
+    if(wp.length===1)wp[0]=g[0];wp.push(g[g.length-1]);legs.push(g);saved=null;await calc()})
+  .catch(e=>{console.warn(e);toast('Ralat laluan: '+(e.message||e),'bad')}).then(()=>{busy--;paint();MP.draw()})}
+async function calc(){cur=null;const p=geo();if(p.length>1){busy++;paintMsg();MP.draw();
+    try{const a=await analyse(p);if(a)cur={...a,pts:rnd(thin(p))}}catch(e){toast('Data ketinggian tidak dapat dimuat. Semak internet.','bad',{label:'Cuba lagi',fn:()=>{q=q.then(calc)}})}busy--}
+  paint();MP.draw()}
+function paintMsg(){const m=$('#rtMsg');if(m)m.textContent=msg||(busy?'Mengira laluan…':!wp.length?'Tekan peta untuk tanda titik mula.':wp.length<2?'Tekan peta untuk titik seterusnya.':'Tekan lagi untuk sambung laluan.')}
+const sumT=r=>`${r.km.toFixed(2)} km · naik ${r.up} m · paling curam ${fmtI(r.mx)}%`;
+function paint(){const i=$('#rtInfo');if(!i)return;paintMsg();$('#rtUn').disabled=$('#rtCl').disabled=!wp.length;$('#rtLp').disabled=wp.length<2;
+  const old=$('#rtNm'),nm=saved?saved.n:old&&old.dataset.t?old.value:'Laluan '+(RS.length+1);
+  i.innerHTML=!cur?'':`<div class="card"><b class="rsum">${sumT(cur)}</b>${profSVG(cur)}${LEG}
+    ${cur.mx>S.maxIncline?`<p class="note">Cerun dihadkan pada ${S.maxIncline}% (Tetapan).</p>`:''}
+    <div class="rspd"><span>Speed mula<small>boleh ubah masa berlari</small></span><button class="btn" data-sp="-1" aria-label="Kurangkan speed">−</button><b id="rtSp"></b><button class="btn" data-sp="1" aria-label="Tambah speed">+</button></div>
+    <div class="rname"><input id="rtNm" maxlength="40" aria-label="Nama laluan" value="${esc(nm)}"><button class="btn" id="rtSv">${saved?'Simpan nama':'Simpan'}</button></div>
+    <button class="btn acc xl wide" id="rtGo">▶ Mula laluan ini</button></div>`;
+  if(cur){const s=()=>{const v=spd(),m=cur.km/v*60;$('#rtSp').innerHTML=`${v.toFixed(1)} <small>km/j · ~${Math.round(m)} min</small>`};s();
+    $$('[data-sp]',i).forEach(b=>b.onclick=()=>{LS.set('tm.rtSpd',r1(clamp(spd()+b.dataset.sp*.5,1,+S.maxSpeed||19)));s()});
+    $('#rtNm').oninput=e=>{e.target.dataset.t=1};$('#rtSv').onclick=save;$('#rtGo').onclick=()=>start(cur,$('#rtNm').value.trim()||nm)}
+  $('#rtList').innerHTML=RS.length?`<h2>Laluan saya</h2>`+RS.map(r=>`<div class="pcard${saved===r?' sel':''}" data-id="${esc(r.id)}" role="button" tabindex="0"><div class="ptop"><div><b>${esc(r.n)}</b><span class="mut small">${sumT(r)}</span></div><button class="pcopy" data-x="${esc(r.id)}" aria-label="Padam laluan">✕</button><button class="play" data-r="${esc(r.id)}" aria-label="Mula laluan">▶</button></div>${profSVG(r)}</div>`).join(''):'';
+  $('#rtList').onclick=async e=>{const f=d=>RS.find(r=>r.id===d),x=e.target.closest('[data-x]'),r=e.target.closest('[data-r]'),c=e.target.closest('.pcard');
+    if(x){const o=f(x.dataset.x);if(o&&await ask('Padam laluan?',`<p>“${esc(o.n)}” akan dipadam. Rekod larian tidak terjejas.</p>`,'Padam','Batal',true)){RS=RS.filter(k=>k!==o);if(saved===o)saved=null;store();paint()}return}
+    if(r){const o=f(r.dataset.r);if(o)start(o,o.n);return}
+    if(c){const o=f(c.dataset.id);if(o){saved=o;cur=o;wp=[o.pts[0],o.pts[o.pts.length-1]];legs=[o.pts];paint();MP.fit(o.pts);keepC();window.scrollTo({top:0,behavior:'smooth'})}}}}
+function save(){if(!cur)return;const n=$('#rtNm').value.trim()||'Laluan '+(RS.length+1);
+  if(saved){saved.n=n;store()}else{if(RS.length>=30)return toast('Maksimum 30 laluan. Padam satu dahulu.','warn');saved={...cur,id:uid(),n};cur=saved;RS.unshift(saved);store()}
+  paint();toast('Laluan disimpan ✓','ok')}
+function start(r,n){if(run)return toast('Tamatkan larian dahulu','warn');
+  const v=spd(),segs=r.segs.map(([k,g])=>({min:k/v*60,speed:v,incl:g,km:k}));
+  show('run');startRun(n,'rt',segs,{km:r.km,pts:r.pts,el:r.el,segs:r.segs})}
+
+/* ---------- semasa larian ---------- */
+let LM=null,LR=null,LC=null;
+function live(r){const w=$('#rtW');if(LM)LM.destroy();LR=r;LC=cumKm(r.rt.pts);w.innerHTML=`<div id="rtLM"></div>${profSVG(r.rt,1)}`;
+  LM=new SlipMap($('#rtLM'),{pad:18,over:f=>{const d=pathD(r.rt.pts,f),t=LC[LC.length-1]*clamp(r.dist/r.rt.km,0,1),p=along(r.rt.pts,LC,t),a=r.rt.pts.filter((_,i)=>LC[i]<=t);a.push(p);const[x,y]=f(p);
+    return LINE(d,'#140e0c',8)+LINE(d,'#ff8a2b',5)+LINE(pathD(a,f),'#f4ebe3',5)+`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#140e0c" stroke-width="3"/>`}});
+  LM.fit(r.rt.pts);tickLive(r)}
+function tickLive(r){if(LR!==r)return live(r);const f=clamp(r.dist/r.rt.km,0,1),w=$('#rtW'),e=r.rt.el,x=f*(e.length-1),i=Math.min(e.length-2,Math.floor(x)),v=e[i]+(e[i+1]-e[i])*(x-i),lo=Math.min(...e),hi=Math.max(...e,lo+30);
+  w.querySelector('.pd').setAttribute('width',f*300);const d=w.querySelector('.rprof>i');d.style.left=f*100+'%';d.style.bottom=(3+(v-lo)/(hi-lo)*46)/60*100+'%';LM.draw()}
+function stop(){if(LM)LM.destroy();LM=LR=null;const w=$('#rtW');if(w)w.innerHTML=''}
+return{open,live,tick:tickLive,stop,analyse,addPt,go,get _(){return{wp,legs,cur,RS,MP,LM,q,busy}}};
+})();
