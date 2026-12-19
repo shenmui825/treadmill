@@ -225,15 +225,15 @@ body.navhide .updbar{bottom:calc(12px + env(safe-area-inset-bottom))}
   body.runidle nav button{padding:5px 0 6px}
   body.runidle header{padding:6px 12px}
   body.runidle main{max-width:none;padding:8px 12px}
-  body.runidle #runIdle:not([hidden]){display:grid;gap:4px 14px;height:calc(100vh - 126px);height:calc(100dvh - 126px);
-    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+  body.runidle #runIdle:not([hidden]){display:grid;gap:4px 14px;height:calc(100vh - 122px);height:calc(100dvh - 122px);
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto auto minmax(min-content,1fr) auto;
     grid-template-areas:"chart sel" "chart stats" "chart start" "legend note"}
-  body.runidle #runSel{grid-area:sel;margin:0}
-  body.runidle #idleChart{grid-area:chart;height:auto;min-height:120px;margin:0}
+  body.runidle #runSel{grid-area:sel;margin:0;font-size:15px;padding-left:10px;padding-right:26px;min-height:44px;height:44px;text-overflow:ellipsis}
+  body.runidle #idleChart{grid-area:chart;height:auto;min-height:0;margin:0}
   body.runidle #idleLegend{grid-area:legend;margin:0 2px}
-  body.runidle #idleStats{grid-area:stats;margin:4px 2px}
-  body.runidle #runStart{grid-area:start;align-self:end}
-  body.runidle #runIdle>p{grid-area:note;margin:0;font-size:12px}
+  body.runidle #idleStats{grid-area:stats;margin:2px;gap:1px 12px}
+  body.runidle #runStart{grid-area:start;align-self:end;min-height:50px}
+  body.runidle #runIdle>p{grid-area:note;margin:0;font-size:12px;line-height:1.3}body.runidle #runIdle>p .lx{display:none}
   body.runidle #hrCtlNote{display:none}
 }
 /* history + activity summary */
@@ -446,7 +446,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
     </div>
     <div class="note" id="hrCtlNote" hidden></div>
     <button id="runStart" class="btn acc xl wide">▶ Mula larian</button>
-    <p class="mut small">Pastikan kunci keselamatan treadmill terpasang. Skrin akan kekal hidup sepanjang larian.</p>
+    <p class="mut small">Pastikan kunci keselamatan treadmill terpasang. <span class="lx">Skrin akan kekal hidup sepanjang larian.</span></p>
   </div>
 
   <div id="runLive" hidden>
@@ -625,7 +625,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-14'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-15'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
