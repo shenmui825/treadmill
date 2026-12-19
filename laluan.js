@@ -220,8 +220,9 @@ async function card(a,o){const W=1080,H=o.story?1920:1350,rt=a.rt,cv=document.cr
     g.lineJoin=g.lineCap='round';const ln=(p,c,w)=>{g.beginPath();p.forEach((q,i)=>{const[x,y]=f(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=c;g.lineWidth=w;g.stroke()};
     PP.forEach(q=>ln(q.p,'#140e0c',32));PP.forEach(q=>ln(q.p,q.c,18));
     if(!o.hide)[[B,'#ff5b4d'],[A,'#58c98a']].forEach(([p,c])=>{const[x,y]=f(p);g.beginPath();g.arc(x,y,22,0,7);g.fillStyle=c;g.fill();g.lineWidth=8;g.strokeStyle='#fff';g.stroke()});
-    const hi=Math.max(...rt.el),hp=along(rt.pts,cumKm(rt.pts),full*rt.el.indexOf(hi)/(rt.el.length-1));
-    if(vis(hp)){const[x,y]=f(hp);g.beginPath();g.arc(x,y,11,0,7);g.fillStyle='#fff';g.fill();g.font=F(700,40);g.textAlign='center';g.lineWidth=10;g.strokeStyle='#140e0c';const t='▲ '+Math.round(hi)+' m',X=clamp(x,120,W-120),Yt=y-34<top+44?y+62:y-34;g.strokeText(t,X,Yt);g.fillStyle='#fff';g.fillText(t,X,Yt)}
+    const hi=Math.max(...rt.el),hf=rt.el.indexOf(hi)/(rt.el.length-1),hp=along(rt.pts,cumKm(rt.pts),full*hf);
+    res.peak=hf<=(rt.f??1)+.005&&vis(hp); // puncak hanya jika sudah sampai
+    if(res.peak){const[x,y]=f(hp);g.beginPath();g.arc(x,y,11,0,7);g.fillStyle='#fff';g.fill();g.font=F(700,40);g.textAlign='center';g.lineWidth=10;g.strokeStyle='#140e0c';const t='▲ '+Math.round(hi)+' m',X=clamp(x,120,W-120),Yt=y-34<top+44?y+62:y-34;g.strokeText(t,X,Yt);g.fillStyle='#fff';g.fillText(t,X,Yt)}
     if(o.map&&res.tiles){g.font=F(500,34);const w=g.measureText('© OpenStreetMap').width+32;g.fillStyle='#140e0ccc';g.fillRect(W-w,bot-52,w,52);tx('© OpenStreetMap',W-16,bot-15,F(500,34),'#f4ebe3','right')}
   }else tx('Laluan disorok',W/2,(top+bot)/2,F(600,44),'#ad998a','center');
   g.restore();const P=60,CW=W-P*2;
