@@ -23,6 +23,7 @@ adb shell uiautomator dump /sdcard/u.xml; adb shell cat /sdcard/u.xml > out/u2.x
 B=$(grep -o 'text="Add[^"]*"[^>]*bounds="[^"]*"' -i out/u2.xml | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' '); set -- $B
 [ $# -ge 4 ] && adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 4
 adb shell input keyevent HOME; sleep 4; adb exec-out screencap -p > out/4-home.png
+for t in 0 2; do adb shell "am start -W -a android.intent.action.VIEW -d 'treadmillwidget://kemas?m=90&gm=90&n=3&gs=3&w=$W&l=$L&p=Interval&d=11&t=$t&b=70.4,70.9,69.1,69.8,70.8'"; sleep 4; adb shell input keyevent HOME; sleep 2; adb exec-out screencap -p > out/4-latar-$t.png; done
 adb shell input swipe 900 1000 100 1000 200; sleep 3; adb exec-out screencap -p > out/5-home2.png
 adb shell dumpsys appwidget | grep -A6 "$P" | head -40
 adb logcat -d -b crash > out/crash.txt; cat out/crash.txt

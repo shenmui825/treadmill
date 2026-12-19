@@ -38,25 +38,32 @@ public class Widget extends AppWidgetProvider {
     boolean ada = d.contains("w"), ini = d.getLong("w", 0) >= weekStart(); // minggu baru: kiraan bermula semula dari 0
     int m = ini ? d.getInt("m", 0) : 0, n = ini ? d.getInt("n", 0) : 0, gm = d.getInt("gm", 150), gs = d.getInt("gs", 3);
     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+    // latar: 0 pekat, 1 separa lutsinar, 2 lutsinar
+    int t = Math.max(0, Math.min(2, d.getInt("t", 1))), kelabu = t == 0 ? 0xFFB9A698 : 0xFFE3D8CF;
+    latar(v, R.id.root, t, R.drawable.bg, R.drawable.bg_s, R.drawable.bg_t);
+    latar(v, R.id.kad1, t, R.drawable.card, R.drawable.card_s, R.drawable.card_t);
+    latar(v, R.id.kad2, t, R.drawable.card, R.drawable.card_s, R.drawable.card_t);
+    latar(v, R.id.timbang, t, R.drawable.btn2, R.drawable.btn2_s, R.drawable.btn2_t);
+    v.setTextColor(R.id.last, kelabu);
     // widget pendek: sembunyikan titik hari dahulu, kemudian tajuk
     v.setViewVisibility(R.id.hari, hari ? View.VISIBLE : View.GONE);
     v.setViewVisibility(R.id.tajuk, tajuk ? View.VISIBLE : View.GONE);
     int hariIni = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7, lagi = 7 - hariIni;
     String baki = m < gm ? "Lagi " + (gm - m) + " min" : n < gs ? "Lagi " + (gs - n) + " sesi" : null;
     v.setTextViewText(R.id.baki, !ada ? "Belum ada data" : baki == null ? "Matlamat tercapai ✓" : baki + " · " + (lagi == 1 ? "hari akhir" : lagi + " hari"));
-    v.setTextColor(R.id.baki, ada && baki == null ? 0xFF58C98A : 0xFFB9A698);
+    v.setTextColor(R.id.baki, ada && baki == null ? 0xFF58C98A : kelabu);
 
     v.setImageViewBitmap(R.id.rings, rings((float) m / gm, (float) n / gs));
     v.setContentDescription(R.id.rings, m + " daripada " + gm + " minit, " + n + " daripada " + gs + " sesi minggu ini");
-    v.setTextViewText(R.id.min, kecil("" + m, " min"));
+    v.setTextViewText(R.id.min, kecil("" + m, " min", kelabu));
     v.setViewVisibility(R.id.sesi, kemas ? View.GONE : View.VISIBLE); // gelang hijau masih menunjukkan sesi
-    v.setTextViewText(R.id.sesi, kecil("" + n, "/" + gs + " sesi"));
+    v.setTextViewText(R.id.sesi, kecil("" + n, "/" + gs + " sesi", kelabu));
 
     float[] b = berat(d.getString("b", ""));
     String l = !ada ? "Belum ada data" : last(d.getLong("l", 0)), p = d.getString("p", "");
     if (b.length > 0) {
       float k = b[b.length - 1]; int z = b.length > 1 ? Math.round((k - b[b.length - 2]) * 10) : 0;
-      v.setTextViewText(R.id.berat, kecil(String.format(Locale.US, "%.1f", k), " kg" + (z == 0 ? "" : String.format(Locale.US, " %s%.1f", z > 0 ? "▲" : "▼", Math.abs(z) / 10f))));
+      v.setTextViewText(R.id.berat, kecil(String.format(Locale.US, "%.1f", k), " kg" + (z == 0 ? "" : String.format(Locale.US, " %s%.1f", z > 0 ? "▲" : "▼", Math.abs(z) / 10f)), kelabu));
       v.setViewVisibility(R.id.last, kemas || b.length > 1 ? View.GONE : View.VISIBLE);
       v.setViewVisibility(R.id.graf, !kemas && b.length > 1 ? View.VISIBLE : View.GONE);
       if (!kemas && b.length > 1) v.setImageViewBitmap(R.id.graf, graf(b, (w - 38) / 2 - 16, h - 24 - 54 - 16 - 27 - (tajuk ? 28 : 0) - (hari ? 32 : 0)));
@@ -67,8 +74,10 @@ public class Widget extends AppWidgetProvider {
     int bit = ini ? d.getInt("d", 0) : 0;
     for (int i = 0; i < 7; i++) {
       boolean siap = (bit >> i & 1) == 1, kini = i == hariIni;
-      v.setInt(HARI[i], "setBackgroundResource", siap ? R.drawable.d1 : kini ? R.drawable.d2 : R.drawable.d0);
-      v.setTextColor(HARI[i], siap ? 0xFF1C1411 : kini ? 0xFFF4EBE3 : 0xFFB9A698);
+      if (siap) latar(v, HARI[i], 0, R.drawable.d1, 0, 0);
+      else if (kini) latar(v, HARI[i], t, R.drawable.d2, R.drawable.d2_s, R.drawable.d2_t);
+      else latar(v, HARI[i], t, R.drawable.d0, R.drawable.d0_s, R.drawable.d0_t);
+      v.setTextColor(HARI[i], siap ? 0xFF1C1411 : kini ? 0xFFF4EBE3 : kelabu);
       v.setContentDescription(HARI[i], NAMA[i] + (siap ? ", sudah bersenam" : ", tiada aktiviti"));
     }
     v.setOnClickPendingIntent(R.id.mula, open(c, 1, "#aktiviti"));
@@ -76,12 +85,13 @@ public class Widget extends AppWidgetProvider {
     v.setOnClickPendingIntent(R.id.timbang, open(c, 3, "#timbang"));
     return v;
   }
+  static void latar(RemoteViews v, int id, int t, int... r) { v.setInt(id, "setBackgroundResource", r[t]); }
   static final String[] NAMA = {"Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"};
 
   /** Nombor besar diikuti unit kecil kelabu. */
-  static CharSequence kecil(String besar, String unit) {
+  static CharSequence kecil(String besar, String unit, int kelabu) {
     SpannableString s = new SpannableString(besar + unit); int i = besar.length(), j = s.length();
-    s.setSpan(new RelativeSizeSpan(.63f), i, j, 0); s.setSpan(new ForegroundColorSpan(0xFFB9A698), i, j, 0);
+    s.setSpan(new RelativeSizeSpan(.63f), i, j, 0); s.setSpan(new ForegroundColorSpan(kelabu), i, j, 0);
     return s;
   }
   static float[] berat(String s) {
