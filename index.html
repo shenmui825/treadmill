@@ -625,7 +625,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-13'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-14'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -719,12 +719,14 @@ const RAD={el:null,on:false,busy:false,tries:0,duckT:0,retryT:0,
     ask('📻 Radio',`<div class="rlist">${this.on?'<button class="btn dangerf" data-st="off">■ Matikan radio</button>':''}${b}</div>`,'Tutup','');
     $('#mBody').querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{const v=x.dataset.st;if(modalDone)modalDone(false);v==='off'?this.stop():this.set(v)})},
   // perlahankan radio selama sec saat (suara/bip)
-  duck(sec){const e=this.el;if(!this.on||!e)return;e.volume=.2;clearTimeout(this.duckT);this.duckT=setTimeout(()=>{e.volume=1},Math.max(.3,sec)*1000)},
+  duckE:0,duckV:1,
+  duck(sec,v=.2){const e=this.el;if(!this.on||!e)return;const n=Date.now(),act=this.duckE>n;this.duckV=act?Math.min(this.duckV,v):v;this.duckE=Math.max(act?this.duckE:0,n+Math.max(.3,sec)*1000);
+    e.volume=this.duckV;clearTimeout(this.duckT);this.duckT=setTimeout(()=>{e.volume=1},this.duckE-n)},
   ui(){const st=this.on?(this.busy?'busy':'on'):'';const c=$('#chipRad');if(c)c.className='chip '+st;
     const b=$('#rRad');if(b){b.className='btn ghost xl '+st;b.querySelector('.rt').textContent=' '+(this.on?RADIO.short:'Radio')}}
 };
 function buzz(p){if(S.vibrate&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
-function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();RAD.duck(Math.min(8,1+t.length*.07));const u=new SpeechSynthesisUtterance(t);u.lang='ms-MY';const v=speechSynthesis.getVoices().find(v=>/^ms/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();RAD.duck(Math.min(8,1+t.length*.07),.08);const u=new SpeechSynthesisUtterance(t);u.lang='ms-MY';const v=speechSynthesis.getVoices().find(v=>/^ms/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 const sayNum=v=>fmtI(v).replace('.',' perpuluhan ');
 /* Suara rakaman (ElevenLabs, dirakam sekali). Satu fail audio/<lelaki|perempuan>.mp3 mengandungi semua token;
    VMAP = [mula, tempoh] setiap token dalam saat. App tidak memanggil API ElevenLabs.
@@ -734,6 +736,14 @@ const VTXT={s10:'Sepuluh saat lagi',next:'Segmen seterusnya',last:'Segmen terakh
 const VNUM=['kosong','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan','sepuluh','sebelas','dua belas','tiga belas','empat belas','lima belas','enam belas','tujuh belas','lapan belas','sembilan belas','dua puluh','dua puluh satu','dua puluh dua','dua puluh tiga','dua puluh empat','dua puluh lima','dua puluh enam','dua puluh tujuh','dua puluh lapan','dua puluh sembilan','tiga puluh'];
 VNUM.forEach((t,i)=>VTXT['n'+i]=t);
 const VDIR={m:'lelaki',f:'perempuan'};
+/* Kuatkan klip: samakan purata setiap token (sasaran ~-10 dB), puncak dihadkan .95 dengan limiter supaya tidak pecah */
+function loud(x,sr){const B=64,n=Math.ceil(x.length/B),w=Math.round(sr*.05),p=[];
+  for(let i=0;i<x.length;i+=w){let q=0,m=0;for(let j=i;j<Math.min(x.length,i+w);j++,m++)q+=x[j]*x[j];p.push(q/m)}
+  const mx=Math.max(...p);if(!(mx>1e-7))return x;const act=p.filter(v=>v>mx*.03),G=clamp(.33/Math.sqrt(act.reduce((a,b)=>a+b,0)/act.length),1,5);
+  const nd=new Float32Array(n+1).fill(1),g=new Float32Array(n+1);
+  for(let b=0;b<n;b++){let k=0;for(let j=b*B;j<Math.min(x.length,b*B+B);j++)k=Math.max(k,Math.abs(x[j]));k*=G;if(k>.95){const v=.95/k;nd[b]=Math.min(nd[b],v);nd[b+1]=Math.min(nd[b+1],v)}}
+  for(let b=0;b<=n;b++)g[b]=Math.min(nd[b],b?g[b-1]+.02:1);for(let b=n-1;b>=0;b--)g[b]=Math.min(g[b],g[b+1]+.12);
+  for(let i=0;i<x.length;i++){const b=i/B|0,f=i/B-b;x[i]*=G*(g[b]+(g[b+1]-g[b])*f)}return x}
 const VC={buf:{},dir:'',loading:null,src:[],
   want(){const d=VDIR[S.voiceSrc];return S.voice&&d&&VMAP[d]?d:''},
   ensure(){const d=this.want(),a=d&&audio();if(!a||(this.dir===d&&this.loading))return this.loading;
@@ -741,7 +751,7 @@ const VC={buf:{},dir:'',loading:null,src:[],
     this.loading=fetch(`audio/${d}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
       .then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no)))
       .then(all=>{const sr=all.sampleRate;Object.keys(map).forEach(k=>{const[s,l]=map[k],i0=Math.round(s*sr),n=Math.min(Math.round(l*sr),all.length-i0);if(n<=0)return;
-        const x=a.createBuffer(all.numberOfChannels,n,sr);for(let c=0;c<all.numberOfChannels;c++)x.copyToChannel(all.getChannelData(c).subarray(i0,i0+n),c);bag[k]=x})})
+        const x=a.createBuffer(all.numberOfChannels,n,sr);for(let c=0;c<all.numberOfChannels;c++)x.copyToChannel(loud(loud(all.getChannelData(c).slice(i0,i0+n),sr),sr),c);bag[k]=x})})
       .catch(()=>{this.loading=null}).then(()=>Object.keys(bag).length);
     return this.loading},
   stop(){this.src.forEach(s=>{try{s.stop()}catch(e){}});this.src=[];try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}},
@@ -750,7 +760,7 @@ const VC={buf:{},dir:'',loading:null,src:[],
     if(toks.some(k=>k!==','&&k!=='.'&&!this.buf[k]))return false;
     this.stop();let t=a.currentTime+.05;
     toks.forEach(k=>{if(k===',')t+=.12;else if(k==='.')t+=.3;else{const s=a.createBufferSource();s.buffer=this.buf[k];s.connect(a.destination);s.start(t);t+=s.buffer.duration;this.src.push(s)}});
-    RAD.duck(t-a.currentTime+.4);return true}
+    RAD.duck(t-a.currentTime+.4,.08);return true}
 };
 // nombor → token: 8.5 → n8 dot n5; -1.5 → neg n1 dot n5
 function numTok(v){v=r1(v);const o=v<0?['neg']:[];v=Math.abs(v);const ip=Math.floor(v+1e-9),dp=Math.round((v-ip)*10);o.push('n'+ip);if(dp)o.push('dot','n'+dp);return o}
