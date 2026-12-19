@@ -625,7 +625,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-15'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-16'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -669,6 +669,16 @@ const inclLim=()=>({min:Math.max(0,TM.incRange?TM.incRange.min:0),max:Math.min(S
 function kcalMin(kmh,grade,kg){ // ACSM, kcal/min
   if(kmh<0.5)return 0;const m=kmh*1000/60,g=Math.max(0,grade)/100;
   const vo2=kmh<=7?3.5+0.1*m+1.8*m*g:3.5+0.2*m+0.9*m*g;return vo2*kg/1000*5}
+/* Kalori formula (ACSM berjalan), bandingan sahaja; tidak masuk jumlah, lencana atau rekod.
+   kasar = termasuk rehat 3.5 ml/kg/min, bersih = tanpa rehat. list: [minit, km/j, incline %] */
+function kcalWalk(list,kg){let g=0,n=0;for(const[min,kmh,inc]of list){const m=kmh*1000/60,w=0.1*m+1.8*m*Math.max(0,inc)/100;g+=(w+3.5)*kg*min/1000*5;n+=w*kg*min/1000*5}return{gross:g,net:n}}
+/* sampel sebenar dahulu; tiada sampel → segmen program, hanya bagi rekod baru (fk:1). Rekod lama tanpa data → null */
+function kcalFormula(a){const kg=+a.kg||+S.weight||70,dur=+a.dur||0,L=[],sm=Array.isArray(a.samples)?a.samples.filter(p=>Array.isArray(p)&&[p[0],p[1],p[2]].every(Number.isFinite)):[];
+  if(sm.length>1&&sm.some(p=>p[1]>0)){let t=0;sm.forEach(p=>{if(p[0]>t){L.push([(p[0]-t)/60,p[1],p[2]]);t=p[0]}});const z=sm[sm.length-1];if(dur>t)L.push([(dur-t)/60,z[1],z[2]])}
+  else if(a.fk&&Array.isArray(a.segs)){let left=dur/60;for(const s of a.segs){const m=Math.min(left,s.min);if(m<=0)break;L.push([m,s.speed,s.incl]);left-=m}}
+  return L.length?kcalWalk(L,kg):null}
+const kcalFTxt=a=>{const k=kcalFormula(a);return k?`≈ ${Math.round(k.gross)} kcal (bersih ≈ ${Math.round(k.net)})`:'-'};
+const KF_NOTE='Anggaran, ralat ±15–20%. Formula kurang tepat di atas 6 km/j.';
 /* Kalori berasaskan heart rate (Keytel 2005), kcal/min; null bila heart rate tiada/terlalu rendah */
 function kcalHrMin(hr,kg,age,sex){if(!hr||hr<90)return null;const v=sex==='f'?(-20.4022+0.4472*hr-0.1263*kg+0.074*age):(-55.0969+0.6309*hr+0.1988*kg+0.2017*age);return v>0?v/4.184:null}
 function progStats(p){let sec=0,dist=0,kcal=0;for(const s of p.segs){sec+=s.min*60;dist+=s.speed*s.min/60;kcal+=kcalMin(s.speed,s.incl,S.weight)*s.min}return{sec,dist,kcal:Math.round(kcal),avg:sec?dist/(sec/3600):0}}
@@ -1353,7 +1363,7 @@ function saveActivity(r,done){
   let sm=r.samples||[];if(sm.length>1200){const k=Math.ceil(sm.length/1200);sm=sm.filter((_,i)=>i%k===0)}
   const t=r.elapsed||1;
   const rec={id:uid(),name:r.name,at:r.startAt,dur:Math.round(r.elapsed),total:r.total,dist:Math.round(r.dist*1000)/1000,kcal:Math.round(r.kcal),kcalSrc:(r.kcalHrT||0)>r.elapsed/2?'hr':'est',elev:Math.round(r.elev),
-    avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,kg:+S.weight||70,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done};if(r.dnfWhy)rec.dnfWhy=r.dnfWhy;
+    avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,kg:+S.weight||70,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done,fk:1};if(r.dnfWhy)rec.dnfWhy=r.dnfWhy;
   if(r.rt)rec.rt={km:r.rt.km,pts:window.RT?RT.thin(r.rt.pts,200):r.rt.pts,el:r.rt.el,segs:r.rt.segs,f:done?1:Math.round(clamp(r.dist/r.rt.km,0,1)*1000)/1000};
   const gb=weekSum(weekStart());rec.badges=statAdd(ST,rec);const pbN=pbAdd(ST,rec);LS.set('tm.stats',ST);
   if(pbN.length)setTimeout(()=>pbN.forEach(k=>toast('🏆 Rekod peribadi baru: '+PBDEF.find(d=>d.k===k).n,'ok')),2400);
@@ -1473,7 +1483,7 @@ function closeActivity(){actId=null;$('#actView').hidden=true;$('#histWrap').hid
 const SER=[{k:1,n:'Speed',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:4,n:'Power',u:'W',c:'#ffe14d',step:1,dec:0,avg:1},{k:3,n:'Heart rate',u:'bpm',c:'#ff5b4d',step:0,dec:0}];
 /* power: bacaan treadmill jika ada, jika tidak anggaran dari speed, incline & berat badan */
 function powerEst(spd,inc,kg){return kcalMin(spd,inc,kg)*60/4.25} // sama dengan konsol Horizon: Calories/HR (ACSM) / 4.25 (~20% kecekapan)
-function ensurePw(a){const kg=+S.weight||70;if(a._pw===kg)return;if(a.pwEst===undefined)a.pwEst=!a.samples.some(p=>p[4]>0);const redo=!!a.pwEst;if(a.pwEst)a.pwEst='h';a.samples.forEach(p=>{if(redo||!(p[4]>0))p[4]=Math.round(powerEst(p[1],p[2],kg))});const v=a.samples.map(p=>p[4]);a.avgPw=v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):0;a.maxPw=v.length?Math.max(...v):0;Object.defineProperty(a,'_pw',{value:kg,writable:true,configurable:true})}
+function ensurePw(a){if(!Array.isArray(a.samples))a.samples=[];const kg=+S.weight||70;if(a._pw===kg)return;if(a.pwEst===undefined)a.pwEst=!a.samples.some(p=>p[4]>0);const redo=!!a.pwEst;if(a.pwEst)a.pwEst='h';a.samples.forEach(p=>{if(redo||!(p[4]>0))p[4]=Math.round(powerEst(p[1],p[2],kg))});const v=a.samples.map(p=>p[4]);a.avgPw=v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):0;a.maxPw=v.length?Math.max(...v):0;Object.defineProperty(a,'_pw',{value:kg,writable:true,configurable:true})}
 function openActivity(id){
   actId=id;if(view!=='hist'){show('hist');return}
   const a=H.find(x=>x.id===id);if(!a)return closeActivity();ensurePw(a);
@@ -1508,12 +1518,13 @@ function openActivity(id){
       ${row('Jarak',a.dist.toFixed(2)+' km')}
       ${row('Pendakian',a.elev+' m')}
       ${row('Tempoh',fmtT(a.dur)+` <span class="mut">/ ${fmtT(a.total)}</span>`)}
-      ${row('Kalori',a.kcal+' kcal <span class="mut">('+(a.kcalSrc==='hr'?'ikut heart rate':'anggaran')+')</span>')}
+      ${row('Kalori <span class="mut">('+(a.kcalSrc==='hr'?'ikut heart rate':'anggaran app')+')</span>',a.kcal+' kcal')}
+      ${row('Kalori <span class="mut">(formula)</span>',kcalFTxt(a))}
       ${row('Segmen',segDone+' / '+a.segs.length)}
       ${row('Mod',a.ctl?'Kawalan automatik':'Panduan')}
       ${row('Peralatan','Horizon 7.0AT'+(a.device?` <span class="mut">(${esc(a.device)})</span>`:' <span class="mut">(tiada Bluetooth)</span>'))}
       ${row('Program',esc(a.name))}
-    </table></div>${hasHr?zoneHTML(a):""}</div>
+    </table><p class="mut small" style="margin:8px 4px 0">Kalori formula: ${KF_NOTE}</p></div>${hasHr?zoneHTML(a):""}</div>
   </div>`;
   $('#actBack').onclick=closeActivity;$$('.actb [data-b]',v).forEach(b=>b.onclick=()=>badgeInfo(b.dataset.b));$('#actShare').onclick=()=>sharePick(a);
   if(a.rt){$('#actMapS').onclick=()=>shareMap(a);loadRT().then(m=>{if(actId===id)m.record(a)}).catch(()=>{const e=$('#actMap');if(e)e.hidden=true})}
@@ -1606,13 +1617,14 @@ function reportPages(a){ensurePw(a);
       ['Power',a.avgPw+' W',a.maxPw+' W'],['Heart rate',hasHr?a.avgHr+' bpm':'—',hasHr?a.maxHr+' bpm':'—'],
       ...(hasHr&&a.hrLim?[['Masa atas had heart rate',fmtT(a.hrOver||0)+` (had ${a.hrLim} bpm)`]]:[]),
       ['Jarak',a.dist.toFixed(2)+' km'],['Pendakian',a.elev+' m'],['Tempoh',fmtT(a.dur)+' / '+fmtT(a.total)],
-      ['Kalori',a.kcal+' kcal ('+(a.kcalSrc==='hr'?'ikut heart rate':'anggaran ACSM')+')'],['Segmen disiapkan',segDone+' / '+segs.length],
+      [a.kcalSrc==='hr'?'Kalori (ikut heart rate)':'Kalori (anggaran app)',a.kcal+' kcal'],['Kalori (formula)',kcalFTxt(a)],['Segmen disiapkan',segDone+' / '+segs.length],
       ['Mod',a.ctl?'Kawalan automatik':'Panduan'],['Berat (untuk power)',(+S.weight||70)+' kg']];
     const c1=M+20,c2=M+CW*0.42,c3=M+CW*0.72,rh=50;
     txt(g,'',c1,y,F(700,20),MU);txt(g,'PURATA',c2,y+4,F(700,19),MU);txt(g,'MAKS',c3,y+4,F(700,19),MU);y+=18;
     rows.forEach((r,i)=>{if(i%2===0){g.fillStyle=BOX;g.fillRect(M,y,CW,rh)}
       txt(g,r[0],c1,y+33,F(500,23),MU);
       if(r.length===3){txt(g,r[1],c2,y+33,F(800,24),TX);txt(g,r[2],c3,y+33,F(800,24),TX)}else txt(g,r[1],c2,y+33,F(800,24),TX);y+=rh});
+    txt(g,'Kalori formula: '+KF_NOTE,c1,y+30,F(500,18),MU);
     footer(g);pages.push(c)}
   // ================= HALAMAN 2 =================
   {const[c,g]=mk();let y=170;y=section(g,'Analisis aktiviti',y);
