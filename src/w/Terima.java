@@ -5,7 +5,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
-/** treadmillwidget://kemas?m=minit&gm=sasaran&n=sesi&gs=sasaran&w=awalMinggu&l=terakhir&p=program */
+/** treadmillwidget://kemas?m=minit&gm=sasaran&n=sesi&gs=sasaran&w=awalMinggu&l=terakhir&p=program
+ *  Pilihan: &d=bit hari (Isnin = 1), &b=hingga 7 berat dipisah koma. Tiada b = berat disembunyikan. */
 public class Terima extends Activity {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -17,6 +18,8 @@ public class Terima extends Activity {
       e.putInt("m", num(u, "m", 0, 10080)); e.putInt("gm", num(u, "gm", 1, 10080));
       e.putInt("n", num(u, "n", 0, 999)); e.putInt("gs", num(u, "gs", 1, 999));
       e.putLong("w", Long.parseLong(u.getQueryParameter("w"))); e.putLong("l", Long.parseLong(u.getQueryParameter("l")));
+      e.putInt("d", u.getQueryParameter("d") == null ? 0 : num(u, "d", 0, 127));
+      String k = u.getQueryParameter("b"); e.putString("b", k != null && k.matches("\\d{2,3}(\\.\\d)?(,\\d{2,3}(\\.\\d)?){0,6}") ? k : "");
       e.putString("p", p).commit();
       Widget.refresh(this);
       Toast.makeText(this, "Widget dikemas kini", Toast.LENGTH_SHORT).show();

@@ -1,11 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
-  android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
-  android:gravity="center_vertical" android:background="@drawable/bg" android:padding="10dp">
-  <ImageView android:id="@+id/rings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.35" android:scaleType="fitCenter" android:contentDescription="Matlamat minggu ini"/>
-  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
-    <TextView android:id="@+id/prog" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#F4EBE3" android:textSize="13sp" android:textStyle="bold" android:text="Treadmill"/>
-    <TextView android:id="@+id/last" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#AD998A" android:textSize="11sp" android:text="Belum ada data"/>
-    <TextView android:id="@+id/mula" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="6dp" android:gravity="center" android:background="@drawable/btn" android:textColor="#1C1411" android:textSize="15sp" android:textStyle="bold" android:text="▶ Mula"/>
+  android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+  android:background="@drawable/bg" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="12dp" android:paddingBottom="12dp">
+  <LinearLayout android:id="@+id/tajuk" android:layout_width="match_parent" android:layout_height="20dp" android:layout_marginBottom="8dp" android:gravity="center_vertical">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#F4EBE3" android:textSize="15dp" android:textStyle="bold" android:text="Minggu ini"/>
+    <TextView android:id="@+id/baki" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:gravity="end" android:maxLines="1" android:ellipsize="end" android:textColor="#B9A698" android:textSize="12dp" android:text="Belum ada data"/>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:background="@drawable/card" android:padding="8dp">
+      <ImageView android:id="@+id/rings" android:layout_width="56dp" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Matlamat minggu ini"/>
+      <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:orientation="vertical">
+        <TextView android:id="@+id/min" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FF8A2B" android:textSize="19dp" android:textStyle="bold" android:text="0"/>
+        <TextView android:id="@+id/sesi" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:includeFontPadding="false" android:maxLines="1" android:textColor="#58C98A" android:textSize="19dp" android:textStyle="bold" android:text="0"/>
+      </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="10dp" android:gravity="center_vertical" android:orientation="vertical" android:background="@drawable/card" android:padding="8dp">
+      <TextView android:id="@+id/berat" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#F4EBE3" android:textSize="19dp" android:textStyle="bold" android:text="Treadmill"/>
+      <ImageView android:id="@+id/graf" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
+      <TextView android:id="@+id/last" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:textColor="#B9A698" android:textSize="12dp" android:text="Belum ada data"/>
+    </LinearLayout>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/hari" android:layout_width="match_parent" android:layout_height="22dp" android:layout_marginTop="10dp">
+    <TextView android:id="@+id/h0" android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1" android:gravity="center" android:background="@drawable/d0" android:textColor="#B9A698" android:textSize="11dp" android:text="I"/>
+    <TextView android:id="@+id/h1" android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1" android:layout_marginStart="5dp" android:gravity="center" android:background="@drawable/d0" android:textColor="#B9A698" android:textSize="11dp" android:text="S"/>
+    <TextView android:id="@+id/h2" android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1" android:layout_marginStart="5dp" android:gravity="center" android:background="@drawable/d0" android:textColor="#B9A698" android:textSize="11dp" android:text="R"/>
+    <TextView android:id="@+id/h3" android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1" android:layout_marginStart="5dp" android:gravity="center" android:background="@drawable/d0" android:textColor="#B9A698" android:textSize="11dp" android:text="K"/>
+    <TextView android:id="@+id/h4" android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1" android:layout_marginStart="5dp" android:gravity="center" android:background="@drawable/d0" android:textColor="#B9A698" android:textSize="11dp" android:text="J"/>
+    <TextView android:id="@+id/h5" android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1" android:layout_marginStart="5dp" android:gravity="center" android:background="@drawable/d0" android:textColor="#B9A698" android:textSize="11dp" android:text="S"/>
+    <TextView android:id="@+id/h6" android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1" android:layout_marginStart="5dp" android:gravity="center" android:background="@drawable/d0" android:textColor="#B9A698" android:textSize="11dp" android:text="A"/>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="10dp">
+    <TextView android:id="@+id/mula" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:gravity="center" android:background="@drawable/btn" android:textColor="#1C1411" android:textSize="15dp" android:textStyle="bold" android:text="▶ Mula"/>
+    <TextView android:id="@+id/timbang" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="10dp" android:gravity="center" android:maxLines="1" android:background="@drawable/btn2" android:textColor="#F4EBE3" android:textSize="14dp" android:textStyle="bold" android:text="Timbang"/>
   </LinearLayout>
 </LinearLayout>
