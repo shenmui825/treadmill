@@ -552,6 +552,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
     <h2>Widget <span class="mut small">(ujian)</span></h2>
     <p class="mut small">Perlu app <b>Widget Treadmill</b> dipasang dahulu di telefon ini. Tekan sekali sahaja. Selepas itu widget dikemas kini sendiri bila ada aktiviti baru, aktiviti dipadam, berat ditimbang, atau matlamat dan program ditukar.</p>
     <div class="fr"><label>Tunjuk berat di widget<small>Sesiapa yang nampak skrin utama boleh membacanya</small></label><span class="sw"><input type="checkbox" id="wgKg"><i></i></span></div>
+    <div class="fr"><label>Latar widget<small>Pilih Pekat kalau tulisan susah dibaca di atas wallpaper</small></label><select id="wgBg"><option value="0">Pekat</option><option value="1">Separa</option><option value="2">Lutsinar</option></select></div>
     <div class="btns"><button id="wgSend" class="btn acc">Hantar ke widget</button><button id="wgOff" class="btn ghost" hidden>Henti hantar</button></div>
   </div>
   <div class="card">
@@ -597,7 +598,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-6'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-7'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2230,14 +2231,15 @@ function renderPhone(){const r=run,n=$('#phG .phN');if(!r||!n)return;const a=act
 function wgURL(){const ws=weekStart(),w=weekSum(ws),p=P.find(x=>x.id===curPid);
   let d=0;H.forEach(a=>{if(a.at>=ws&&a.at<ws+7*864e5)d|=1<<(new Date(a.at).getDay()+6)%7}); // bit hari: Isnin = 1
   const b=LS.get('tm.wgKg',1)?WLOG.slice(-7).map(e=>e.kg.toFixed(1)).join(','):'';
-  return 'treadmillwidget://kemas?m='+Math.round(w.min)+'&gm='+(+S.goalMin||150)+'&n='+w.n+'&gs='+(+S.goalSes||3)+'&w='+weekStart()+'&l='+Math.round(H.length?H[0].at:0)+'&p='+encodeURIComponent(p?p.name.slice(0,60):'')+'&d='+d+(b?'&b='+b:'')}
+  return 'treadmillwidget://kemas?m='+Math.round(w.min)+'&gm='+(+S.goalMin||150)+'&n='+w.n+'&gs='+(+S.goalSes||3)+'&w='+weekStart()+'&l='+Math.round(H.length?H[0].at:0)+'&p='+encodeURIComponent(p?p.name.slice(0,60):'')+'&d='+d+'&t='+LS.get('tm.wgBg',1)+(b?'&b='+b:'')}
 let wgGo=u=>{location.href=u};
 /* Segerak automatik: hantar bila data berbeza daripada hantaran terakhir. Dipanggil selepas sentuhan kerana
    Chrome hanya benarkan buka app lain selepas pengguna menekan skrin. Tidak sekali-kali semasa larian. */
 function wgSync(force){if(run||(!force&&!LS.get('tm.wg',0)))return;const u=wgURL();if(!force&&u===LS.get('tm.wgLast',''))return;LS.set('tm.wgLast',u);wgGo(u)}
 let wgT=null;
 document.addEventListener('click',()=>{clearTimeout(wgT);wgT=setTimeout(()=>{if(view!=='run')wgSync()},600)});
-function renderWg(){$('#wgCard').hidden=!/Android/i.test(navigator.userAgent);$('#wgOff').hidden=!LS.get('tm.wg',0);$('#wgKg').checked=!!LS.get('tm.wgKg',1)}
+function renderWg(){$('#wgCard').hidden=!/Android/i.test(navigator.userAgent);$('#wgOff').hidden=!LS.get('tm.wg',0);$('#wgKg').checked=!!LS.get('tm.wgKg',1);$('#wgBg').value=LS.get('tm.wgBg',1)}
+$('#wgBg').onchange=e=>{LS.set('tm.wgBg',+e.target.value);wgSync()};
 $('#wgKg').onchange=e=>LS.set('tm.wgKg',e.target.checked?1:0);
 $('#wgSend').onclick=()=>{if(run){toast('Tamatkan larian dahulu','warn');return}LS.set('tm.wg',1);renderWg();wgSync(true)};
 $('#wgOff').onclick=()=>{LS.del('tm.wg');renderWg();toast('Widget tidak lagi dikemas kini')};
