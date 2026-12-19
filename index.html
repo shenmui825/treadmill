@@ -623,7 +623,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-10'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-11'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1104,6 +1104,12 @@ function rtTick(r){const a=actual(),v=Math.max(.5,a.spd!=null&&a.spd>=.5?a.spd:r
 /* speed diubah di konsol treadmill dan stabil 3 saat → jadikan sasaran, supaya butang +/− dan Sambung bermula dari speed itu */
 function rtAdopt(r,dt){const a=actual().spd;if(r.paused||r.idx<0||hrCtlOn()||a==null||a<.5||Math.abs(a-tgtSpeed())<=.25){r.adT=0;return}
   if(Math.abs(a-(r.adV||0))>.05){r.adV=a;r.adT=0;return}r.adT=(r.adT||0)+dt;if(r.adT<3)return;r.adT=0;r.so=r1(a-curSeg().speed);if(r.sentSpd!=null)r.sentSpd=tgtSpeed()}
+/* suara larian virtual: perubahan cerun 2% atau lebih sahaja, dibanding dengan incline terakhir yang disebut (supaya naik sikit demi sikit tetap disebut) */
+const rtInc=i=>{const l=inclLim();return r1(clamp(run.segs[i].incl,l.min,l.max))};
+const rtBig=(r,i)=>Math.abs(rtInc(i)-(r.vInc??rtInc(Math.max(0,r.idx))))>=2;
+function rtVoice(r){if(!S.voice||r.paused||r.idx<0)return;const i=r.idx,last=i===r.segs.length-1,left=r.ends[i]-r.elapsed;if(!last&&!rtBig(r,i+1))return;
+  if(left<=10&&left>8&&r.vTen!==i){r.vTen=i;speak(last?['s10']:['s10',',','incline',...numTok(rtInc(i+1)),'pct'])}
+  const s=Math.ceil(left),c=r.vC3;if(s>=1&&s<=3&&!(c&&c[0]===i&&c[1]<=s)){r.vC3=[i,s];speak(['n'+s])}}
 function rtNext(r){let c=0;for(let k=0;k<=r.idx;k++)c+=r.segs[k].km;const q=r.segs[r.idx+1],m=Math.max(0,c-r.dist)*1000;return q?`${m>=95?Math.round(m/10)*10:Math.round(m)} m lagi: incline ${fmtI(clamp(q.incl,inclLim().min,inclLim().max))}%`:`Incline kekal sampai tamat`}
 const curSeg=()=>run.segs[Math.max(0,run.idx)];
 function tgtSpeed(){const s=curSeg(),l=speedLim();return r1(clamp(s.speed+run.so,l.min,l.max))}
@@ -1161,17 +1167,24 @@ function tick(){
   if(r.rt){rtAdopt(r,Math.min(dt,1));rtTick(r)}
   if(r.elapsed>=r.total){finishRun(true);return}
   const i=segAt(r.elapsed);if(i!==r.idx)onSegChange(i);
-  if(S.countdown&&!r.paused){const s=Math.ceil(r.ends[r.idx]-r.elapsed),k=r.idx+':'+s;if(s>=1&&s<=3&&k!==r.warnKey){r.warnKey=k;SND.tick();buzz(30)}}
-  voiceTick(r);
+  if(S.countdown&&!r.paused&&(!r.rt||r.idx===r.segs.length-1||guideParts().inc||rtBig(r,r.idx+1))){const s=Math.ceil(r.ends[r.idx]-r.elapsed),k=r.idx+':'+s;if(s>=1&&s<=3&&k!==r.warnKey){r.warnKey=k;SND.tick();buzz(30)}}
+  r.rt?rtVoice(r):voiceTick(r);
   renderRun();
   if(now-r.saved>5000){r.saved=now;saveRun()}
 }
 function onSegChange(i){
-  const first=run.idx<0;run.idx=i;run.so=hrCtlOn()||run.rt?run.so:0;run.io=0;run.warnKey='';run.fails=0;
+  const first=run.idx<0,big=!!run.rt&&!first&&rtBig(run,i),said=run.vTen===i-1;run.idx=i;run.so=hrCtlOn()||run.rt?run.so:0;run.io=0;run.warnKey='';run.fails=0;
   const n=run.segs.length,ts=tgtSpeed(),ti=tgtIncl();
   if(controlling())applyTargets();
   const g=guideParts(),any=!run.test&&(g.spd||g.inc);
   const what=run.test?'Ujian sahaja: treadmill tidak digerakkan':g.spd&&g.inc?'Laras speed & incline di treadmill':g.spd?'Laras SPEED di treadmill':g.inc?'Laras INCLINE di treadmill':'Treadmill dilaras automatik';
+  if(run.rt&&!first){
+    // larian virtual: cerun berubah sikit & treadmill dilaras automatik → senyap, tiada notis
+    if(big||any)flash('Laluan · segmen '+(i+1)+'/'+n,`Incline ${fmtI(ti)}%`,g.inc&&!run.test?'Laras INCLINE di treadmill':'Treadmill dilaras automatik',g.inc);
+    if(g.inc){SND.guide();buzz([250,120,250])}else if(big){SND.change();buzz([200,100,200])}
+    if(big){if(!said)speak(['incline',...numTok(ti),'pct']);run.vInc=ti}
+    saveRun();return}
+  if(run.rt)run.vInc=ti;
   flash(`${first?'Mula · ':''}Segmen ${i+1}/${n}`,`${ts.toFixed(1)} km/j · ${fmtI(ti)}%`,what,any);
   if(any){SND.guide();buzz([250,120,250,120,450])}else{SND.change();buzz([200,100,200])}
   // sudah diumumkan sebelum 10 saat terakhir → jangan ulang; jika tidak (mula, lompat segmen, segmen pendek) sebut speed & incline
@@ -1308,7 +1321,7 @@ function finishRun(done,why){
     <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
     <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut heart rate":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata speed</span><b>${avg.toFixed(1)} km/j</b></div>
     <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(rec)wgSync();if(v&&rec)openActivity(rec.id)})}
-const RUNX=['rt','hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT','fault'];
+const RUNX=['rt','vInc','hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT','fault'];
 function saveRun(){if(!run||run.test)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
 async function restoreRun(){const sv=LS.get('tm.run',null);if(!sv)return;
   if(!Array.isArray(sv.segs)||!sv.segs.length||Date.now()-sv.savedAt>3*3600e3){LS.del('tm.run');return}
