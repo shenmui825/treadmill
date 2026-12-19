@@ -394,6 +394,8 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .skip{grid-template-columns:1fr}body.rtrun #rPrev,body.rtrun #rNextB{display:none}
 @media (orientation:portrait) and (min-height:800px){body.rtrun .rtw{height:290px}}@media (min-width:900px) and (min-height:541px){body.rtrun .rtw{height:380px}}
 @media (orientation:landscape) and (max-height:540px){body.runlive.rtrun .rtw{grid-area:chart;height:0;min-height:100%;margin:0}body.rtrun .rtw .rprof{height:44px}#rtMap{height:max(200px,calc(100vh - 150px))}}
+#actMap{height:230px}.mbox:has(.shp) .mbtns{position:sticky;bottom:-18px;margin:8px -18px -18px;padding:10px 18px 18px;background:var(--card);border-top:1px solid var(--line);z-index:2}
+.shp{display:grid;gap:10px}.shv{position:relative;display:grid;place-items:center;height:min(40vh,380px);background:var(--bg2);border-radius:12px;overflow:hidden}.shv img{max-width:100%;max-height:100%;display:block;min-height:0}.shv img:not([src]){display:none}.shv>*{grid-area:1/1}.shv span{background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px}.shv span[hidden]{display:none}.shp p{margin:0}#mOk:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -623,7 +625,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-11'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-12'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1320,7 +1322,8 @@ function finishRun(done,why){
   ask(done?'Tahniah! Larian selesai 🎉':why?'DNF: larian tidak lengkap':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p>${why?`<p>${esc(why)} dan larian tidak disambung dalam 2 minit.</p>`:''}<div class="sum">
     <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
     <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut heart rate":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata speed</span><b>${avg.toFixed(1)} km/j</b></div>
-    <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(rec)wgSync();if(v&&rec)openActivity(rec.id)})}
+    <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>${rec&&rec.rt?'<button class="btn wide" id="finMap" style="margin-top:12px">🗺 Kongsi peta</button>':''}`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(rec)wgSync();if(v&&rec)openActivity(rec.id)});
+  const fm=$('#finMap');if(fm)fm.onclick=()=>{modalDone&&modalDone(false);shareMap(rec)}}
 const RUNX=['rt','vInc','hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT','fault'];
 function saveRun(){if(!run||run.test)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
 async function restoreRun(){const sv=LS.get('tm.run',null);if(!sv)return;
@@ -1341,6 +1344,7 @@ function saveActivity(r,done){
   const t=r.elapsed||1;
   const rec={id:uid(),name:r.name,at:r.startAt,dur:Math.round(r.elapsed),total:r.total,dist:Math.round(r.dist*1000)/1000,kcal:Math.round(r.kcal),kcalSrc:(r.kcalHrT||0)>r.elapsed/2?'hr':'est',elev:Math.round(r.elev),
     avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,kg:+S.weight||70,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done};if(r.dnfWhy)rec.dnfWhy=r.dnfWhy;
+  if(r.rt)rec.rt={km:r.rt.km,pts:window.RT?RT.thin(r.rt.pts,200):r.rt.pts,el:r.rt.el,segs:r.rt.segs,f:done?1:Math.round(clamp(r.dist/r.rt.km,0,1)*1000)/1000};
   const gb=weekSum(weekStart());rec.badges=statAdd(ST,rec);const pbN=pbAdd(ST,rec);LS.set('tm.stats',ST);
   if(pbN.length)setTimeout(()=>pbN.forEach(k=>toast('🏆 Rekod peribadi baru: '+PBDEF.find(d=>d.k===k).n,'ok')),2400);
   if(rec.badges.length)setTimeout(()=>{SND.ok();buzz([80,60,160]);rec.badges.forEach(id=>{const b=BADGES.find(x=>x.id===id);
@@ -1464,7 +1468,7 @@ function openActivity(id){
   actId=id;if(view!=='hist'){show('hist');return}
   const a=H.find(x=>x.id===id);if(!a)return closeActivity();ensurePw(a);
   $('#histWrap').hidden=true;const v=$('#actView');v.hidden=false;
-  const pct=a.total?Math.min(100,Math.round(a.dur/a.total*100)):100;
+  const pct=a.rt?Math.round(a.rt.f*100):a.total?Math.min(100,Math.round(a.dur/a.total*100)):100;
   let c=0;const segDone=a.segs.filter(s=>(c+=s.min*60)<=a.dur+1).length;
   const hasHr=a.samples.some(p=>p[3]>0);
   const ser=SER.map((s,i)=>{const vals=a.samples.map(p=>p[s.k]).filter(x=>s.k!==3||x>0);const mx=vals.length?Math.max(...vals):0;
@@ -1479,9 +1483,10 @@ function openActivity(id){
         <div class="chart act">${chartHTML(a.segs,{labels:1})}</div>
         <div class="legend">${legendHTML()}</div>
         <div class="kpis"><div><b>${a.avgSpd.toFixed(1)}</b><span>km/j purata</span></div><div><b>${fmtT(a.dur)}</b><span>tempoh</span></div><div><b>${a.dist.toFixed(2)}</b><span>km</span></div><div><b>${a.kcal}</b><span>kcal</span></div></div>
-        <div class="donebar"><i style="width:${pct}%"></i></div><div class="mut small">${pct}% program disiapkan${a.done?' ✓':' — <b class="dnft">DNF</b> ('+esc(a.dnfWhy?a.dnfWhy.toLowerCase():'tidak lengkap')+')'}</div>
+        <div class="donebar"><i style="width:${pct}%"></i></div><div class="mut small">${pct}% ${a.rt?'laluan':'program'} disiapkan${a.done?' ✓':' — <b class="dnft">DNF</b> ('+esc(a.dnfWhy?a.dnfWhy.toLowerCase():'tidak lengkap')+')'}</div>
         ${a.badges&&a.badges.length?`<div class="actb">${a.badges.map(id=>{const b=BADGES.find(x=>x.id===id);return b?`<button class="bdg on" data-b="${id}">${badgeSVG(b,true,60)}<span>${esc(b.n)}</span></button>`:''}).join('')}</div>`:''}
       </div>
+      ${a.rt?'<div class="card"><h2>Peta laluan</h2><div id="actMap"></div><button class="btn wide" id="actMapS" style="margin-top:10px">🗺 Kongsi peta</button></div>':''}
       <div class="card"><h2>Analisis aktiviti</h2>${ser}</div>
     </div>
     <div class="actside"><div class="card"><table class="kv">
@@ -1501,6 +1506,7 @@ function openActivity(id){
     </table></div>${hasHr?zoneHTML(a):""}</div>
   </div>`;
   $('#actBack').onclick=closeActivity;$$('.actb [data-b]',v).forEach(b=>b.onclick=()=>badgeInfo(b.dataset.b));$('#actShare').onclick=()=>sharePick(a);
+  if(a.rt){$('#actMapS').onclick=()=>shareMap(a);loadRT().then(m=>{if(actId===id)m.record(a)}).catch(()=>{const e=$('#actMap');if(e)e.hidden=true})}
   $('#actDel').onclick=async()=>{if(!await ask('Padam aktiviti?','<p>Ringkasan larian ini akan dipadam terus.</p>','Padam','Batal',true))return;H=H.filter(x=>x.id!==id);saveHist();closeActivity();toast('Aktiviti dipadam')};
   $$('.cv',v).forEach(box=>{box.addEventListener('pointermove',e=>chartHover(box,e));box.addEventListener('pointerleave',()=>{box.querySelector('.vline').hidden=box.querySelector('.tip').hidden=true})});
   requestAnimationFrame(drawActCharts);
@@ -1649,10 +1655,11 @@ function jpegPdfPages(imgs){ // imgs: [{jpg:Uint8Array,w,h}] → satu halaman A4
   const total=3+n*3,x=len;push(`xref\n0 ${total}\n0000000000 65535 f \n`+Array.from({length:total-1},(_,i)=>String(offs[i+1]).padStart(10,'0')+' 00000 n \n').join(''));
   push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(parts,{type:'application/pdf'})}
+async function shareMap(a){try{await (await loadRT()).share(a)}catch(e){toast('Peta tidak dapat dimuat. Semak internet dan cuba lagi.','bad')}}
 async function sharePick(a){
-  const p=ask('Kongsi ringkasan',`<div class="spick"><button class="btn acc" data-k="img">🖼️ Gambar<small>Instagram, WhatsApp Status, TikTok, Facebook</small></button><button class="btn" data-k="pdf">📄 PDF laporan terperinci<small>2 halaman A4: statistik penuh, 4 graf, jadual segmen · untuk simpan, cetak, e-mel</small></button></div>`,'Batal',null);
+  const p=ask('Kongsi ringkasan',`<div class="spick">${a.rt?'<button class="btn acc" data-k="map">🗺️ Peta laluan<small>Story atau Post, dengan graf bukit</small></button>':''}<button class="btn${a.rt?'':' acc'}" data-k="img">🖼️ Gambar<small>Instagram, WhatsApp Status, TikTok, Facebook</small></button><button class="btn" data-k="pdf">📄 PDF laporan terperinci<small>2 halaman A4: statistik penuh, 4 graf, jadual segmen · untuk simpan, cetak, e-mel</small></button></div>`,'Batal',null);
   $('#mOk').className='btn ghost';$$('#mBody [data-k]').forEach(b=>b.onclick=()=>modalDone&&modalDone(b.dataset.k));
-  const k=await p;if(k==='img'||k==='pdf')await shareAct(a,k)}
+  const k=await p;if(k==='map')return shareMap(a);if(k==='img'||k==='pdf')await shareAct(a,k)}
 async function shareAct(a,kind){
   try{
     const img=kind==='img',toJ=cv=>new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
@@ -1822,7 +1829,7 @@ $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     list.forEach(p=>P.push({id:uid(),name:String(p.name).slice(0,60),segs:p.segs.map(s=>({id:uid(),min:clamp(+s.min,0.1,600),speed:clamp(+s.speed,0.5,25),incl:clamp(+s.incl,0,30)}))}));
     saveProgs(1);renderProgList();toast(`${list.length} program diimport`,'ok')}catch(err){toast('Import gagal: '+err.message,'bad')}};
 $('#rstBtn').onclick=async()=>{if(!await ask('Set semula semua?','<p>Semua program dan tetapan akan dipadam dan diganti dengan contoh asal.</p>','Set semula','Batal',true))return;
-  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats','tm.wlog','tm.scale','tm.lastBackup','tm.gdOk','tm.gdLast','tm.gdPend','tm.seedLemak','tm.routes','tm.rtC','tm.rtSpd'].forEach(LS.del);location.reload()};
+  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats','tm.wlog','tm.scale','tm.lastBackup','tm.gdOk','tm.gdLast','tm.gdPend','tm.seedLemak','tm.routes','tm.rtC','tm.rtSpd','tm.shareMap'].forEach(LS.del);location.reload()};
 
 /* ============================== INIT ============================== */
 if(!hasBT()){const w=$('#btWarn');w.hidden=false;w.textContent=!window.isSecureContext?'Halaman ini bukan https — Web Bluetooth dimatikan. Buka melalui GitHub Pages (https).':'Pelayar ini tiada Web Bluetooth. Guna Chrome di Android. App masih boleh digunakan dalam mod panduan.';

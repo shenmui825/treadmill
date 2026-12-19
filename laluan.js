@@ -37,7 +37,7 @@ class SlipMap{
   draw(){if(!this.raf)this.raf=requestAnimationFrame(()=>{this.raf=0;this.now()})}
   now(){const[w,h]=this.size();if(w<2||h<2)return;const o=this.org(),tz=clamp(Math.round(this.z),4,18),s=TILE*2**(this.z-tz),n=2**tz,want=new Set();
     for(let y=Math.floor(o[1]/s);y<=Math.floor((o[1]+h)/s);y++)for(let x=Math.floor(o[0]/s);x<=Math.floor((o[0]+w)/s);x++){if(y<0||y>=n)continue;
-      const k=tz+'/'+x+'/'+y;want.add(k);if(!this.t.has(k)){const i=new Image();i.alt='';i.draggable=false;i.onload=()=>{i.ok=1;this.prune()};i.onerror=()=>{i.ok=2;i.style.visibility='hidden';this.prune()};
+      const k=tz+'/'+x+'/'+y;want.add(k);if(!this.t.has(k)){const i=new Image();i.crossOrigin='anonymous';i.alt='';i.draggable=false;i.onload=()=>{i.ok=1;this.prune()};i.onerror=()=>{i.ok=2;i.style.visibility='hidden';this.prune()};
         i.src=`https://tile.openstreetmap.org/${tz}/${((x%n)+n)%n}/${y}.png`;this.tl.appendChild(i);this.t.set(k,i)}}
     this.want=want;
     for(const[k,i]of this.t){const[z,x,y]=k.split('/').map(Number),q=TILE*2**(this.z-z);i.style.cssText+=`;left:0;top:0;width:${q+.6}px;height:${q+.6}px;transform:translate(${x*q-o[0]}px,${y*q-o[1]}px);z-index:${want.has(k)?1:0}`}
@@ -188,6 +188,71 @@ function live(r){const w=$('#rtW');if(LM)LM.destroy();LR=r;LC=cumKm(r.rt.pts);w.
   LM.fit(r.rt.pts);tickLive(r)}
 function tickLive(r){if(LR!==r)return live(r);const f=clamp(r.dist/r.rt.km,0,1),w=$('#rtW'),e=r.rt.el,x=f*(e.length-1),i=Math.min(e.length-2,Math.floor(x)),v=e[i]+(e[i+1]-e[i])*(x-i),lo=Math.min(...e),hi=Math.max(...e,lo+30);
   w.querySelector('.pd').setAttribute('width',f*300);const d=w.querySelector('.rprof>i');d.style.left=f*100+'%';d.style.bottom=(3+(v-lo)/(hi-lo)*46)/60*100+'%';LM.draw()}
+/* ---------- rekod: peta dalam Ringkasan aktiviti ---------- */
+let RM=null;
+/* potong laluan kepada cebisan ikut warna cerun; show(km) = boleh dipapar */
+function pieces(rt,show=()=>true){const c=cumKm(rt.pts),t=c[c.length-1]||1,ends=[];let s=0;for(const[k,v]of rt.segs){s+=k;ends.push([s/rt.km*t,v])}
+  const cut=new Set([...c,...ends.map(e=>e[0])]),n=Math.ceil(t/.02);for(let i=1;i<n;i++)cut.add(t*i/n);const ks=[...cut].filter(k=>k<=t).sort((a,b)=>a-b),o=[];let l=null;
+  for(let i=1;i<ks.length;i++){const a=ks[i-1],b=ks[i];if(b-a<1e-9)continue;const m=(a+b)/2,pm=along(rt.pts,c,m);if(!show(pm,m/t)){l=null;continue}
+    const e=ends.find(e=>m<=e[0])||ends[ends.length-1],col=m/t<=(rt.f??1)?COL(e[1]):'#b9aca1';if(l&&l.c===col)l.p.push(along(rt.pts,c,b));else{l={c:col,p:[along(rt.pts,c,a),along(rt.pts,c,b)]};o.push(l)}}
+  return o}
+function record(a){const el=$('#actMap');if(!el||!a.rt)return;if(RM)RM.destroy();const P=pieces(a.rt),p=a.rt.pts;
+  RM=new SlipMap(el,{pad:22,over:f=>{const[x,y]=f(p[0]),[u,v]=f(p[p.length-1]);return LINE(pathD(p,f),'#140e0c',8)+P.map(q=>LINE(pathD(q.p,f),q.c,5)).join('')+`<circle cx="${u}" cy="${v}" r="7" fill="#ff5b4d" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="#58c98a" stroke="#fff" stroke-width="2"/>`}});RM.fit(p);if(!el.nextElementSibling.classList.contains('rprof'))el.insertAdjacentHTML('afterend',profSVG(a.rt)+LEG)}
+
+/* ---------- gambar kongsi: Story 1080x1920, Post 1080x1350 ---------- */
+const HIDE=.2;
+function tileImg(z,x,y){return new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';const t=setTimeout(()=>ok(null),9000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=`https://tile.openstreetmap.org/${z}/${x}/${y}.png`})}
+async function card(a,o){const W=1080,H=o.story?1920:1350,rt=a.rt,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`,tx=(t,x,y,f,c,al='left')=>{g.font=f;g.fillStyle=c;g.textAlign=al;g.fillText(t,x,y)};
+  const fit=(t,m,f)=>{g.font=f;if(g.measureText(t).width<=m)return t;while(t.length>1&&g.measureText(t+'…').width>m)t=t.slice(0,-1);return t+'…'};
+  const top=o.story?250:186,bot=o.story?1180:810,A=rt.pts[0],B=rt.pts[rt.pts.length-1];
+  const vis=o.hide?p=>dKm(p,A)>HIDE&&dKm(p,B)>HIDE:()=>true,PP=pieces(rt,vis),all=PP.flatMap(q=>q.p);
+  const full=cumKm(rt.pts).pop(),seen=PP.reduce((s,q)=>s+cumKm(q.p).pop(),0),res={cv,hid:1-seen/full,tiles:true};
+  g.fillStyle='#1c1411';g.fillRect(0,0,W,H);g.save();g.beginPath();g.rect(0,top,W,bot-top);g.clip();g.fillStyle=o.map?'#2b2a27':'#1c1411';g.fillRect(0,top,W,bot-top);
+  if(all.length){let a0=90,b0=-90,c0=180,d0=-180;for(const p of all){a0=Math.min(a0,p[0]);b0=Math.max(b0,p[0]);c0=Math.min(c0,p[1]);d0=Math.max(d0,p[1])}
+    const pad=110,mh=bot-top,z=clamp(Math.log2(Math.min((W-pad*2)/Math.max(1e-9,wx(d0,0)-wx(c0,0)),(mh-pad*2)/Math.max(1e-9,wy(a0,0)-wy(b0,0)))),6,18.5);
+    const ox=(wx(c0,z)+wx(d0,z))/2-W/2,oy=(wy(a0,z)+wy(b0,z))/2-top-mh/2,f=p=>[wx(p[1],z)-ox,wy(p[0],z)-oy];
+    if(o.map){const tz=clamp(Math.round(z-.9),3,18),q=TILE*2**(z-tz),n=2**tz,J=[];
+      for(let y=Math.floor((oy+top)/q);y*q<oy+bot;y++)for(let x=Math.floor(ox/q);x*q<ox+W;x++)if(y>=0&&y<n)J.push(tileImg(tz,((x%n)+n)%n,y).then(i=>({i,x,y})));
+      const T=await Promise.all(J),ok=T.filter(t=>t.i);res.tiles=ok.length>=T.length*.6;
+      const fl='filter'in g;if(fl)g.filter='invert(1) hue-rotate(180deg) brightness(.95) contrast(.88)';
+      if(res.tiles)ok.forEach(({i,x,y})=>g.drawImage(i,x*q-ox,y*q-oy,q+1,q+1));if(fl)g.filter='none';else{g.fillStyle='#140e0c99';g.fillRect(0,top,W,bot-top)}}
+    g.lineJoin=g.lineCap='round';const ln=(p,c,w)=>{g.beginPath();p.forEach((q,i)=>{const[x,y]=f(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=c;g.lineWidth=w;g.stroke()};
+    PP.forEach(q=>ln(q.p,'#140e0c',32));PP.forEach(q=>ln(q.p,q.c,18));
+    if(!o.hide)[[B,'#ff5b4d'],[A,'#58c98a']].forEach(([p,c])=>{const[x,y]=f(p);g.beginPath();g.arc(x,y,22,0,7);g.fillStyle=c;g.fill();g.lineWidth=8;g.strokeStyle='#fff';g.stroke()});
+    const hi=Math.max(...rt.el),hp=along(rt.pts,cumKm(rt.pts),full*rt.el.indexOf(hi)/(rt.el.length-1));
+    if(vis(hp)){const[x,y]=f(hp);g.beginPath();g.arc(x,y,11,0,7);g.fillStyle='#fff';g.fill();g.font=F(700,40);g.textAlign='center';g.lineWidth=10;g.strokeStyle='#140e0c';const t='▲ '+Math.round(hi)+' m',X=clamp(x,120,W-120),Yt=y-34<top+44?y+62:y-34;g.strokeText(t,X,Yt);g.fillStyle='#fff';g.fillText(t,X,Yt)}
+    if(o.map&&res.tiles){g.font=F(500,34);const w=g.measureText('© OpenStreetMap').width+32;g.fillStyle='#140e0ccc';g.fillRect(W-w,bot-52,w,52);tx('© OpenStreetMap',W-16,bot-15,F(500,34),'#f4ebe3','right')}
+  }else tx('Laluan disorok',W/2,(top+bot)/2,F(600,44),'#ad998a','center');
+  g.restore();const P=60,CW=W-P*2;
+  tx(fit(a.name,CW,F(800,o.story?68:58)),P,o.story?130:92,F(800,o.story?68:58),'#f4ebe3');
+  tx('Larian virtual · '+new Date(a.at).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}),P,o.story?196:150,F(500,40),'#ad998a');
+  let y=bot+(o.story?196:140);const bs=o.story?184:132,d=a.dist.toFixed(2);tx(d,P,y,F(800,bs),'#f4ebe3');const dw=g.measureText(d).width;tx('km',P+dw+20,y,F(700,64),'#ff8a2b');
+  const K=[['Masa',fmtT(a.dur)],['Naik',a.elev+' m'],['Purata',a.avgSpd.toFixed(1)+' km/j']];if(o.kcal)K.push(['Kalori',String(a.kcal)]);y+=o.story?110:78;const cw=CW/K.length;
+  K.forEach(([l,v],i)=>{tx(l,P+i*cw,y,F(500,40),'#ad998a');tx(fit(v,cw-14,F(700,52)),P+i*cw,y+62,F(700,52),'#f4ebe3')});
+  const pb=H-(o.story?150:92),ph=pb-(y+(o.story?110:92)),e=rt.el,lo=Math.min(...e),hi2=Math.max(...e,lo+30),N=e.length-1,Y=v=>pb-8-(v-lo)/(hi2-lo)*(ph-8),at=t=>{const x=clamp(t,0,1)*N,i=Math.min(N-1,Math.floor(x));return e[i]+(e[i+1]-e[i])*(x-i)};let c=0;
+  for(const[k,v]of rt.segs){const s=c/rt.km,u=Math.min(1,(c+k)/rt.km);c+=k;g.beginPath();g.moveTo(P+s*CW,pb);g.lineTo(P+s*CW,Y(at(s)));for(let i=Math.ceil(s*N+1e-6);i<u*N;i++)g.lineTo(P+i/N*CW,Y(e[i]));g.lineTo(P+u*CW+.6,Y(at(u)));g.lineTo(P+u*CW+.6,pb);g.closePath();g.fillStyle=COL(v);g.fill()}
+  if((rt.f??1)<1){g.fillStyle='#1c1411b3';g.fillRect(P+rt.f*CW,pb-ph,CW*(1-rt.f)+2,ph+1)}
+  const fy=H-(o.story?72:34);tx('Treadmill Horizon 7.0AT',P,fy,F(500,38),'#ad998a');tx('Program Treadmill',W-P,fy,F(800,38),'#ff8a2b','right');return res}
+async function share(a){const o=Object.assign({story:true,map:true,hide:true,kcal:true},LS.get('tm.shareMap',{}));o.hide=true;let file=null,id=0,url='';
+  const p=ask('Kongsi peta',`<div class="shp"><div class="shv"><img id="shI" alt="Gambar kongsi"><span id="shW">Membuat gambar…</span></div>
+    <div class="seg2" data-o="story"><button data-v="1">Story</button><button data-v="0">Post</button></div>
+    <div class="seg2" data-o="map"><button data-v="1">Peta</button><button data-v="0">Laluan sahaja</button></div>
+    <label class="fr"><span class="fl">Sorok mula dan tamat<small>bahagian dalam 200 m dari titik mula dan tamat</small></span><span class="sw"><input type="checkbox" id="shH"><i></i></span></label>
+    <label class="fr"><span class="fl">Tunjuk kalori</span><span class="sw"><input type="checkbox" id="shK"><i></i></span></label><p class="mut small" id="shN" aria-live="polite"></p></div>`,'Kongsi gambar','Tutup');
+  const b=$('#mOk'),im=$('#shI'),w=$('#shW'),nt=$('#shN');$('#shH').checked=o.hide;$('#shK').checked=o.kcal;
+  const draw=async()=>{const n=++id;file=null;b.disabled=true;w.hidden=false;w.textContent='Membuat gambar…';im.style.opacity=.35;$$('.shp .seg2').forEach(s=>$$('button',s).forEach(q=>q.classList.toggle('act',+q.dataset.v===+o[s.dataset.o])));
+    try{const r=await card(a,o),bl=await new Promise(k=>r.cv.toBlob(k,'image/jpeg',.92));if(n!==id||!im.isConnected)return;if(!bl)throw new Error('gambar kosong');
+      const d=new Date(a.at),z=v=>String(v).padStart(2,'0');file=new File([bl],`treadmill-peta-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.jpg`,{type:'image/jpeg'});
+      if(url)URL.revokeObjectURL(url);im.src=url=URL.createObjectURL(file);im.style.opacity=1;w.hidden=true;b.disabled=false;
+      nt.textContent=!o.hide?'⚠ Titik mula dan tamat akan kelihatan kepada orang lain.':o.map&&!r.tiles?'Peta tidak dapat dimuat. Gambar guna laluan sahaja.':r.hid>.6?'Laluan ini pendek, jadi kebanyakannya disorok.':''}
+    catch(e){if(n===id)w.textContent='Gagal membuat gambar: '+(e.message||e)}};
+  $$('.shp .seg2').forEach(s=>s.onclick=e=>{const q=e.target.closest('button');if(!q)return;o[s.dataset.o]=!!+q.dataset.v;draw()});
+  $('#shH').onchange=e=>{o.hide=e.target.checked;draw()};$('#shK').onchange=e=>{o.kcal=e.target.checked;draw()};draw();
+  const ok=await p;id++;b.disabled=false;if(url)setTimeout(()=>URL.revokeObjectURL(url),4000);LS.set('tm.shareMap',{story:o.story,map:o.map,kcal:o.kcal});if(!ok||!file)return;
+  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'Larian virtual'});
+    else{const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;document.body.appendChild(l);l.click();l.remove();toast('Gambar dimuat turun','ok')}}
+  catch(e){if(e.name!=='AbortError')toast('Gagal kongsi: '+(e.message||e),'warn')}}
 function stop(){if(LM)LM.destroy();LM=LR=null;const w=$('#rtW');if(w)w.innerHTML=''}
-return{open,live,tick:tickLive,stop,analyse,addPt,go,get _(){return{wp,legs,cur,RS,MP,LM,q,busy}}};
+return{open,live,record,share,card,pieces,thin:(p,n)=>rnd(thin(p,n)),tick:tickLive,stop,analyse,addPt,go,get _(){return{wp,legs,cur,RS,MP,LM,q,busy}}};
 })();
