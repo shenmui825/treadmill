@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: VC=${{ github.run_number }} bash build.sh
+        env: {KS_B64: "${{ secrets.WIDGET_KS_B64 }}", KS_PASS: "${{ secrets.WIDGET_KS_PASS }}"}
       - uses: actions/upload-artifact@v4
         with: {name: apk, path: out/widget-treadmill.apk}
       - name: Emulator

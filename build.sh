@@ -10,7 +10,14 @@ javac --release 11 -Xlint:-options -classpath "$PF/android.jar" -d out/cls $(fin
 "$BT/d8" --release --min-api 26 --lib "$PF/android.jar" --output out $(find out/cls -name '*.class')
 (cd out && zip -q u.apk classes.dex)
 "$BT/zipalign" -f -p 4 out/u.apk out/a.apk
-[ -f out/debug.ks ] || keytool -genkeypair -keystore out/debug.ks -storepass android -keypass android -alias d -keyalg RSA -validity 10000 -dname "CN=Treadmill Widget Ujian"
-"$BT/apksigner" sign --ks out/debug.ks --ks-pass pass:android --out out/widget-treadmill.apk out/a.apk
+# Kunci tetap dari GitHub Secrets supaya APK baru boleh dipasang di atas yang lama. Disimpan di luar out/ (tidak dimuat naik).
+if [ -n "${KS_B64:-}" ]; then
+  KS=$(mktemp); trap 'rm -f "$KS"' EXIT; printf %s "$KS_B64" | base64 -d > "$KS"
+  "$BT/apksigner" sign --ks "$KS" --ks-type PKCS12 --ks-key-alias widget --ks-pass env:KS_PASS --out out/widget-treadmill.apk out/a.apk
+elif [ -n "${CI:-}" ]; then echo "Rahsia WIDGET_KS_B64 tiada"; exit 1
+else
+  keytool -genkeypair -keystore out/debug.ks -storepass android -keypass android -alias d -keyalg RSA -validity 10000 -dname "CN=Treadmill Widget Ujian"
+  "$BT/apksigner" sign --ks out/debug.ks --ks-pass pass:android --out out/widget-treadmill.apk out/a.apk
+fi
 "$BT/apksigner" verify --print-certs out/widget-treadmill.apk
 "$BT/aapt2" dump badging out/widget-treadmill.apk | head -8
