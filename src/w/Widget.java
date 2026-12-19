@@ -20,25 +20,27 @@ public class Widget extends AppWidgetProvider {
   static final String APP = "https://shenmui825.github.io/treadmill/";
   static SharedPreferences prefs(Context c) { return c.getSharedPreferences("data", Context.MODE_PRIVATE); }
 
-  @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { for (int id : ids) m.updateAppWidget(id, views(c, tinggi(m, id))); }
-  @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) { m.updateAppWidget(id, views(c, tinggi(m, id))); }
+  @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { for (int id : ids) m.updateAppWidget(id, views(c, saiz(m, id, AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), saiz(m, id, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT))); }
+  @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) { m.updateAppWidget(id, views(c, saiz(m, id, AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), saiz(m, id, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT))); }
   static void refresh(Context c) {
     AppWidgetManager m = AppWidgetManager.getInstance(c);
-    for (int id : m.getAppWidgetIds(new ComponentName(c, Widget.class))) m.updateAppWidget(id, views(c, tinggi(m, id)));
+    for (int id : m.getAppWidgetIds(new ComponentName(c, Widget.class))) m.updateAppWidget(id, views(c, saiz(m, id, AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), saiz(m, id, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)));
   }
-  /** Tinggi widget dalam dp (potret); 0 = tidak diketahui. */
-  static int tinggi(AppWidgetManager m, int id) { return m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0); }
+  /** Saiz widget dalam dp (potret: lebar minimum, tinggi maksimum); 0 = tidak diketahui. */
+  static int saiz(AppWidgetManager m, int id, String k) { return m.getAppWidgetOptions(id).getInt(k, 0); }
 
   static final int[] HARI = {R.id.h0, R.id.h1, R.id.h2, R.id.h3, R.id.h4, R.id.h5, R.id.h6};
 
-  static RemoteViews views(Context c, int h) {
+  static RemoteViews views(Context c, int w, int h) {
+    if (w <= 0) w = 340; if (h <= 0) h = 236;
+    boolean hari = h >= 200, tajuk = h >= 160, kemas = h < 150;
     SharedPreferences d = prefs(c);
     boolean ada = d.contains("w"), ini = d.getLong("w", 0) >= weekStart(); // minggu baru: kiraan bermula semula dari 0
     int m = ini ? d.getInt("m", 0) : 0, n = ini ? d.getInt("n", 0) : 0, gm = d.getInt("gm", 150), gs = d.getInt("gs", 3);
     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
     // widget pendek: sembunyikan titik hari dahulu, kemudian tajuk
-    v.setViewVisibility(R.id.hari, h > 0 && h < 200 ? View.GONE : View.VISIBLE);
-    v.setViewVisibility(R.id.tajuk, h > 0 && h < 160 ? View.GONE : View.VISIBLE);
+    v.setViewVisibility(R.id.hari, hari ? View.VISIBLE : View.GONE);
+    v.setViewVisibility(R.id.tajuk, tajuk ? View.VISIBLE : View.GONE);
     int hariIni = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7, lagi = 7 - hariIni;
     String baki = m < gm ? "Lagi " + (gm - m) + " min" : n < gs ? "Lagi " + (gs - n) + " sesi" : null;
     v.setTextViewText(R.id.baki, !ada ? "Belum ada data" : baki == null ? "Matlamat tercapai ✓" : baki + " · " + (lagi == 1 ? "hari akhir" : lagi + " hari"));
@@ -47,6 +49,7 @@ public class Widget extends AppWidgetProvider {
     v.setImageViewBitmap(R.id.rings, rings((float) m / gm, (float) n / gs));
     v.setContentDescription(R.id.rings, m + " daripada " + gm + " minit, " + n + " daripada " + gs + " sesi minggu ini");
     v.setTextViewText(R.id.min, kecil("" + m, " min"));
+    v.setViewVisibility(R.id.sesi, kemas ? View.GONE : View.VISIBLE); // gelang hijau masih menunjukkan sesi
     v.setTextViewText(R.id.sesi, kecil("" + n, "/" + gs + " sesi"));
 
     float[] b = berat(d.getString("b", ""));
@@ -54,10 +57,10 @@ public class Widget extends AppWidgetProvider {
     if (b.length > 0) {
       float k = b[b.length - 1]; int z = b.length > 1 ? Math.round((k - b[b.length - 2]) * 10) : 0;
       v.setTextViewText(R.id.berat, kecil(String.format(Locale.US, "%.1f", k), " kg" + (z == 0 ? "" : String.format(Locale.US, " %s%.1f", z > 0 ? "▲" : "▼", Math.abs(z) / 10f))));
-      v.setViewVisibility(R.id.last, b.length > 1 ? View.GONE : View.VISIBLE);
-      v.setViewVisibility(R.id.graf, b.length > 1 ? View.VISIBLE : View.GONE);
-      if (b.length > 1) v.setImageViewBitmap(R.id.graf, graf(b));
-    } else v.setTextViewText(R.id.berat, p.isEmpty() ? "Treadmill" : p);
+      v.setViewVisibility(R.id.last, kemas || b.length > 1 ? View.GONE : View.VISIBLE);
+      v.setViewVisibility(R.id.graf, !kemas && b.length > 1 ? View.VISIBLE : View.GONE);
+      if (!kemas && b.length > 1) v.setImageViewBitmap(R.id.graf, graf(b, (w - 38) / 2 - 16, h - 24 - 54 - 16 - 27 - (tajuk ? 28 : 0) - (hari ? 32 : 0)));
+    } else { v.setTextViewText(R.id.berat, p.isEmpty() ? "Treadmill" : p); v.setViewVisibility(R.id.graf, View.GONE); v.setViewVisibility(R.id.last, kemas ? View.GONE : View.VISIBLE); }
     v.setTextViewTextSize(R.id.berat, TypedValue.COMPLEX_UNIT_DIP, b.length > 0 ? 19 : 15);
     v.setTextViewText(R.id.last, l);
 
@@ -125,16 +128,18 @@ public class Widget extends AppWidgetProvider {
     p.setColor(alas); g.drawOval(r, p);
     if (f > 0) { p.setColor(col); g.drawArc(r, -90, Math.min(1, f) * 360, false, p); }
   }
-  static Bitmap graf(float[] b) {
-    int W = 480, H = 150; float lo = b[0], hi = b[0]; for (float x : b) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  /** Dilukis pada saiz sebenar (3 px = 1 dp) supaya garisan tidak herot. */
+  static Bitmap graf(float[] b, int w, int h) {
+    int W = Math.max(40, w) * 3, H = Math.max(20, h) * 3; float lo = b[0], hi = b[0]; for (float x : b) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
     float sp = hi - lo; Bitmap q = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); Canvas g = new Canvas(q); Path t = new Path(); float px = 0, py = 0;
     for (int i = 0; i < b.length; i++) {
-      float x = 14 + (float) i / (b.length - 1) * (W - 28), y = sp < .05f ? H / 2f : H - 18 - (b[i] - lo) / sp * (H - 36), m = (px + x) / 2;
+      float x = 15 + (float) i / (b.length - 1) * (W - 30), y = sp < .05f ? H / 2f : H - 18 - (b[i] - lo) / sp * (H - 33), m = (px + x) / 2;
       if (i == 0) t.moveTo(x, y); else t.cubicTo(m, py, m, y, x, y);
       px = x; py = y;
     }
-    Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setColor(0xFF5CB8FF); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(9); p.setStrokeCap(Paint.Cap.ROUND); g.drawPath(t, p);
-    p.setStyle(Paint.Style.FILL); g.drawCircle(px, py, 13, p);
+    Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); Path k = new Path(t); k.lineTo(px, H); k.lineTo(15, H); k.close(); p.setColor(0x245CB8FF); g.drawPath(k, p);
+    p.setColor(0xFF5CB8FF); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(7.5f); p.setStrokeCap(Paint.Cap.ROUND); g.drawPath(t, p);
+    p.setStyle(Paint.Style.FILL); g.drawCircle(px, py, 12, p);
     return q;
   }
 }

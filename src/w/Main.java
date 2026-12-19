@@ -28,5 +28,5 @@ public class Main extends Activity {
     o.setOnClickListener(v -> { try { startActivity(Widget.appIntent(this, "#app")); } catch (ActivityNotFoundException e) { Toast.makeText(this, "Tiada pelayar", Toast.LENGTH_LONG).show(); } });
     setContentView(l);
   }
-  @Override protected void onResume() { super.onResume(); box.removeAllViews(); box.addView(Widget.views(this, h).apply(this, box)); Widget.refresh(this); }
+  @Override protected void onResume() { super.onResume(); box.removeAllViews(); box.addView(Widget.views(this, getResources().getConfiguration().screenWidthDp - 36, h).apply(this, box)); Widget.refresh(this); }
 }
