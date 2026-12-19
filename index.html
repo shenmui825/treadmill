@@ -573,7 +573,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
   </div>
   <div class="card">
     <h2>Versi app</h2>
-    <p class="mut small">Versi semasa: <b id="verNow"></b> · <span id="verState">belum disemak</span></p>
+    <p class="mut small">Versi semasa: <b id="verNow"></b> · <span id="verState">belum disemak</span><br>Created by <b>Poji</b></p>
     <div class="btns"><button id="verCheck" class="btn">Semak versi baru</button><button id="verUpd" class="btn acc" hidden>Kemas kini sekarang</button></div>
   </div>
   <p class="mut small" style="text-align:center">Web Bluetooth memerlukan Chrome (Android) dan halaman https.</p>
@@ -596,7 +596,7 @@ pre{background:var(--bg2);border-radius:10px;padding:10px;font-size:11.5px;white
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-4'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-5'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
