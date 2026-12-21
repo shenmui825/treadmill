@@ -1,8 +1,8 @@
 // Service worker: app boleh dibuka tanpa internet.
 // Halaman (index.html) guna rangkaian dahulu supaya versi baru sentiasa dimuat bila online;
 // fail lain (ikon, manifest, klip suara) guna cache dahulu.
-const CACHE = 'treadmill-v5';
-const SHELL = ['./', 'index.html', 'laluan.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-v3-192.png', 'icon-maskable-v3-512.png'];
+const CACHE = 'treadmill-v6';
+const SHELL = ['./', 'index.html', 'laluan.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-v4-192.png', 'icon-v4-512.png'];
 // suara ElevenLabs (satu fail per suara, semua token di dalamnya): dimuat awal supaya suara berfungsi tanpa internet
 const VOICE = ['audio/lelaki.mp3'];
 
