@@ -58,6 +58,21 @@ h3{font-size:14px;margin:18px 0 8px;color:var(--acc2)}
 .sq input:focus{outline:2px solid var(--acc);outline-offset:-1px}.sq>i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-style:normal;pointer-events:none}
 .sq button{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:20px}.sq input::-webkit-search-cancel-button{display:none}
 .qhide{display:none!important}
+/* Tetapan: senarai kategori -> halaman. data-m = home | page | srch; skrin lebar tunjuk kedua-duanya */
+.srow{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;padding:8px 14px;background:none;border:0;border-top:1px solid var(--line);color:var(--tx);font:inherit;font-size:15.5px;text-align:left}
+.slist .card{padding:0;overflow:hidden}.slist .srow:first-child{border-top:0}.srow span{flex:1;min-width:0}.srow small{display:block;color:var(--mut);font-size:12.5px}.srow small b{color:var(--ok);font-weight:400}.srow small .dnft{color:var(--bad)}
+.srow svg,.shead svg,.dt summary svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.srow svg:last-child,.dt summary svg{width:18px;stroke:var(--mut)}
+.srow:focus-visible,.shead button:focus-visible,.dt summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.shead{display:none;position:sticky;top:var(--hh,58px);z-index:15;background:var(--bg);margin:-12px -12px 6px;padding:4px 6px}.shead button{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 12px 0 6px;background:none;border:0;color:var(--tx);font:inherit;font-size:18px;font-weight:700}
+.spage>h3{font-size:13.5px;color:var(--acc2);margin:16px 4px 7px}.spage>h2+h3{margin-top:0}.spage>.card{padding:4px 14px}.spage>.card>h3{margin-top:10px}.spage>#diag{padding:14px}.spage>.btns{margin:0 0 12px}.btns.two .btn{flex:1 1 40%}.spage .fr input[type=text],.spage .fr select{min-height:44px}
+.dt{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:0 14px}.dt summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;justify-content:space-between}.dt summary::-webkit-details-marker{display:none}.dt[open] summary svg{transform:rotate(90deg)}.dt[open]{padding-bottom:12px}
+#v-set[data-m=home] .spages,#v-set[data-m=page] .slist,#v-set[data-m=page] .sq,#v-set[data-m=srch] .slist{display:none}
+#v-set:not([data-m=srch]) .spage:not(.cur){display:none}#v-set[data-m=page] .shead{display:block}#v-set[data-m=page] .spage>h2{display:none}#v-set[data-m=srch] .spage>h2{font-size:14px;color:var(--acc2);margin:14px 4px 7px}
+@media (min-width:640px){body.setw main{max-width:1000px}
+  #v-set[data-m=home] .spages{display:block}#v-set[data-m=page] .slist{display:block}#v-set[data-m=page] .sq{display:block}#v-set[data-m=page] .shead{display:none}#v-set[data-m=page] .spage>h2{display:block}
+  #v-set:not([data-m=srch]) .sgrid{display:grid;grid-template-columns:minmax(250px,2fr) minmax(0,3fr);gap:14px;align-items:start}
+  .slist{position:sticky;top:calc(var(--hh,58px) + 66px);max-height:calc(100dvh - var(--hh,58px) - 140px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.srow[aria-current]{background:#46301f}.srow{min-height:52px}}
+@media (min-width:640px) and (max-height:540px){.slist{scrollbar-width:none;max-height:calc(100dvh - var(--hh,58px) - 126px);border-radius:14px}.slist::-webkit-scrollbar{display:none}.srow{min-height:44px;padding:4px 12px;font-size:14.5px}.srow small{display:none}.slist .card{margin-bottom:6px}#v-set .sq{margin-bottom:8px}#v-set .sq input{min-height:44px;padding-top:8px;padding-bottom:8px}#v-set .sq button{height:40px}.spage>h2{margin-bottom:6px}}
 .note{border-radius:10px;padding:9px 11px;font-size:13px;margin:8px 0;background:var(--card2);border:1px solid var(--line)}
 .note.bad{border-color:#7a2f27;color:#ffb3ab}
 .note.warn{border-color:#7a5a1f;color:#ffd98a}
@@ -500,58 +515,144 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 </section>
 
 <!-- ================= TETAPAN ================= -->
-<section id="v-set" hidden>
+<section id="v-set" data-m="home" hidden>
   <div class="sq"><i aria-hidden="true">🔍</i><input type="search" id="setQ" placeholder="Cari tetapan, contoh: suara, berat" aria-label="Cari tetapan" autocomplete="off" enterkeyhint="search"><button type="button" id="setQx" aria-label="Kosongkan carian" hidden>✕</button></div>
+  <div class="shead"><button type="button" id="setBack" aria-label="Kembali ke senarai tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="setT"></span></button></div>
   <p class="mut" id="setNone" hidden style="text-align:center;margin:24px 8px"></p>
-  <div class="card conn">
-    <h2>Bluetooth</h2>
+  <div class="sgrid">
+    <div class="slist" id="setList">
+     <div class="card">
+      <button type="button" class="srow" data-go="sambung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg><span>Sambungan<small id="sub-sambung"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="srow" data-go="badan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg><span>Profil badan<small id="sub-badan"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="srow" data-go="hr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></svg><span>Heart rate<small id="sub-hr"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="srow" data-go="lari"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h16l2-4M6 20L9 5h5M9 9h6"/></svg><span>Larian dan treadmill<small id="sub-lari"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="srow" data-go="bunyi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg><span>Bunyi dan suara<small id="sub-bunyi"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+     </div>
+     <div class="card">
+      <button type="button" class="srow" data-go="data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10-1 4.500 4.500 0 0 1 0 9z"/></svg><span>Sandaran dan data<small id="sub-data"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="srow" data-go="papar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span>Paparan dan widget<small id="sub-papar"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+     </div>
+     <div class="card">
+      <button type="button" class="srow" data-go="diag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-2.500 2.500-3-3z"/></svg><span>Diagnostik treadmill<small id="sub-diag"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="srow" data-go="app"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg><span>Tentang app<small id="sub-app"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+     </div>
+    </div>
+   <div class="spages">
+    <div class="spage" data-p="sambung"><h2>Sambungan</h2>
     <div id="btWarn" class="note bad" hidden></div>
-    <div id="btOff" class="note bad" hidden><b>Bluetooth telefon tertutup.</b> Leret ke bawah dari atas skrin dan tekan ikon <b>Bluetooth</b> untuk menghidupkannya. Butang akan kembali ke “Sambung” sendiri.</div>
-    <div class="line"><i class="dotc" id="sTMd"></i><div><b>Treadmill (FTMS)</b><div class="mut small" id="sTM">Tidak bersambung</div></div></div>
-    <div class="btns"><button id="tmCon" class="btn acc">Sambung treadmill</button><button id="tmConAll" class="btn">Semua peranti</button><button id="tmOff" class="btn ghost">Putus</button></div>
-    <div class="line" style="margin-top:8px"><i class="dotc" id="sHRd"></i><div><b>Monitor heart rate</b><div class="mut small" id="sHR">Tidak bersambung</div></div></div>
-    <div class="btns"><button id="hrCon" class="btn acc">Sambung monitor heart rate</button><button id="hrOff" class="btn ghost">Putus</button></div>
-    <p class="mut small">Jika treadmill tak muncul, tekan <b>Semua peranti</b>. Tutup app lain (Zwift, Kinomap, app Johnson) yang mungkin sedang bersambung, dan hidupkan Bluetooth serta Lokasi/Peranti berdekatan pada telefon.</p>
-    <label class="fr"><span class="fl">Sambung sendiri<small>Treadmill, monitor heart rate dan penimbang disambung sendiri bila Bluetooth hidup dan peranti dihidupkan</small></span><span class="sw"><input type="checkbox" data-set="autoBT"><i></i></span></label>
-    <div class="note" id="acInfo" hidden></div>
-  </div>
-
-  <div class="card">
-    <h2>Larian</h2>
-    <div class="fr"><label>Nama<small>Dipaparkan pada ringkasan aktiviti</small></label><input type="text" data-set="uname" maxlength="40"></div>
-    <div class="fr"><label>Umur<small>Heart rate maks (Tanaka) = 208 − 0.7 × umur</small></label><input type="text" inputmode="numeric" data-set="age" data-num min="10" max="100"></div>
-    <label class="fr"><span class="fl">Heart rate rehat dari timbangan<small>Ambil sendiri bacaan denyutan pertama setiap hari. Timbang semula pada hari sama tidak mengubahnya</small></span><span class="sw"><input type="checkbox" data-set="hrRestW"><i></i></span></label>
-    <div class="fr"><label>Heart rate rehat (bpm)<small id="hrRestSrc"></small></label><input type="text" inputmode="numeric" data-set="hrRest" data-num min="0" max="120"></div>
-    <div class="btns" style="margin-top:0"><button id="hrRestNow" class="btn ghost">Guna heart rate semasa sebagai heart rate rehat</button></div>
-    <div class="fr"><label>Heart rate maks sendiri (bpm)<small>Jika pernah diukur. 0 = guna formula Tanaka</small></label><input type="text" inputmode="numeric" data-set="hrMaxOwn" data-num min="0" max="230"></div>
-    <label class="fr"><span class="fl">Amaran heart rate<small>Bunyi, getar &amp; banner merah bila heart rate melepasi had</small></span><span class="sw"><input type="checkbox" data-set="hrWarn"><i></i></span></label>
-    <div class="fr"><label>Had amaran<small>Peratus daripada heart rate maksimum</small></label><select data-set="hrPct" data-num>
+    <div id="btOff" class="note bad" hidden><b>Bluetooth telefon tertutup.</b> Leret ke bawah dari atas skrin dan tekan ikon <b>Bluetooth</b> untuk menghidupkannya, kemudian kembali ke app ini.</div>
+    <div class="card conn">
+      <div class="line"><i class="dotc" id="sTMd"></i><div><b>Treadmill</b><div class="mut small" id="sTM">Tidak bersambung</div></div><button id="tmCon" class="btn acc">Sambung</button><button id="tmOff" class="btn ghost" hidden>Putus</button></div>
+      <div class="line"><i class="dotc" id="sHRd"></i><div><b>Monitor heart rate</b><div class="mut small" id="sHR">Tidak bersambung</div></div><button id="hrCon" class="btn acc">Sambung</button><button id="hrOff" class="btn ghost" hidden>Putus</button></div>
+      <div class="line"><i class="dotc"></i><div><b>Penimbang</b><div class="mut small" id="sSC"></div></div><button id="scGo" class="btn">Timbang</button></div>
+    </div>
+    <div class="card">
+      <label class="fr"><span class="fl">Sambung sendiri<small>Treadmill, monitor heart rate dan penimbang disambung sendiri bila Bluetooth hidup dan peranti dihidupkan</small></span><span class="sw"><input type="checkbox" data-set="autoBT"><i></i></span></label>
+    </div>
+    <details class="dt" id="acBox"><summary>Status sambung sendiri<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+      <div class="note" id="acInfo" hidden></div>
+    </details>
+    <details class="dt"><summary>Treadmill tak muncul?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+      <p class="mut small">Jika treadmill tak muncul, tekan <b>Semua peranti</b> di bawah. Tutup app lain (Zwift, Kinomap, app Johnson) yang mungkin sedang bersambung, dan hidupkan Bluetooth serta Lokasi/Peranti berdekatan pada telefon.</p>
+      <div class="btns"><button id="tmConAll" class="btn">Semua peranti</button></div>
+      <p class="mut small">Web Bluetooth memerlukan Chrome (Android) dan halaman https.</p>
+    </details>
+    </div>
+    <div class="spage" data-p="badan"><h2>Profil badan</h2>
+    <div class="card">
+      <div class="fr"><label>Nama<small>Dipaparkan pada ringkasan aktiviti</small></label><input type="text" data-set="uname" maxlength="40"></div>
+      <div class="fr"><label>Umur<small>Heart rate maks (Tanaka) = 208 − 0.7 × umur</small></label><input type="text" inputmode="numeric" data-set="age" data-num min="10" max="100"></div>
+      <div class="fr"><label>Jantina<small>Untuk kalori berasaskan heart rate</small></label><select data-set="sex"><option value="m">Lelaki</option><option value="f">Perempuan</option></select></div>
+      <div class="fr"><label>Berat badan (kg)<small>Untuk anggaran kalori</small></label><input type="text" inputmode="decimal" data-set="weight" data-num min="30" max="250"></div>
+      <div class="fr"><label>Tinggi badan (cm)<small>Untuk BMI dalam tab Timbang</small></label><input type="text" inputmode="decimal" data-set="height" data-num min="0" max="230"></div>
+    </div>
+    </div>
+    <div class="spage" data-p="hr"><h2>Heart rate</h2>
+    <h3>Amaran</h3>
+    <div class="card">
+      <label class="fr"><span class="fl">Amaran heart rate<small>Bunyi, getar &amp; banner merah bila heart rate melepasi had</small></span><span class="sw"><input type="checkbox" data-set="hrWarn"><i></i></span></label>
+      <div class="fr"><label>Had amaran<small>Peratus daripada heart rate maksimum</small></label><select data-set="hrPct" data-num>
       <option value="70">70% (ringan)</option><option value="75">75%</option><option value="80">80% (sederhana)</option><option value="85">85% (lasak)</option><option value="90">90% (sangat lasak)</option></select></div>
-    <div class="fr"><label>Kawalan ikut heart rate<small>App laras speed sendiri supaya heart rate kekal dalam zon (perlu monitor heart rate)</small></label><select data-set="hrCtl"><option value="off">Tutup</option><option value="z2">Zon 2 · Bakar lemak</option><option value="z3">Zon 3 · Aerobik</option><option value="z4">Zon 4 · Anaerobik</option></select></div>
+    </div>
+    <h3>Heart rate rehat dan maks</h3>
+    <div class="card">
+      <label class="fr"><span class="fl">Heart rate rehat dari timbangan<small>Ambil sendiri bacaan denyutan pertama setiap hari. Timbang semula pada hari sama tidak mengubahnya</small></span><span class="sw"><input type="checkbox" data-set="hrRestW"><i></i></span></label>
+      <div class="fr"><label>Heart rate rehat (bpm)<small id="hrRestSrc"></small></label><input type="text" inputmode="numeric" data-set="hrRest" data-num min="0" max="120"></div>
+      <div class="fr"><label>Heart rate maks sendiri (bpm)<small>Jika pernah diukur. 0 = guna formula Tanaka</small></label><input type="text" inputmode="numeric" data-set="hrMaxOwn" data-num min="0" max="230"></div>
+    </div>
+    <div class="btns"><button id="hrRestNow" class="btn">Guna heart rate semasa sebagai heart rate rehat</button></div>
     <div class="note" id="hrInfo"></div>
-    <div class="fr"><label>Berat badan (kg)<small>Untuk anggaran kalori</small></label><input type="text" inputmode="decimal" data-set="weight" data-num min="30" max="250"></div>
-    <div class="fr"><label>Tinggi badan (cm)<small>Untuk BMI dalam tab Timbang</small></label><input type="text" inputmode="decimal" data-set="height" data-num min="0" max="230"></div>
-    <div class="fr"><label>Jantina<small>Untuk kalori berasaskan heart rate</small></label><select data-set="sex"><option value="m">Lelaki</option><option value="f">Perempuan</option></select></div>
-    <div class="fr"><label>Mod kawalan<small>Auto: kawal treadmill jika ia benarkan, jika tidak jatuh balik ke panduan</small></label>
+    <h3>Kawalan speed</h3>
+    <div class="card">
+      <div class="fr"><label>Kawalan ikut heart rate<small>App laras speed sendiri supaya heart rate kekal dalam zon (perlu monitor heart rate)</small></label><select data-set="hrCtl"><option value="off">Tutup</option><option value="z2">Zon 2 · Bakar lemak</option><option value="z3">Zon 3 · Aerobik</option><option value="z4">Zon 4 · Anaerobik</option></select></div>
+    </div>
+    </div>
+    <div class="spage" data-p="lari"><h2>Larian dan treadmill</h2>
+    <div class="card">
+      <div class="fr"><label>Mod kawalan<small>Auto: kawal treadmill jika ia benarkan, jika tidak jatuh balik ke panduan</small></label>
       <select data-set="mode"><option value="auto">Auto</option><option value="guide">Panduan sahaja</option></select></div>
-    <div class="fr"><label>Langkah laras speed</label><select data-set="spdStep" data-num><option value="0.1">0.1 km/j</option><option value="0.2">0.2 km/j</option><option value="0.5">0.5 km/j</option><option value="1">1.0 km/j</option></select></div>
-    <div class="fr"><label>Langkah laras incline</label><select data-set="incStep" data-num><option value="0.5">0.5 %</option><option value="1">1 %</option></select></div>
-    <div class="fr"><label>Speed maksimum (km/j)<small>Horizon 7.0AT: 0.8–19</small></label><input type="text" inputmode="decimal" data-set="maxSpeed" data-num min="3" max="25"></div>
-    <div class="fr"><label>Incline maksimum (%)<small>Horizon 7.0AT: 0–15</small></label><input type="text" inputmode="decimal" data-set="maxIncline" data-num min="1" max="30"></div>
-    <label class="fr"><span class="fl">Bunyi</span><span class="sw"><input type="checkbox" data-set="sound"><i></i></span></label>
-    <label class="fr"><span class="fl">Getaran</span><span class="sw"><input type="checkbox" data-set="vibrate"><i></i></span></label>
-    <label class="fr"><span class="fl">Segerak dengan treadmill<small>Bila treadmill disambung: tiada kiraan detik app, pemasa bermula bila tali treadmill mula bergerak. Tanpa treadmill: kiraan detik 3 saat.</small></span><span class="sw"><input type="checkbox" data-set="syncBelt"><i></i></span></label>
-    <label class="fr"><span class="fl">Kiraan detik 3‑2‑1<small>Bip sebelum tukar segmen</small></span><span class="sw"><input type="checkbox" data-set="countdown"><i></i></span></label>
-    <label class="fr"><span class="fl">Suara<small>Umum segmen seterusnya sebelum ia bermula, “sepuluh saat lagi”, kemudian kira tiga, dua, satu</small></span><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></label>
-    <div class="fr"><label>Jenis suara<small>Suara telefon perlu suara Melayu dalam telefon; ia juga sandaran jika klip gagal dimuat</small></label><select data-set="voiceSrc"><option value="m">Shahrul</option><option value="tts">Suara telefon</option></select></div>
+      <label class="fr"><span class="fl">Segerak dengan treadmill<small>Bila treadmill disambung: tiada kiraan detik app, pemasa bermula bila tali treadmill mula bergerak. Tanpa treadmill: kiraan detik 3 saat.</small></span><span class="sw"><input type="checkbox" data-set="syncBelt"><i></i></span></label>
+    </div>
+    <h3>Langkah laras</h3>
+    <div class="card">
+      <div class="fr"><label>Langkah laras speed</label><select data-set="spdStep" data-num><option value="0.1">0.1 km/j</option><option value="0.2">0.2 km/j</option><option value="0.5">0.5 km/j</option><option value="1">1.0 km/j</option></select></div>
+      <div class="fr"><label>Langkah laras incline</label><select data-set="incStep" data-num><option value="0.5">0.5 %</option><option value="1">1 %</option></select></div>
+    </div>
+    <h3>Had maksimum</h3>
+    <div class="card">
+      <div class="fr"><label>Speed maksimum (km/j)<small>Horizon 7.0AT: 0.8–19</small></label><input type="text" inputmode="decimal" data-set="maxSpeed" data-num min="3" max="25"></div>
+      <div class="fr"><label>Incline maksimum (%)<small>Horizon 7.0AT: 0–15</small></label><input type="text" inputmode="decimal" data-set="maxIncline" data-num min="1" max="30"></div>
+    </div>
+    </div>
+    <div class="spage" data-p="bunyi"><h2>Bunyi dan suara</h2>
+    <div class="card">
+      <label class="fr"><span class="fl">Suara<small>Umum segmen seterusnya sebelum ia bermula, “sepuluh saat lagi”, kemudian kira tiga, dua, satu</small></span><span class="sw"><input type="checkbox" data-set="voice"><i></i></span></label>
+      <div class="fr"><label>Jenis suara<small>Suara telefon perlu suara Melayu dalam telefon; ia juga sandaran jika klip gagal dimuat</small></label><select data-set="voiceSrc"><option value="m">Shahrul</option><option value="tts">Suara telefon</option></select></div>
+    </div>
+    <div class="card">
+      <label class="fr"><span class="fl">Bunyi</span><span class="sw"><input type="checkbox" data-set="sound"><i></i></span></label>
+      <label class="fr"><span class="fl">Kiraan detik 3‑2‑1<small>Bip sebelum tukar segmen</small></span><span class="sw"><input type="checkbox" data-set="countdown"><i></i></span></label>
+      <label class="fr"><span class="fl">Bunyi klik butang<small>Bunyi “klik” ringkas setiap kali butang ditekan</small></span><span class="sw"><input type="checkbox" data-set="clickSnd"><i></i></span></label>
+      <label class="fr"><span class="fl">Getaran</span><span class="sw"><input type="checkbox" data-set="vibrate"><i></i></span></label>
+    </div>
+    <div class="btns"><button id="testSnd" class="btn">Uji bunyi</button><button id="testSoon" class="btn">Uji notis 10 saat</button></div>
     <p class="mut small">Suara Shahrul oleh <a href="https://elevenlabs.io" target="_blank" rel="noopener" style="color:#ff8a2b">ElevenLabs</a></p>
-    <label class="fr"><span class="fl">Bunyi klik butang<small>Bunyi “klik” ringkas setiap kali butang ditekan</small></span><span class="sw"><input type="checkbox" data-set="clickSnd"><i></i></span></label>
-    <label class="fr"><span class="fl">Putaran pantas<small>Skrin bertukar potret/landskap dengan sedikit condong sahaja (app yang dipasang)</small></span><span class="sw"><input type="checkbox" data-set="fastRot"><i></i></span></label>
-    <div class="btns"><button id="testSnd" class="btn ghost">Uji bunyi</button><button id="testSoon" class="btn ghost">Uji notis 10 saat</button></div>
+    </div>
+    <div class="spage" data-p="data"><h2>Sandaran dan data</h2>
+    <h3>Google Drive</h3>
+    <div class="note" id="gdState"></div>
+    <div class="btns"><button id="gdUp" class="btn acc">Sandar ke Drive</button><button id="gdDown" class="btn">Pulih dari Drive</button></div>
+    <div class="card">
+      <label class="fr"><span class="fl">Sandar automatik ke Drive<small>Selepas setiap aktiviti disimpan (jika log masuk Google masih aktif)</small></span><span class="sw"><input type="checkbox" data-set="gAuto"><i></i></span></label>
+    </div>
+    <details class="dt" id="gdBox"><summary>Akaun Google<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+      <div class="fr"><label>Google Client ID<small>Dari Google Cloud Console → Credentials (berakhir dengan .apps.googleusercontent.com)</small></label><input type="text" data-set="gClientId" autocomplete="off" spellcheck="false" placeholder="xxxx.apps.googleusercontent.com"></div>
+      <p class="mut small">App hanya boleh nampak fail yang ia cipta sendiri dalam folder <b>Treadmill App</b> di Drive kau. Satu fail sehari; sandaran hari yang sama dikemas kini.</p>
+      <div class="btns"><button id="gdOut" class="btn ghost" hidden>Log keluar Google</button></div>
+    </details>
+    <h3>Fail dalam telefon</h3>
+    <div class="note" id="bkInfo"></div>
+    <div class="btns two"><button id="bkExp" class="btn">Sandaran penuh</button><button id="bkImp" class="btn">Pulih sandaran</button></div>
+    <div class="btns two"><button id="expBtn" class="btn">Eksport program</button><button id="impBtn" class="btn">Import program</button></div>
+    <p class="mut small">Semua data (program, sejarah, lencana, berat, tetapan) disimpan dalam telefon ini sahaja. Buat <b>sandaran penuh</b> dan simpan fail itu di Google Drive atau e-mel, supaya data tidak hilang bila cache dibersihkan atau tukar telefon.</p>
+    <h3>Padam</h3>
+    <div class="btns"><button id="rstBtn" class="btn danger">Set semula semua</button></div>
+    <input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" hidden>
+    </div>
+    <div class="spage" data-p="papar"><h2>Paparan dan widget</h2>
+    <div class="card">
+      <label class="fr"><span class="fl">Putaran pantas<small>Skrin bertukar potret/landskap dengan sedikit condong sahaja (app yang dipasang)</small></span><span class="sw"><input type="checkbox" data-set="fastRot"><i></i></span></label>
+    </div>
+  <div class="card" id="wgCard" hidden>
+    <h3>Widget <span class="mut small">(ujian)</span></h3>
+    <p class="mut small">Perlu app <b>Widget Treadmill</b> dipasang dahulu di telefon ini. Tekan sekali sahaja. Selepas itu widget dikemas kini sendiri bila ada aktiviti baru, aktiviti dipadam, berat ditimbang, atau matlamat dan program ditukar.</p>
+    <label class="fr"><span class="fl">Tunjuk berat di widget<small>Sesiapa yang nampak skrin utama boleh membacanya</small></span><span class="sw"><input type="checkbox" id="wgKg"><i></i></span></label>
+    <div class="fr"><label>Latar widget<small>Pilih Pekat kalau tulisan susah dibaca di atas wallpaper</small></label><select id="wgBg"><option value="0">Pekat</option><option value="1">Separa</option><option value="2">Lutsinar</option></select></div>
+    <div class="btns"><button id="wgSend" class="btn acc">Hantar ke widget</button><button id="wgOff" class="btn ghost" hidden>Henti hantar</button></div>
   </div>
-
-  <div class="card" id="diag">
-    <h2>Diagnostik treadmill</h2>
+    </div>
+    <div class="spage" data-p="diag"><h2>Diagnostik treadmill</h2>
+<div class="card" id="diag">
     <p class="mut small">Semak service dan characteristic yang treadmill dedahkan, dan sama ada ia benarkan kawalan (speed/incline) atau baca sahaja.</p>
     <div class="btns"><button id="dScan" class="btn acc">Imbas treadmill</button><button id="dScanAll" class="btn">Imbas semua peranti</button></div>
     <div id="dVerdict"></div>
@@ -578,42 +679,20 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
     <div class="btns"><button id="dCopy" class="btn">Salin laporan</button><button id="dClear" class="btn ghost">Kosongkan log</button></div>
   </div>
 
-  <div class="card" id="installCard" hidden>
-    <h2>Pasang app</h2>
-    <p class="mut small">Pasang di telefon supaya app dibuka skrin penuh dengan ikon sendiri, boleh dibuka tanpa internet, dan butang Landskap terus mengunci skrin.</p>
-    <div class="btns"><button id="installBtn" class="btn acc">Pasang app Treadmill</button></div>
-  </div>
-  <div class="card" id="wgCard" hidden>
-    <h2>Widget <span class="mut small">(ujian)</span></h2>
-    <p class="mut small">Perlu app <b>Widget Treadmill</b> dipasang dahulu di telefon ini. Tekan sekali sahaja. Selepas itu widget dikemas kini sendiri bila ada aktiviti baru, aktiviti dipadam, berat ditimbang, atau matlamat dan program ditukar.</p>
-    <label class="fr"><span class="fl">Tunjuk berat di widget<small>Sesiapa yang nampak skrin utama boleh membacanya</small></span><span class="sw"><input type="checkbox" id="wgKg"><i></i></span></label>
-    <div class="fr"><label>Latar widget<small>Pilih Pekat kalau tulisan susah dibaca di atas wallpaper</small></label><select id="wgBg"><option value="0">Pekat</option><option value="1">Separa</option><option value="2">Lutsinar</option></select></div>
-    <div class="btns"><button id="wgSend" class="btn acc">Hantar ke widget</button><button id="wgOff" class="btn ghost" hidden>Henti hantar</button></div>
-  </div>
-  <div class="card">
-    <h2>Data</h2>
-    <p class="mut small">Semua data (program, sejarah, lencana, berat, tetapan) disimpan dalam telefon ini sahaja. Buat <b>sandaran penuh</b> dan simpan fail itu di Google Drive atau e-mel, supaya data tidak hilang bila cache dibersihkan atau tukar telefon.</p>
-    <div class="note" id="bkInfo"></div>
-    <div class="btns"><button id="bkExp" class="btn acc">💾 Sandaran penuh</button><button id="bkImp" class="btn">📂 Pulih sandaran</button></div>
-    <h3>☁️ Google Drive</h3>
-    <div class="note" id="gdState"></div>
-    <div class="btns"><button id="gdUp" class="btn acc">☁️ Sandar ke Drive</button><button id="gdDown" class="btn">☁️ Pulih dari Drive</button><button id="gdOut" class="btn ghost" hidden>Log keluar Google</button></div>
-    <label class="fr"><span class="fl">Sandar automatik ke Drive<small>Selepas setiap aktiviti disimpan (jika log masuk Google masih aktif)</small></span><span class="sw"><input type="checkbox" data-set="gAuto"><i></i></span></label>
-    <div class="fr"><label>Google Client ID<small>Dari Google Cloud Console → Credentials (berakhir dengan .apps.googleusercontent.com)</small></label><input type="text" data-set="gClientId" autocomplete="off" spellcheck="false" placeholder="xxxx.apps.googleusercontent.com"></div>
-    <p class="mut small">App hanya boleh nampak fail yang ia cipta sendiri dalam folder <b>Treadmill App</b> di Drive kau. Satu fail sehari; sandaran hari yang sama dikemas kini.</p>
-    <div class="btns">
-      <button id="expBtn" class="btn">Eksport program</button>
-      <button id="impBtn" class="btn">Import program</button>
-      <button id="rstBtn" class="btn danger">Set semula semua</button>
     </div>
-    <input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" hidden>
-  </div>
-  <div class="card">
-    <h2>Versi app</h2>
+    <div class="spage" data-p="app"><h2>Tentang app</h2>
+    <div class="card">
     <p class="mut small">Versi semasa: <b id="verNow"></b> · <span id="verState">belum disemak</span><br>Created by <b>Poji</b></p>
     <div class="btns"><button id="verCheck" class="btn">Semak versi baru</button><button id="verUpd" class="btn acc" hidden>Kemas kini sekarang</button></div>
   </div>
-  <p class="mut small" style="text-align:center">Web Bluetooth memerlukan Chrome (Android) dan halaman https.</p>
+  <div class="card" id="installCard" hidden>
+    <h3>Pasang app</h3>
+    <p class="mut small">Pasang di telefon supaya app dibuka skrin penuh dengan ikon sendiri, boleh dibuka tanpa internet, dan butang Landskap terus mengunci skrin.</p>
+    <div class="btns"><button id="installBtn" class="btn acc">Pasang app Treadmill</button></div>
+  </div>
+    </div>
+   </div>
+  </div>
 </section>
 </main>
 
@@ -633,7 +712,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-22'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-23'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -823,16 +902,16 @@ function renderHrInfo(){const m=hrMaxAge(),l=hrLimit(),r=hrRest(),z=[.5,.6,.7,.8
 $('#flash').onclick=()=>$('#flash').hidden=true;
 
 /* ============================== NAV ============================== */
-function show(v){view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===(v==='rt'?'prog':v)));
+function show(v,sub){view=v;document.body.classList.toggle('setw',v==='set');if(v!=='set')setLeave();$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===(v==='rt'?'prog':v)));
   if(v==='prog'){editPid&&P.find(p=>p.id===editPid)?renderEditor():closeEditor()}
   if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
   if(v==='weigh')renderWeigh();
-  if(v==='set'){renderConn();renderDiag();acInfo()}
+  if(v==='set'){renderConn();renderDiag();acInfo();sub?setGo(sub):setHome()}
   if(v==='hist'){actId&&H.find(a=>a.id===actId)?openActivity(actId):closeActivity()}
   document.body.classList.toggle('wide',v==='hist');syncRunLive();
   window.scrollTo(0,0)}
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('#chipTM').onclick=$('#chipHR').onclick=()=>show('set');
+$('#chipTM').onclick=$('#chipHR').onclick=()=>show('set','sambung');
 $('#chipRad').onclick=$('#rRad').onclick=()=>RAD.toggle();
 
 /* Larian virtual: laluan.js dimuat bila perlu sahaja */
@@ -1092,6 +1171,8 @@ function renderConn(){
   else if(TM.ctrl==='ok'||TM.ctrl==='unknown')m='<b>Kawalan automatik</b>: app akan cuba tetapkan speed &amp; incline treadmill. Jika ditolak, ia jatuh balik ke mod panduan.';
   else m='<b>Mod panduan</b>: treadmill '+esc(ctlLabel())+'. Data speed/jarak dibaca dari treadmill; anda laras sendiri.';
   $('#iMode').innerHTML=m;
+  const tb=TM.state!=='off',hb=HR.state!=='off';$('#tmCon').hidden=tb;$('#tmOff').hidden=!tb;$('#hrCon').hidden=hb;$('#hrOff').hidden=!hb;
+  if(view==='set')setSubs();
   $('#navLive').hidden=!run;
   if(run)renderRun();
 }
@@ -1341,7 +1422,7 @@ function skipSeg(d){if(!run)return;const i=Math.max(0,run.idx),st=i?run.ends[i-1
   run.warnKey='';tick()}
 $('#rPrev').onclick=()=>skipSeg(-1);$('#rNextB').onclick=()=>skipSeg(1);
 function finishRun(done,why){
-  if(!run)return;const r=run;run=null;clearInterval(tickT);if(window.RT)RT.stop();VC.stop();if(done)speak(['done']);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);if(r.test){clearTimeout(r.jump);$('#flash').hidden=true;renderConn();renderRunIdle();show('set');toast('Ujian tamat. Tiada apa direkodkan ✓','ok');return}LS.del('tm.run');if(isWide())wakeOff();
+  if(!run)return;const r=run;run=null;clearInterval(tickT);if(window.RT)RT.stop();VC.stop();if(done)speak(['done']);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);if(r.test){clearTimeout(r.jump);$('#flash').hidden=true;renderConn();renderRunIdle();show('set','diag');toast('Ujian tamat. Tiada apa direkodkan ✓','ok');return}LS.del('tm.run');if(isWide())wakeOff();
   if(controlling())cpSend([0x08,0x01]).then(x=>dlog('Henti (0x08 01) → '+cpText(x)));
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
   renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive()}
@@ -1900,7 +1981,7 @@ async function acTry(k){if(k.busy||!acMay(k))return;k.busy=true;
 function acTick(){for(const k of [BTA.tm,BTA.hr,BTA.sc])if(Date.now()>=k.at)acTry(k)}
 /* cuba semula terus: app dibuka, kembali ke hadapan, atau Bluetooth baru hidup */
 function acKick(bt){if(bt)BTA.runOk=run;for(const k of [BTA.tm,BTA.hr,BTA.sc]){k.n=0;k.at=0;if(bt&&k.retry&&k.o.state==='lost'&&!k.o.busy){k.o.retry=0;k.retry()}}acTick()}
-async function acInfo(){const b=$('#acInfo');b.hidden=!S.autoBT||!hasBT();if(b.hidden)return;const can=!!navigator.bluetooth.getDevices,L=[];
+async function acInfo(){const b=$('#acInfo');b.hidden=!S.autoBT||!hasBT();$('#acBox').hidden=b.hidden;if(b.hidden)return;const can=!!navigator.bluetooth.getDevices,L=[];
   for(const k of [BTA.tm,BTA.hr,BTA.sc]){const s=LS.get(k.key,null),d=s&&await acDev(k);L.push(`${d?'✅':'⚪'} ${k.name}: ${d?'akan disambung sendiri':'sambung sekali dahulu'}`)}
   b.innerHTML=L.join('<br>')+(can?'':`<br><br><b>Ingatan peranti belum hidup.</b> Sekarang app sambung sendiri selagi ia terbuka sahaja. Untuk kekal selepas app ditutup:<br>1. Dalam Chrome, buka <b>chrome://flags/#enable-web-bluetooth-new-permissions-backend</b><br>2. Pilih <b>Enabled</b>, kemudian <b>Relaunch</b><br>3. Buka app ini dan sambung setiap peranti sekali lagi`)}
 if(hasBT()){setTimeout(()=>acKick(true),500);setInterval(acTick,2000);
@@ -1908,8 +1989,6 @@ if(hasBT()){setTimeout(()=>acKick(true),500);setInterval(acTick,2000);
   $('[data-set="autoBT"]').addEventListener('change',()=>{acInfo();acKick(false)})}
 /* Bluetooth telefon hidup/mati: tukar butang Sambung kepada "Hidupkan Bluetooth" */
 function renderBtAvail(){const off=BTON===false;$('#btOff').hidden=!off;
-  $('#tmCon').textContent=off?'Hidupkan Bluetooth untuk treadmill':'Sambung treadmill';
-  $('#hrCon').textContent=off?'Hidupkan Bluetooth untuk heart rate':'Sambung monitor heart rate';
   $('#tmConAll').hidden=off}
 if(hasBT()&&navigator.bluetooth.getAvailability){
   navigator.bluetooth.getAvailability().then(v=>{BTON=v;renderBtAvail()}).catch(()=>{});
@@ -2381,18 +2460,39 @@ let newVer=null,updHidden=false;
 $('#verNow').textContent=APP_VERSION;
 /* carian tetapan: tapis kad dan baris ikut perkataan (semua perkataan mesti ada). Guna kelas .qhide supaya atribut hidden asal tidak diusik */
 const qNorm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[‑–—]/g,'-');
-function setFilter(){const q=qNorm($('#setQ').value.trim()),W=q.split(/\s+/).filter(Boolean),hit=t=>W.every(w=>qNorm(t).includes(w));let n=0;
-  $('#setQx').hidden=!W.length;
-  $$('#v-set>.card').forEach(c=>{const kids=[...c.children].filter(e=>e.tagName!=='H2');kids.forEach(e=>e.classList.remove('qhide'));c.classList.remove('qhide');if(!W.length||c.hidden)return;
-    const h2=c.querySelector(':scope>h2');if(h2&&hit(h2.textContent)){n++;return}
-    let sec=null,secHit=false,any=false;const show=new Set();
-    kids.forEach(e=>{if(e.tagName==='H3'){sec=e;secHit=hit(e.textContent);if(secHit)show.add(e);return}
-      if(e.tagName==='INPUT'&&e.type==='file')return;const t=e.textContent+' '+[...e.querySelectorAll('input[placeholder]')].map(i=>i.placeholder).join(' ');
-      if(secHit||hit(t)){show.add(e);if(sec)show.add(sec)}});
-    kids.forEach(e=>{if(!show.has(e))e.classList.add('qhide')});any=[...show].some(e=>e.tagName!=='H3'||show.size>0);
-    if(!show.size)c.classList.add('qhide');else n++});
-  const tail=$('#v-set>p.mut.small:last-child');if(tail)tail.classList.toggle('qhide',!!W.length);
+function setFilter(){const W=qNorm($('#setQ').value.trim()).split(/\s+/).filter(Boolean),hit=t=>W.every(w=>qNorm(t).includes(w));let n=0;
+  $('#setQx').hidden=!W.length;$$('#v-set .qhide').forEach(e=>e.classList.remove('qhide'));setDraw();
+  if(W.length){const walk=box=>{let sec=null,secHit=false,any=false;for(const e of box.children){if(e.tagName==='H2')continue;
+        if(e.tagName==='H3'){sec=e;secHit=hit(e.textContent);e.classList.add('qhide');continue}
+        if(e.hidden||e.type==='file'){continue}
+        const ok=secHit||(e.classList.contains('card')?walk(e):hit(e.textContent+' '+[...e.querySelectorAll('input[placeholder]')].map(i=>i.placeholder).join(' ')));
+        if(ok){any=true;if(sec)sec.classList.remove('qhide')}else e.classList.add('qhide')}
+      return any};
+    $$('#v-set .spage').forEach(p=>{if(walk(p))n++;else if(hit(p.querySelector('h2').textContent)){n++;$$('.qhide',p).forEach(e=>e.classList.remove('qhide'))}else p.classList.add('qhide')})}
   const no=$('#setNone');no.hidden=!W.length||n>0;if(!no.hidden)no.textContent=`Tiada tetapan untuk “${$('#setQ').value.trim()}”. Cuba perkataan lain, contoh: heart rate, bunyi, Drive.`}
+/* kategori Tetapan. Butang Back telefon kembali ke senarai (satu entri sejarah semasa halaman dibuka) */
+var SP=null,spPush=false,spSkip=false;const spWide=matchMedia('(min-width:640px)');
+function setDraw(){const v=$('#v-set'),cur=SP||'sambung';v.dataset.m=$('#setQ').value.trim()?'srch':SP?'page':'home';
+  $$('.spage',v).forEach(p=>p.classList.toggle('cur',p.dataset.p===cur));$$('.srow',v).forEach(b=>b.dataset.go===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  $('#setT').textContent=SP?$(`.spage[data-p="${SP}"]>h2`).textContent:''}
+function setPush(){if(spPush||spWide.matches)return;try{history.pushState({sp:1},'');spPush=true}catch(e){}}
+function setLeave(){if(!spPush)return;spPush=false;spSkip=true;history.back()}
+function setGo(id){if($('#setQ').value){$('#setQ').value='';setFilter()}SP=id;setPush();setDraw();setSubs();scrollTo(0,0);if(spWide.matches){const l=$('#setList'),b=$('.srow[aria-current]'),d=b.getBoundingClientRect(),r=l.getBoundingClientRect();if(d.top<r.top)l.scrollTop-=r.top-d.top+30;else if(d.bottom>r.bottom)l.scrollTop+=d.bottom-r.bottom+30}}
+function setHome(){setLeave();$('#setQ').value='';SP=null;setFilter();setSubs()}
+let setY=0;$$('.srow').forEach(b=>b.onclick=()=>{setY=scrollY;setGo(b.dataset.go)});$('#setBack').onclick=()=>{setHome();scrollTo(0,setY)};
+addEventListener('popstate',()=>{if(spSkip){spSkip=false;return}if(!spPush)return;spPush=false;if(view!=='set')return;if(modalDone){modalDone(false);setPush();return}setHome();scrollTo(0,setY)});
+spWide.addEventListener('change',()=>{if(view==='set'&&SP)setPush();setDraw()});
+function setSubs(){const t=(k,x)=>{$('#sub-'+k).innerHTML=x},on=x=>x?'hidup':'tutup',tm=TM.state==='on',hr=HR.state==='on',gl=LS.get('tm.gdLast',0);
+  t('sambung',tm||hr?`<b>● ${tm&&hr?'Treadmill dan heart rate':tm?'Treadmill':'Heart rate'} bersambung</b>`:'Tiada peranti bersambung');
+  t('badan',[S.age+' tahun',S.weight+' kg',+S.height?S.height+' cm':''].filter(Boolean).join(' · '));
+  t('hr',`Amaran ${S.hrWarn?S.hrPct+'%':'tutup'} · Kawalan ${S.hrCtl==='off'?'tutup':'Zon '+String(S.hrCtl).slice(1)}`);
+  t('lari',`Mod ${S.mode==='auto'?'Auto':'Panduan'} · maks ${S.maxSpeed} km/j`);
+  t('bunyi',`${S.voice?(S.voiceSrc==='m'?'Suara Shahrul':'Suara telefon'):'Suara tutup'} · bunyi ${on(S.sound)}`);
+  t('data',LS.get('tm.gdPend',0)?'<span class="dnft">Ada sandaran tertunda</span>':gl?'Drive: '+esc(fmtDate(gl)):'Belum sandar ke Drive');
+  t('papar','Putaran pantas '+on(S.fastRot));t('diag','Ujian Bluetooth dan log');t('app',$('#verUpd').hidden?'Versi '+APP_VERSION:'<b>Versi baru tersedia</b>');
+  $('#sSC').textContent=LS.get('tm.btSC',null)?'Pijak penimbang untuk mula':'Belum pernah disambung'}
+$('#v-set').addEventListener('change',()=>setTimeout(setSubs,0));$('#scGo').onclick=()=>{show('weigh');weighScale()};if(!hasBT())$('#scGo').disabled=true;
+if(!S.gClientId)$('#gdBox').open=true;
 /* kotak carian melekat di bawah bar atas; tinggi bar berubah ikut skrin */
 {const hd=$('header'),f=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');f();if(window.ResizeObserver)new ResizeObserver(f).observe(hd);else addEventListener('resize',f)}
 $('#setQ').addEventListener('input',()=>{setFilter();if(scrollY>0)scrollTo(0,0)});$('#setQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';setFilter()}else if(e.key==='Enter')e.target.blur()});
