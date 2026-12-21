@@ -54,7 +54,7 @@ h3{font-size:14px;margin:18px 0 8px;color:var(--acc2)}
 .btn:disabled{opacity:.4;pointer-events:none}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btns .btn{flex:1 1 auto}
-.sq{position:relative;margin:0 0 12px}.sq input{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 44px 12px 42px;font-size:16px;color:var(--tx);min-height:48px}
+.sq{position:sticky;top:calc(var(--hh,58px) + 8px);z-index:15;margin:0 0 12px}.sq::before{content:'';position:absolute;inset:-9px -12px -8px;background:var(--bg);z-index:-1}.sq input{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 44px 12px 42px;font-size:16px;color:var(--tx);min-height:48px}
 .sq input:focus{outline:2px solid var(--acc);outline-offset:-1px}.sq>i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-style:normal;pointer-events:none}
 .sq button{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:20px}.sq input::-webkit-search-cancel-button{display:none}
 .qhide{display:none!important}
@@ -633,7 +633,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-21'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-22'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2393,8 +2393,10 @@ function setFilter(){const q=qNorm($('#setQ').value.trim()),W=q.split(/\s+/).fil
     if(!show.size)c.classList.add('qhide');else n++});
   const tail=$('#v-set>p.mut.small:last-child');if(tail)tail.classList.toggle('qhide',!!W.length);
   const no=$('#setNone');no.hidden=!W.length||n>0;if(!no.hidden)no.textContent=`Tiada tetapan untuk “${$('#setQ').value.trim()}”. Cuba perkataan lain, contoh: heart rate, bunyi, Drive.`}
-$('#setQ').addEventListener('input',setFilter);$('#setQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';setFilter()}else if(e.key==='Enter')e.target.blur()});
-$('#setQx').onclick=()=>{$('#setQ').value='';setFilter();$('#setQ').focus()};
+/* kotak carian melekat di bawah bar atas; tinggi bar berubah ikut skrin */
+{const hd=$('header'),f=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');f();if(window.ResizeObserver)new ResizeObserver(f).observe(hd);else addEventListener('resize',f)}
+$('#setQ').addEventListener('input',()=>{setFilter();if(scrollY>0)scrollTo(0,0)});$('#setQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';setFilter()}else if(e.key==='Enter')e.target.blur()});
+$('#setQx').onclick=()=>{$('#setQ').value='';setFilter();scrollTo(0,0);$('#setQ').focus({preventScroll:true})};
 async function checkUpdate(manual){
   if(location.protocol!=='https:'&&location.protocol!=='http:'){if(manual)toast('Semakan versi hanya berfungsi di laman https','warn');return}
   try{const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
