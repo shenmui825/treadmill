@@ -54,6 +54,10 @@ h3{font-size:14px;margin:18px 0 8px;color:var(--acc2)}
 .btn:disabled{opacity:.4;pointer-events:none}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btns .btn{flex:1 1 auto}
+.sq{position:relative;margin:0 0 12px}.sq input{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 44px 12px 42px;font-size:16px;color:var(--tx);min-height:48px}
+.sq input:focus{outline:2px solid var(--acc);outline-offset:-1px}.sq>i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-style:normal;pointer-events:none}
+.sq button{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:20px}.sq input::-webkit-search-cancel-button{display:none}
+.qhide{display:none!important}
 .note{border-radius:10px;padding:9px 11px;font-size:13px;margin:8px 0;background:var(--card2);border:1px solid var(--line)}
 .note.bad{border-color:#7a2f27;color:#ffb3ab}
 .note.warn{border-color:#7a5a1f;color:#ffd98a}
@@ -497,6 +501,8 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <!-- ================= TETAPAN ================= -->
 <section id="v-set" hidden>
+  <div class="sq"><i aria-hidden="true">🔍</i><input type="search" id="setQ" placeholder="Cari tetapan, contoh: suara, berat" aria-label="Cari tetapan" autocomplete="off" enterkeyhint="search"><button type="button" id="setQx" aria-label="Kosongkan carian" hidden>✕</button></div>
+  <p class="mut" id="setNone" hidden style="text-align:center;margin:24px 8px"></p>
   <div class="card conn">
     <h2>Bluetooth</h2>
     <div id="btWarn" class="note bad" hidden></div>
@@ -625,7 +631,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-18'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-19'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2345,6 +2351,22 @@ window.addEventListener('hashchange',fromWidget);fromWidget();
 /* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
 let newVer=null,updHidden=false;
 $('#verNow').textContent=APP_VERSION;
+/* carian tetapan: tapis kad dan baris ikut perkataan (semua perkataan mesti ada). Guna kelas .qhide supaya atribut hidden asal tidak diusik */
+const qNorm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[‑–—]/g,'-');
+function setFilter(){const q=qNorm($('#setQ').value.trim()),W=q.split(/\s+/).filter(Boolean),hit=t=>W.every(w=>qNorm(t).includes(w));let n=0;
+  $('#setQx').hidden=!W.length;
+  $$('#v-set>.card').forEach(c=>{const kids=[...c.children].filter(e=>e.tagName!=='H2');kids.forEach(e=>e.classList.remove('qhide'));c.classList.remove('qhide');if(!W.length||c.hidden)return;
+    const h2=c.querySelector(':scope>h2');if(h2&&hit(h2.textContent)){n++;return}
+    let sec=null,secHit=false,any=false;const show=new Set();
+    kids.forEach(e=>{if(e.tagName==='H3'){sec=e;secHit=hit(e.textContent);if(secHit)show.add(e);return}
+      if(e.tagName==='INPUT'&&e.type==='file')return;const t=e.textContent+' '+[...e.querySelectorAll('input[placeholder]')].map(i=>i.placeholder).join(' ');
+      if(secHit||hit(t)){show.add(e);if(sec)show.add(sec)}});
+    kids.forEach(e=>{if(!show.has(e))e.classList.add('qhide')});any=[...show].some(e=>e.tagName!=='H3'||show.size>0);
+    if(!show.size)c.classList.add('qhide');else n++});
+  const tail=$('#v-set>p.mut.small:last-child');if(tail)tail.classList.toggle('qhide',!!W.length);
+  const no=$('#setNone');no.hidden=!W.length||n>0;if(!no.hidden)no.textContent=`Tiada tetapan untuk “${$('#setQ').value.trim()}”. Cuba perkataan lain, contoh: heart rate, bunyi, Drive.`}
+$('#setQ').addEventListener('input',setFilter);$('#setQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';setFilter()}else if(e.key==='Enter')e.target.blur()});
+$('#setQx').onclick=()=>{$('#setQ').value='';setFilter();$('#setQ').focus()};
 async function checkUpdate(manual){
   if(location.protocol!=='https:'&&location.protocol!=='http:'){if(manual)toast('Semakan versi hanya berfungsi di laman https','warn');return}
   try{const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
