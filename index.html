@@ -512,6 +512,8 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
     <div class="line" style="margin-top:8px"><i class="dotc" id="sHRd"></i><div><b>Monitor heart rate</b><div class="mut small" id="sHR">Tidak bersambung</div></div></div>
     <div class="btns"><button id="hrCon" class="btn acc">Sambung monitor heart rate</button><button id="hrOff" class="btn ghost">Putus</button></div>
     <p class="mut small">Jika treadmill tak muncul, tekan <b>Semua peranti</b>. Tutup app lain (Zwift, Kinomap, app Johnson) yang mungkin sedang bersambung, dan hidupkan Bluetooth serta Lokasi/Peranti berdekatan pada telefon.</p>
+    <label class="fr"><span class="fl">Sambung sendiri<small>Treadmill, monitor heart rate dan penimbang disambung sendiri bila Bluetooth hidup dan peranti dihidupkan</small></span><span class="sw"><input type="checkbox" data-set="autoBT"><i></i></span></label>
+    <div class="note" id="acInfo" hidden></div>
   </div>
 
   <div class="card">
@@ -631,7 +633,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-19'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.19-20'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -648,7 +650,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrRestW:true,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,wGoal:null,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,voiceSrc:'m',fastRot:true,sex:'m',clickSnd:true};
+const DEF={uname:'',age:35,hrRest:0,hrRestW:true,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,wGoal:null,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,voiceSrc:'m',fastRot:true,sex:'m',clickSnd:true,autoBT:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -825,7 +827,7 @@ function show(v){view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$
   if(v==='prog'){editPid&&P.find(p=>p.id===editPid)?renderEditor():closeEditor()}
   if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
   if(v==='weigh')renderWeigh();
-  if(v==='set'){renderConn();renderDiag()}
+  if(v==='set'){renderConn();renderDiag();acInfo()}
   if(v==='hist'){actId&&H.find(a=>a.id===actId)?openActivity(actId):closeActivity()}
   document.body.classList.toggle('wide',v==='hist');syncRunLive();
   window.scrollTo(0,0)}
@@ -983,7 +985,7 @@ async function readFtmsInfo(svc){
 }
 function disconnectTM(silent){TM.userOff=true;clearTimeout(TM.retryT);try{TM.dev&&TM.dev.gatt.connected&&TM.dev.gatt.disconnect()}catch(e){}TM.td=TM.cp=null;TM.ctrl='unknown';setTM('off');if(!silent){LS.del('tm.btTM');toast('Treadmill diputuskan')}}
 function onTMLost(e){
-  if(e&&e.target!==TM.dev)return;
+  if(e&&(e.target!==TM.dev||TM.state==='off'))return;
   TM.td=TM.cp=null;TM.ctrl='unknown';if(TM.pending){const p=TM.pending;TM.pending=null;clearTimeout(p.t);p.res({op:p.op,code:-2})}
   if(TM.userOff||(TM.busy&&TM.state!=='on')){if(TM.userOff)setTM('off');return}
   setTM('lost');dlog('Sambungan treadmill terputus');SND.lost();buzz([400,150,400]);
@@ -1066,7 +1068,7 @@ async function setupHR(){if(HR.busy)return;HR.busy=true;try{setHR('connecting');
   await c.startNotifications();HR.retry=0;setHR('on');LS.set('tm.btHR',{id:HR.dev.id,name:HR.dev.name||''})}finally{HR.busy=false}}
 function onHRM(e){const dv=e.target.value;const f=dv.getUint8(0);HR.bpm=f&1?dv.getUint16(1,true):dv.getUint8(1);HR.at=Date.now();
   if(view!=='run')$('#chipHR span').textContent=HR.bpm+' bpm'}
-function onHRLost(e){if(e&&e.target!==HR.dev)return;if(HR.userOff){setHR('off');return}setHR('lost');toast('Monitor heart rate terputus. Cuba sambung semula…','warn');scheduleHRRetry()}
+function onHRLost(e){if(e&&(e.target!==HR.dev||HR.state==='off'))return;if(HR.userOff){setHR('off');return}setHR('lost');toast('Monitor heart rate terputus. Cuba sambung semula…','warn');scheduleHRRetry()}
 function scheduleHRRetry(){clearTimeout(HR.retryT);if(HR.retry>=(run?40:6)){setHR('off');toast('Gagal sambung semula monitor heart rate','bad');return}
   const d=Math.min(15000,1000*2**HR.retry);HR.retry++;
   HR.retryT=setTimeout(async()=>{if(HR.userOff||!HR.dev)return;try{await setupHR();toast('Monitor heart rate disambung semula ✓','ok')}catch(e){if(!HR.userOff){setHR('lost');scheduleHRRetry()}}},d)}
@@ -1867,19 +1869,43 @@ renderHrInfo();renderProgList();renderConn();
 restoreRun();
 /* Bluetooth: sambung semula sendiri selepas app dimuat semula (cth. selepas Kemas kini) */
 async function knownDev(id){try{if(!navigator.bluetooth||!navigator.bluetooth.getDevices)return null;return (await navigator.bluetooth.getDevices()).find(d=>d.id===id)||null}catch(e){return null}}
-function waitAdv(dev,ms){return new Promise(res=>{if(!dev.watchAdvertisements)return res();let done=false;const ac=new AbortController();
-  const fin=()=>{if(done)return;done=true;try{ac.abort()}catch(e){}res()};
-  dev.addEventListener('advertisementreceived',fin,{once:true});dev.watchAdvertisements({signal:ac.signal}).catch(fin);setTimeout(fin,ms)})}
-async function autoReconnect(){
-  const sTM=LS.get('tm.btTM',null),sHR=LS.get('tm.btHR',null);
-  if(sTM&&TM.state==='off'){const d=await knownDev(sTM.id);if(d){TM.dev=d;TM.userOff=false;if(!d._tmL){d.addEventListener('gattserverdisconnected',onTMLost);d._tmL=1}
-      let ok=false;for(let i=0;i<3&&!ok&&!TM.userOff;i++){try{if(i)await waitAdv(d,8000);await setupTM();ok=true}catch(e){dlog('Auto-sambung treadmill #'+(i+1)+' gagal: '+e.message)}}
-      if(ok)toast('Treadmill disambung semula ✓','ok');else setTM('off')}}
-  if(sHR&&HR.state==='off'){const d=await knownDev(sHR.id);if(d){HR.dev=d;HR.userOff=false;if(!d._hrL){d.addEventListener('gattserverdisconnected',onHRLost);d._hrL=1}
-      let ok=false;for(let i=0;i<3&&!ok&&!HR.userOff;i++){try{if(i)await waitAdv(d,8000);await setupHR();ok=HR.state==='on'}catch(e){}}
-      if(ok)toast('Monitor heart rate disambung semula ✓','ok');else setHR('off')}}
-}
-if(hasBT())setTimeout(autoReconnect,500);
+function waitAdv(dev,ms){return new Promise(res=>{if(!dev.watchAdvertisements)return res(false);let done=false;const ac=new AbortController();
+  const fin=v=>{if(done)return;done=true;dev.removeEventListener('advertisementreceived',hit);try{ac.abort()}catch(e){}res(v)},hit=()=>fin(true);
+  dev.addEventListener('advertisementreceived',hit);dev.watchAdvertisements({signal:ac.signal}).catch(()=>fin(false));setTimeout(()=>fin(false),ms)})}
+/* Sambung sendiri: treadmill, heart rate dan penimbang yang pernah disambung dicuba semula selagi app di hadapan.
+   Peranti dalam ingatan (TM.dev dsb.) cukup semasa app terbuka; selepas app dimuat semula perlu getDevices (flag Chrome). */
+const BTA={runOk:null,sMiss:false,
+  tm:{key:'tm.btTM',n:0,at:0,busy:false,o:TM,name:'Treadmill',lost:onTMLost,mark:'_tmL',setup:setupTM,set:setTM,retry:scheduleTMRetry},
+  hr:{key:'tm.btHR',n:0,at:0,busy:false,o:HR,name:'Monitor heart rate',lost:onHRLost,mark:'_hrL',setup:setupHR,set:setHR,retry:scheduleHRRetry},
+  sc:{key:'tm.btSC',n:0,at:0,busy:false,get o(){return SCL},name:'Penimbang'}};
+async function acDev(k){const s=LS.get(k.key,null);if(!s||!s.id)return null;return k.o.dev&&k.o.dev.id===s.id?k.o.dev:knownDev(s.id)}
+/* tali jangan diambil alih di tengah larian yang dimulakan tanpa treadmill */
+const acMay=k=>S.autoBT&&document.visibilityState==='visible'&&LS.get(k.key,null)&&!k.o.busy&&(k===BTA.sc?!run&&!modalDone&&!!sclMac()&&Date.now()>(SCL.cool||0)&&(view==='weigh'||!BTA.sMiss):k.o.state==='off'&&(k===BTA.hr||!run||run.paused||run===BTA.runOk));
+async function acLink(k,d){try{await withTimeout(d.gatt.connect(),15000,'Tamat masa menyambung');return true}
+  catch(e){if(!k.o.busy&&k.o.state!=='on')try{d.gatt.disconnect()}catch(_){}return false}}
+async function acTry(k){if(k.busy||!acMay(k))return;k.busy=true;
+  try{const d=await acDev(k);if(!d||!acMay(k))return;let ok=false;
+    if(k===BTA.sc&&d.watchAdvertisements){if(!await waitAdv(d,15000)&&view!=='weigh')return}
+    else if(k===BTA.sc&&view!=='weigh')return;
+    if(!acMay(k))return;ok=await acLink(k,d);
+    if(!ok&&k!==BTA.sc&&await waitAdv(d,12000)&&acMay(k))ok=await acLink(k,d);
+    if(!ok)return;
+    if(!acMay(k)){if(!k.o.busy&&k.o.state!=='on'){try{d.gatt.disconnect()}catch(e){}}return}
+    if(BTON===false){BTON=true;renderBtAvail()}
+    if(k===BTA.sc){weighScale(false,d);return}
+    k.o.dev=d;k.o.userOff=false;k.o.retry=0;if(!d[k.mark]){d.addEventListener('gattserverdisconnected',k.lost);d[k.mark]=1}
+    try{await k.setup();if(k.o.state==='on'){k.n=0;toast(k.name+' disambung sendiri ✓','ok')}}
+    catch(e){dlog('Sambung sendiri '+k.name+' gagal: '+e.message);if(k.o.state!=='on'){try{d.gatt.disconnect()}catch(_){}k.o.set('off')}}
+  }finally{k.busy=false;k.n++;k.at=Date.now()+(k===BTA.sc?1500:k.n<15?8000:60000)}}
+function acTick(){for(const k of [BTA.tm,BTA.hr,BTA.sc])if(Date.now()>=k.at)acTry(k)}
+/* cuba semula terus: app dibuka, kembali ke hadapan, atau Bluetooth baru hidup */
+function acKick(bt){if(bt)BTA.runOk=run;for(const k of [BTA.tm,BTA.hr,BTA.sc]){k.n=0;k.at=0;if(bt&&k.retry&&k.o.state==='lost'&&!k.o.busy){k.o.retry=0;k.retry()}}acTick()}
+async function acInfo(){const b=$('#acInfo');b.hidden=!S.autoBT||!hasBT();if(b.hidden)return;const can=!!navigator.bluetooth.getDevices,L=[];
+  for(const k of [BTA.tm,BTA.hr,BTA.sc]){const s=LS.get(k.key,null),d=s&&await acDev(k);L.push(`${d?'✅':'⚪'} ${k.name}: ${d?'akan disambung sendiri':'sambung sekali dahulu'}`)}
+  b.innerHTML=L.join('<br>')+(can?'':`<br><br><b>Ingatan peranti belum hidup.</b> Sekarang app sambung sendiri selagi ia terbuka sahaja. Untuk kekal selepas app ditutup:<br>1. Dalam Chrome, buka <b>chrome://flags/#enable-web-bluetooth-new-permissions-backend</b><br>2. Pilih <b>Enabled</b>, kemudian <b>Relaunch</b><br>3. Buka app ini dan sambung setiap peranti sekali lagi`)}
+if(hasBT()){setTimeout(()=>acKick(true),500);setInterval(acTick,2000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')acKick(false)});
+  $('[data-set="autoBT"]').addEventListener('change',()=>{acInfo();acKick(false)})}
 /* Bluetooth telefon hidup/mati: tukar butang Sambung kepada "Hidupkan Bluetooth" */
 function renderBtAvail(){const off=BTON===false;$('#btOff').hidden=!off;
   $('#tmCon').textContent=off?'Hidupkan Bluetooth untuk treadmill':'Sambung treadmill';
@@ -1888,7 +1914,7 @@ function renderBtAvail(){const off=BTON===false;$('#btOff').hidden=!off;
 if(hasBT()&&navigator.bluetooth.getAvailability){
   navigator.bluetooth.getAvailability().then(v=>{BTON=v;renderBtAvail()}).catch(()=>{});
   navigator.bluetooth.addEventListener('availabilitychanged',e=>{const was=BTON;BTON=!!e.value;renderBtAvail();
-    if(BTON&&was===false){toast('Bluetooth hidup ✓','ok');autoReconnect()}});
+    if(BTON&&was===false){toast('Bluetooth hidup ✓','ok');acKick(true)}});
 }
 /* PWA: service worker + butang pasang */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -2100,13 +2126,14 @@ async function askMac(msg){for(let v=macFmt(sclMac());;){
   const p=ask('Alamat penimbang',`${msg?`<p class="small" style="color:var(--warn)">${esc(msg)}</p>`:''}<p class="mut small">Untuk eufy P2 / P2 Pro. Perlu sekali sahaja. Dalam app <b>nRF Connect</b>: naik atas penimbang, tekan Scan, cari <b>eufy T9149</b> dan salin alamat di bawah namanya.</p><input id="macIn" class="bigin" style="width:100%;font-size:20px" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="17" placeholder="AA:BB:CC:11:22:33" aria-label="Alamat MAC penimbang" value="${esc(v)}">`,'Teruskan','Batal');
   const box=$('#macIn');if(!await p)return '';const m=macNorm(v=box.value);if(m){LS.set('tm.scale',{mac:m});return m}msg='Alamat mesti 12 aksara, 0-9 dan A-F.'}}
 function needH(){if(SCL.z&&!(+S.height>=100))setTimeout(()=>toast('Isi tinggi badan dalam Tetapan untuk dapat BMI dan lemak badan','warn'),900)}
-async function weighScale(all=false){
+async function weighScale(all=false,ad=null){
   if(!hasBT())return toast('Web Bluetooth tidak tersedia di pelayar ini','bad');
   if(run)return toast('Habiskan larian dahulu sebelum menimbang','warn');
   if(SCL.busy||!btGuard())return;
   SCL.busy=true;SCL.log=[];SCL.z=SCL.p=null;let dev=null,best=null,open=true,p=null,step='memilih penimbang',onGone=null;
   try{const mac=sclMac()||await askMac();if(!mac)return;
-    dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[0xfff0]}:{filters:[{namePrefix:'eufy'},{namePrefix:'Eufy'},{namePrefix:'EUFY'},{namePrefix:'T914'},{services:[0xfff0]}],optionalServices:[0xfff0]});
+    dev=ad||(all||SCL.pick?null:await acDev(BTA.sc));SCL.pick=false;
+    if(!dev)dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[0xfff0]}:{filters:[{namePrefix:'eufy'},{namePrefix:'Eufy'},{namePrefix:'EUFY'},{namePrefix:'T914'},{services:[0xfff0]}],optionalServices:[0xfff0]});
     sclLog('peranti: '+(dev.name||'?'));
     p=ask('⚖️ Timbang','<div style="text-align:center;padding:8px 0"><b id="sclKg" style="font-size:44px;line-height:1.1">—</b> <span class="mut">kg</span><p id="sclX" style="font-weight:600;margin:8px 0 0"></p><p id="sclMsg" class="mut small" role="status">Menyambung… kekal berdiri atas penimbang.</p></div>','Simpan','Batal');
     const ok=$('#mOk'),kgEl=$('#sclKg'),msgEl=$('#sclMsg');ok.disabled=true;p.then(()=>{open=false;ok.disabled=false});
@@ -2135,7 +2162,7 @@ async function weighScale(all=false){
     for(const f of sclFrames(0xC0,await sclEnc(key,id))){await wait(wr(f),5000,'Penimbang tidak menerima arahan');sclLog('tulis C0 '+f[2]);await wait(sleep(1000),5000)}
     const did=await wait(pC1,10000,'ALAMAT');
     for(const f of sclFrames(0xC2,await sclEnc(key,id+'_'+did))){await wait(wr(f),5000,'Penimbang tidak menerima arahan');sclLog('tulis C2 '+f[2])}
-    authed=await wait(pC3,10000,'Tiada jawapan pengesahan');sclLog('pengesahan: '+authed);if(!authed)throw new Error('ALAMAT');
+    authed=await wait(pC3,10000,'Tiada jawapan pengesahan');sclLog('pengesahan: '+authed);if(!authed)throw new Error('ALAMAT');SCL.dev=dev;LS.set('tm.btSC',{id:dev.id,name:dev.name||''});
     step='menunggu berat';if(!best)say2('Sedia. Berdiri diam atas penimbang…');
     await wait(pFin,60000,'Tiada bacaan berat');
     dev.removeEventListener('gattserverdisconnected',onGone);
@@ -2144,8 +2171,9 @@ async function weighScale(all=false){
     if(m==='SAVED'){saveWeight(best,{z:SCL.z,p:SCL.p});needH()}
     else if(step==='memilih penimbang'&&(!m||/no .*device|not ?found/i.test(m)))sclNone();
     else if(m&&open&&best){if(await p)saveWeight(best,{z:SCL.z,p:SCL.p})}
-    else if(m){const addr=m==='ALAMAT';if(open&&$('#sclKg')&&modalDone)modalDone(false);sclFail(addr?'Penimbang menolak pengesahan. Semak alamat MAC, dan tutup app eufy.':m+' (semasa '+step+')')}}
-  finally{open=false;$('#mOk').disabled=false;SCL.busy=false;if(dev){if(onGone)dev.removeEventListener('gattserverdisconnected',onGone);try{dev.gatt.connected&&dev.gatt.disconnect()}catch(e){}}}}
+    else if(m&&ad){if(open&&$('#sclKg')&&modalDone)modalDone(false);toast('Penimbang: '+(m==='ALAMAT'?'pengesahan ditolak':m),'warn')}
+    else if(m){SCL.pick=true;const addr=m==='ALAMAT';if(open&&$('#sclKg')&&modalDone)modalDone(false);sclFail(addr?'Penimbang menolak pengesahan. Semak alamat MAC, dan tutup app eufy.':m+' (semasa '+step+')')}}
+  finally{open=false;$('#mOk').disabled=false;SCL.busy=false;SCL.cool=Date.now()+90000;if(ad&&!best)BTA.sMiss=true;if(dev){if(onGone)dev.removeEventListener('gattserverdisconnected',onGone);try{dev.gatt.connected&&dev.gatt.disconnect()}catch(e){}}}}
 async function sclNone(){const p=ask('Penimbang tidak dipilih',`<p class="small">Kalau penimbang tidak keluar dalam senarai:</p><ol class="mut small" style="padding-left:18px"><li>Tutup app eufy sepenuhnya.</li><li>Tekan <b>Cuba lagi</b> dahulu. Semasa senarai terbuka, baru pijak penimbang.</li><li>Kekal berdiri dan tunggu sehingga 15 saat.</li></ol><p class="mut small">Masih tiada? Tunjuk semua peranti dan cari nama <b>eufy</b> atau <b>T9149</b>.</p><div class="btns"><button class="btn sm" id="sclAll">Tunjuk semua peranti</button></div>`,'Cuba lagi','Tutup');
   $('#sclAll').onclick=()=>{modalDone&&modalDone(false);weighScale(true)};if(await p)weighScale()}
 async function sclFail(m){const p=ask('Timbang tidak berjaya',`<p>${esc(m)}</p><ul class="mut small" style="padding-left:18px"><li>Tutup app eufy sepenuhnya.</li><li>Naik atas penimbang sampai skrinnya menyala, kemudian cuba lagi.</li></ul><div class="btns"><button class="btn sm" id="sclMac">Tukar alamat</button><button class="btn sm ghost" id="sclCopy">Salin log</button></div>`,'Cuba lagi','Tutup');
