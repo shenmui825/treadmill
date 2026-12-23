@@ -737,7 +737,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-9'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-10'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2689,7 +2689,7 @@ function coPlanHTML(){const o=coNow=coDay(),s=coSay(o),w=coWeek(),ic={done:'✓'
 const CV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 /* ---------- sembang dengan jurulatih: Gemini (pelan percuma), kunci milik pengguna.
    Kunci (tm.gemKey) dan perbualan (tm.coChat) hanya dalam telefon ini; tidak masuk sandaran. Kunci dihantar dalam header, bukan URL. ---------- */
-const GEM='https://generativelanguage.googleapis.com/v1beta/',GEMM=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.6-flash'],gemSlow={}; // gemSlow: model yang sesak, dielak 10 minit
+const GEM='https://generativelanguage.googleapis.com/v1beta/',GEM1='gemini-3.8-flash',GEML=['gemini-3.5-flash-lite','gemini-3.1-flash-lite'];let gemSlow=0; // gemSlow: model utama sesak, dielak sehingga masa ini
 const gemKey=()=>LS.get('tm.gemKey','')||'';
 const coAIo=()=>({r:true,h:true,w:false,a:false,note:'',...LS.get('tm.coAI',{})});
 let coLog=LS.get('tm.coChat',[]);if(!Array.isArray(coLog))coLog=[];
@@ -2698,7 +2698,8 @@ const coSave=()=>{coLog=coLog.slice(-40);LS.set('tm.coChat',coLog)};
 /* fakta yang dihantar, ikut suis pengguna */
 function coFactsText(o=coAIo(),now=Date.now()){const L=[],n1=v=>(+v||0).toFixed(1);L.push('Hari ini: '+HARIP[(new Date(now).getDay()+6)%7]+', '+wDay(now)+'.');
   if(o.r){const h=H.filter(a=>a.at<=now&&now-a.at<28*DAY&&a.dur>0),mn=h.reduce((x,a)=>x+a.dur/60,0),km=h.reduce((x,a)=>x+(+a.dist||0),0);
-    if(!h.length)L.push('Latihan 28 hari lepas: tiada.');else{L.push(`Latihan 28 hari lepas: ${h.length} sesi, ${Math.round(mn)} minit, ${n1(km)} km.`);
+    if(!H.length)L.push('REKOD LATIHAN KOSONG dalam peranti ini. Jika pengguna tanya tentang latihan lepas, beritahu rekod tiada di sini, mungkin ada dalam peranti lain, dan boleh dibawa masuk melalui Tetapan, butang "Pulih dari Drive". Jangan tanya butiran latihan itu satu persatu.');
+    else if(!h.length)L.push('Latihan 28 hari lepas: tiada.');else{if(!h.some(a=>new Date(a.at).toDateString()===new Date(now).toDateString()))L.push('Belum ada latihan direkod hari ini.');L.push(`Latihan 28 hari lepas: ${h.length} sesi, ${Math.round(mn)} minit, ${n1(km)} km.`);
       h.slice(0,20).forEach(a=>{const x=[wDay(a.at)+': '+(a.rt?'Larian virtual':coOK(a)?COL[coKind(a.segs)]:'Latihan'),Math.round(a.dur/60)+' minit',n1(a.dist)+' km',`purata ${n1(a.avgSpd)} km/j`,`paling laju ${n1(a.maxSpd)} km/j`,`incline purata ${n1(a.avgInc)}%`];
         if(o.h&&a.avgHr>0){x.push(`heart rate purata ${a.avgHr}, maks ${a.maxHr}`);if(a.hrOver>=30)x.push(`lebih had ${fmtT(Math.round(a.hrOver))}`)}if(a.rpe)x.push('terasa '+['','ringan','sesuai','berat'][a.rpe]);if(!a.done)x.push('tidak dihabiskan');L.push('- '+x.join(', '))})}
     const w=weekSum(weekStart(now)),c=coGet();L.push(`Matlamat: ${+S.goalMin||150} minit dan ${+S.goalSes||3} sesi seminggu. Minggu ini sudah ${Math.round(w.min)} minit, ${w.n} sesi.`);
@@ -2730,15 +2731,16 @@ async function gemFetch(path,body,key=gemKey(),c=new AbortController()){const t=
     let j=null;try{j=await r.json()}catch(e){}if(Array.isArray(j))j=j[0];if(!r.ok){const x=new Error(gemMsg(r.status,j&&j.error));x.st=r.status;throw x}return j||{}}
   catch(e){if(e.st)throw e;throw new Error(e.name==='AbortError'?'Gemini terlalu lama menjawab. Cuba lagi.':'Tiada sambungan internet. Semak dan cuba lagi.')}finally{clearTimeout(t)}}
 async function gemAsk(){const h=coLog.slice(-12);while(h.length&&h[0].r!=='u')h.shift();
-  const body={systemInstruction:{parts:[{text:coSys()}]},contents:h.map(m=>({role:m.r==='u'?'user':'model',parts:[{text:m.t}]})),generationConfig:{maxOutputTokens:3000,thinkingConfig:{thinkingLevel:'LOW'}},store:false};const now=Date.now(),ms=[...GEMM].sort((a,b)=>(gemSlow[a]>now)-(gemSlow[b]>now)),cs=[];
+  const body={systemInstruction:{parts:[{text:coSys()}]},contents:h.map(m=>({role:m.r==='u'?'user':'model',parts:[{text:m.t}]})),generationConfig:{maxOutputTokens:3000,thinkingConfig:{thinkingLevel:'LOW'}},store:false};const ms=[...(gemSlow>Date.now()?[]:[GEM1]),...GEML,...GEML,...GEML],cs=[],full={};
   const one=async(m,c)=>{const j=await gemFetch('models/'+m+':generateContent',body,gemKey(),c),k=(j.candidates||[])[0],t=((k&&k.content&&k.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
     if(!t)throw new Error(j.promptFeedback&&j.promptFeedback.blockReason||k&&k.finishReason&&!/STOP|MAX/.test(k.finishReason)?'Gemini tidak mahu menjawab soalan ini. Cuba tanya dengan cara lain.':'Jawapan kosong. Cuba lagi.');
     return t+(k.finishReason==='MAX_TOKENS'?' …':'')};
-  /* model pertama belum jawab dalam 5 s, atau sesak: model seterusnya dimulakan. Jawapan pertama dipakai, yang lain dibatalkan */
-  return new Promise((ok,no)=>{let i=0,live=0,end=false,tm=0;const stop=()=>{end=true;clearTimeout(tm);cs.forEach(c=>c.abort())},
-    next=()=>{clearTimeout(tm);if(end||i>=ms.length)return;const m=ms[i++],c=new AbortController();cs.push(c);live++;if(i<ms.length)tm=setTimeout(()=>{gemSlow[m]=Date.now()+6e5;next()},5000);
-      one(m,c).then(t=>{if(end)return;delete gemSlow[m];stop();ok(t)},e=>{if(end)return;live--;if(e.st&&![404,429,500,503,504].includes(e.st)){stop();return no(e)}
-        if(e.st)gemSlow[m]=Date.now()+6e5;if(i<ms.length&&e.st)next();else if(!live){stop();no(e)}})};next()})}
+  /* model utama belum jawab dalam 5 s atau sesak: model ringan dicuba bergilir (503 biasanya sekejap). Jawapan pertama dipakai, yang lain dibatalkan */
+  return new Promise((ok,no)=>{let i=0,live=0,end=false,tm=0,er=null;const all=setTimeout(()=>{stop();no(er||new Error(gemMsg(503)))},30000),stop=()=>{end=true;clearTimeout(tm);clearTimeout(all);cs.forEach(c=>c.abort())},
+    next=()=>{clearTimeout(tm);if(end)return;while(full[ms[i]])i++;if(i>=ms.length){if(!live){stop();no(er)}return}
+      const m=ms[i++],c=new AbortController();cs.push(c);live++;tm=setTimeout(()=>{if(m===GEM1)gemSlow=Date.now()+6e5;next()},5000);
+      one(m,c).then(t=>{if(end)return;if(m===GEM1)gemSlow=0;stop();ok(t)},e=>{if(end)return;live--;if(![404,429,500,503,504].includes(e.st)){stop();return no(e)}
+        er=e;if(m===GEM1)gemSlow=Date.now()+6e5;if(e.st===429||e.st===404)full[m]=1;clearTimeout(tm);tm=setTimeout(next,m===GEM1||full[m]?0:700)})};next()})}
 async function coSend(q){q=String(q||'').trim();if(coBusy||!q&&!coErr)return;if(q)coLog.push({r:'u',t:q.slice(0,1000)});coErr='';coBusy=true;coDraft='';coSave();coChatDraw();
   try{const t=await gemAsk();coLog.push({r:'m',t})}catch(e){coErr=e.message}
   coBusy=false;coSave();if(view==='coach'&&coPg==='ai')coChatDraw()}
@@ -2751,7 +2753,7 @@ function coBub(m,i){if(m.r==='u')return `<div class="bu">${esc(m.t)}</div>`;cons
   return h}
 const COQ=['Apa patut saya buat hari ini?','Macam mana prestasi saya kebelakangan ini?','Buatkan program 30 minit untuk saya'];
 function coChatDraw(){const el=$('#chL');if(!el)return;
-  el.innerHTML=(coLog.length?coLog.map(coBub).join(''):`<div class="bm">Hai! Saya sudah tengok rekod latihan anda. Nak tanya apa?</div><div class="bq">${COQ.map(q=>`<button class="btn" data-cq>${q}</button>`).join('')}</div>`)
+  el.innerHTML=(coLog.length?coLog.map(coBub).join(''):`<div class="bm">${H.length?'Hai! Saya sudah tengok rekod latihan anda. Nak tanya apa?':'Hai! Belum ada rekod latihan dalam peranti ini. Jika rekod anda dalam telefon lain, tekan "Pulih dari Drive" di Tetapan dahulu. Anda tetap boleh bertanya.'}</div><div class="bq">${COQ.map(q=>`<button class="btn" data-cq>${q}</button>`).join('')}</div>`)
     +(coBusy?'<div class="bm bw" role="status">Jurulatih sedang berfikir…</div>':'')+(coErr?`<div class="bm be" role="alert">${esc(coErr)}<div class="btns"><button class="btn" data-cb="retry">Cuba lagi</button></div></div>`:'');
   $('#chS').disabled=coBusy;requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight))}
 function coSetHTML(){const o=coAIo(),k=gemKey(),sw=(k,t)=>`<label class="fr"><span class="fl">${t}</span><span class="sw"><input type="checkbox" data-ai="${k}"${o[k]?' checked':''}${k==='h'&&!o.r?' disabled':''}><i></i></span></label>`;
