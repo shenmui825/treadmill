@@ -420,7 +420,10 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 .cok{display:flex;gap:6px;margin-top:10px}.cok div{flex:1;text-align:center;font-size:13px;color:var(--mut)}.cok b{display:block;font-size:21px;color:var(--tx)}.cl0,.cok .cl0,.coh .cl0{color:var(--ok)}.cl1,.cok .cl1,.coh .cl1{color:var(--warn)}.cl2,.cok .cl2,.coh .cl2{color:var(--bad)}
 .cq{margin:14px 0 7px;font-size:14px;color:var(--acc2)}.cchip{display:grid;grid-template-columns:1fr 1fr;gap:7px}.cchip button{min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--card2);color:var(--tx);font:inherit;font-size:14.5px}.cchip button.act{border-color:var(--acc);background:#4a301d;color:var(--acc2);font-weight:700}.cnew{background:var(--bg2);border-radius:12px;padding:11px 13px;margin-top:14px;min-height:96px}.cnew b{font-size:18px}.cnew p{margin:3px 0 0;color:var(--mut);font-size:14px}
 .cchip[data-g="m"] button:first-child{grid-column:1/3}
-.cgo{display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;margin-top:8px;padding:0 4px;background:none;border:0;border-top:1px solid var(--line);color:var(--tx);font:inherit;font-weight:600}.cgo span{color:var(--acc2);font-size:20px}
+.colg{min-height:44px;margin:-12px -8px -10px 0;padding:0 8px;background:none;border:0;color:var(--mut);font:inherit;font-weight:600}
+.slim{min-height:50px;padding:10px 14px}.slim .gv{flex:none;color:var(--mut);font-size:14px}.slim .gv b{display:inline;font-size:17px;color:var(--acc2)}.slim .g2 b{color:var(--ok)}.slim .okt{display:inline}
+.padd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.padd[hidden]{display:none}.padd small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.ait{margin-top:20px}.ait summary small{display:block;color:var(--mut);font-weight:400;font-size:13px}.ait>:last-child,.dt>p:last-child{margin-bottom:14px}
 .coT{display:flex;align-items:center;gap:12px;margin-bottom:12px}.coT h2{margin:0}.coT .btn{min-width:44px;padding:0;font-size:22px}#v-coach h3{margin:16px 0 8px}
 .cfa{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.cfa>span{flex:1}.cfa small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}.cfa .cl0{color:var(--ok)}.cfa .cl1{color:var(--warn)}.cfa .cl2{color:var(--bad)}.cml{padding:10px 14px;border:1px solid var(--line)}
 .cwk{padding:0;overflow:hidden}.cwd{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;min-height:54px;background:none;border:0;border-top:1px solid var(--line);color:var(--tx);font:inherit;text-align:left}.cwd:first-child{border-top:0}.cwd>span{width:34px;color:var(--mut)}.cwd>div{flex:1;min-width:0}.cwd b{display:block}.cwd small{color:var(--mut)}.cwd.none b,.cwd.rest b{color:var(--mut);font-weight:400}.cwd.now{background:#4a301d}.cwd.now small{color:var(--acc2)}.cwd i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px}.cwd.plan i{border-color:var(--acc)}.cwd.done i{background:var(--ok);border-color:var(--ok);color:#10261a;font-weight:700}
@@ -440,9 +443,10 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 <section id="v-prog">
   <div id="progListWrap">
     <div id="coach"></div>
-    <div class="rowh"><h2>Program saya</h2><div class="rowb"><button id="progGen" class="btn">✨ Jana</button><button id="progPaste" class="btn">📋 Tampal</button><button id="progNew" class="btn acc">+ Baru</button></div></div>
     <div id="goalBar"></div>
-    <button class="card rtop" id="rtOpen"><i>🗺</i><span><b>Larian virtual</b><small>Pilih laluan atas peta, incline ikut bukit</small></span><em>›</em></button>
+    <button class="card rtop slim" id="rtOpen"><span>Larian virtual</span><em>›</em></button>
+    <div class="rowh"><h2>Program saya</h2><button id="progAdd" class="btn" aria-expanded="false" aria-controls="progAddB">+ Tambah</button></div>
+    <div class="padd" id="progAddB" hidden><button id="progNew" class="btn">Baru<small>Isi sendiri</small></button><button id="progGen" class="btn">Jana<small>App buatkan</small></button><button id="progPaste" class="btn">Tampal<small>Teks disalin</small></button></div>
     <div id="progList"></div>
   </div>
   <div id="editor" hidden>
@@ -728,7 +732,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-5'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-6'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -947,12 +951,12 @@ $('#rtOpen').onclick=async()=>{try{const m=await loadRT();show('rt');m.open()}ca
 /* ============================== PROGRAM LIST / EDITOR ============================== */
 function renderProgList(){
   if(window.coReady)renderCoach();$('#progList').innerHTML=P.filter(p=>p.id!=='coach').map(p=>{const t=progStats(p);return `<div class="pcard${p.id===curPid?' sel':''}" data-id="${p.id}" role="button" tabindex="0">
-    <div class="ptop"><div><b>${esc(p.name)}</b><span class="mut small">${fmtT(t.sec)} · ${t.dist.toFixed(1)} km · ${p.segs.length} segmen</span></div>
-    <button class="pcopy" data-copy="${p.id}" aria-label="Salin program">⧉</button><button class="play" data-run="${p.id}" aria-label="Larian">▶</button></div>
-    <div class="chart mini">${chartHTML(p.segs)}</div></div>`}).join('')}
-$('#progList').addEventListener('click',e=>{const cp=e.target.closest('[data-copy]');if(cp){copyProg(P.find(p=>p.id===cp.dataset.copy));return}const r=e.target.closest('[data-run]');if(r){selectProg(r.dataset.run);show('run');return}
+    <div class="ptop"><div><b>${esc(p.name)}</b><span class="mut small">${fmtT(t.sec)} · ${t.dist.toFixed(1)} km</span></div>
+    <button class="play" data-run="${p.id}" aria-label="Larian">▶</button></div></div>`}).join('')}
+$('#progList').addEventListener('click',e=>{const r=e.target.closest('[data-run]');if(r){selectProg(r.dataset.run);show('run');return}
   const c=e.target.closest('.pcard');if(c)openEditor(c.dataset.id)});
 function selectProg(id){curPid=id;LS.set('tm.cur',id)}
+const pAdd=on=>{$('#progAddB').hidden=!on;$('#progAdd').setAttribute('aria-expanded',on)};$('#progAdd').onclick=()=>pAdd($('#progAddB').hidden);$('#progAddB').addEventListener('click',e=>{if(e.target.closest('button'))pAdd(false)});
 $('#progNew').onclick=()=>{const p={id:uid(),name:'Program baru '+(P.length+1),segs:mkSegs([[5,4.5,1],[20,6,2],[5,4.5,0]])};P.push(p);saveProgs(1);openEditor(p.id);setTimeout(()=>{$('#edName').focus();$('#edName').select()},50)};
 const edProg=()=>P.find(p=>p.id===editPid);
 function openEditor(id){editPid=id;selectProg(id);$('#progListWrap').hidden=true;$('#editor').hidden=false;renderEditor();window.scrollTo(0,0)}
@@ -2315,7 +2319,8 @@ async function editGoal(){const p=ask('Matlamat mingguan',`<div class="fr"><labe
   const a=$('#gMin'),b=$('#gSes');if(!await p)return;const m=num(a.value),s=num(b.value);
   if(m==null||m<10||m>3000||s==null||s<1||s>21){toast('Nilai tidak sah','bad');return}
   S.goalMin=Math.round(m);S.goalSes=Math.round(s);LS.set('tm.settings',S);renderGoalBar();renderStats();toast('Matlamat dikemas kini ✓','ok')}
-function renderGoalBar(){const el=$('#goalBar');if(el)el.innerHTML=goalHTML(true)}
+function renderGoalBar(){const el=$('#goalBar');if(!el)return;const w=weekSum(weekStart()),gm=+S.goalMin||150,gs=+S.goalSes||3;
+  el.innerHTML=`<button class="card rtop slim" data-goal-edit aria-label="Matlamat minggu ini, tekan untuk ubah"><span>Minggu ini${w.min>=gm&&w.n>=gs?' <b class="okt">✓</b>':''}</span><span class="gv"><b>${Math.round(w.min)}</b>/${gm} min</span><span class="gv g2"><b>${w.n}</b>/${gs} sesi</span></button>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-goal-edit]'))editGoal()});
 function goalCheck(before){const w=weekSum(weekStart()),gm=+S.goalMin||150,gs=+S.goalSes||3;
   if(!(before.min>=gm&&before.n>=gs)&&w.min>=gm&&w.n>=gs)setTimeout(()=>{SND.done();toast('🎯 Matlamat minggu ini tercapai! Tahniah','ok')},1600)}
@@ -2583,21 +2588,21 @@ function coActHTML(a){const o=S.coach!==false&&coAct(a);if(!o)return '';
 let coNow=null;
 function renderCoach(){const el=$('#coach');if(!el)return;if(S.coach===false){el.innerHTML='';return}
   const o=coNow=coDay();
-  el.innerHTML=`<div class="card co main"><div class="coh">Jurulatih · hari ini${o.tag?`<span>${o.tag}</span>`:''}</div><h3>${esc(o.t)}</h3><p>${esc(o.why)}</p>
-    ${o.ill?'<p class="warnt">Sakit dada, pening atau sesak nafas luar biasa? Dapatkan bantuan perubatan segera.</p>':''}
-    ${o.segs?`<div class="chart mini">${chartHTML(mkSegs(o.segs))}</div><div class="mut small">${progStats({segs:mkSegs(o.segs)}).dist.toFixed(1)} km · incline hingga ${fmtI(Math.max(...o.segs.map(s=>s[2])))}%</div>`:''}
-    <div class="btns">${o.segs?'<button class="btn acc" data-co="go">▶ Mula</button>':''}${o.act?`<button class="btn" data-co="act">Lihat analisis</button>`:''}<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button><button class="btn" data-co="ai">Tanya AI</button></div><button class="cgo" data-co="plan">Rancangan minggu ini<span>›</span></button></div>`}
-$('#coach').addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||!coNow)return;
-  if(b.dataset.co==='ch')return coChange();if(b.dataset.co==='ai'||b.dataset.co==='plan')return coOpen(b.dataset.co);if(b.dataset.co==='act')return openActivity(coNow.act);
+  el.innerHTML=`<div class="card co main"><div class="coh">Jurulatih · hari ini<button class="colg" data-co="plan">Lagi ›</button></div><h3>${esc(o.t)}</h3><p>${esc(o.why)}</p>${coIll(o)}
+    <div class="btns">${o.segs?coBtn.go:o.act?coBtn.act:coBtn.ch(o)}</div></div>`}
+const coIll=o=>o.ill?'<p class="warnt">Sakit dada, pening atau sesak nafas luar biasa? Dapatkan bantuan perubatan segera.</p>':'';
+const coBtn={go:'<button class="btn acc" data-co="go">▶ Mula</button>',act:'<button class="btn" data-co="act">Lihat analisis</button>',ch:o=>`<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button>`};
+['#coach','#v-coach'].forEach(q=>$(q).addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||!coNow)return;
+  if(b.dataset.co==='ch')return coChange();if(b.dataset.co==='plan')return coOpen('plan');if(b.dataset.co==='act'){const id=coNow.act;show('hist');return openActivity(id)}
   if(run){show('run');toast('Larian sedang berjalan','warn');return}
-  let p=P.find(x=>x.id==='coach');if(!p)P.push(p={id:'coach'});p.name='Jurulatih · '+coNow.t;p.segs=mkSegs(coNow.segs);saveProgs(1);selectProg('coach');show('run')});
+  let p=P.find(x=>x.id==='coach');if(!p)P.push(p={id:'coach'});p.name='Jurulatih · '+coNow.t;p.segs=mkSegs(coNow.segs);saveProgs(1);selectProg('coach');show('run')}));
 async function coChange(){const c={f:'biasa',...coGet()};
   const grp=(k,t,o)=>`<h4 class="cq">${t}</h4><div class="cchip" data-g="${k}">${o.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
   const p=ask('Macam mana badan hari ini?',grp('f','Keadaan badan',[['segar','Segar'],['biasa','Biasa'],['penat','Penat'],['sakit','Sakit / tak sihat']])+grp('m','Masa yang ada',[['','Ikut jurulatih'],[15,'15 min'],[25,'25 min'],[35,'35 min'],[45,'45 min']])+grp('k','Jenis latihan',[['','Ikut jurulatih'],['walk','Jalan pantas'],['hill','Bukit'],['int','Interval']])+'<div class="cnew" id="coNew" aria-live="polite"></div>','Guna cadangan ini');
   const box=$('#mBody'),draw=()=>{box.querySelectorAll('.cchip').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=String(c[g.dataset.g]||'')===b.dataset.v;b.classList.toggle('act',on);b.setAttribute('aria-pressed',on)}));
     const o=coDay(c);$('#coNew').innerHTML=`<b>${esc(o.t)}</b><p>${esc(o.why)}</p>`};
   box.querySelectorAll('.cchip button').forEach(b=>b.onclick=()=>{const g=b.parentNode.dataset.g,v=b.dataset.v;c[g]=g==='m'?+v||0:v;draw()});draw();
-  if(!await p)return;LS.set('tm.coach',{d:dayKey(Date.now()),f:c.f,m:c.m||0,k:c.k||''});renderCoach()}
+  if(!await p)return;LS.set('tm.coach',{d:dayKey(Date.now()),f:c.f,m:c.m||0,k:c.k||''});renderCoach();if(view==='coach')renderCoPg()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(view==='prog')renderCoach();if(view==='coach'&&coPg==='plan')renderCoPg()});
 $('[data-set="coach"]').addEventListener('change',()=>renderCoach());
 /* ---------- halaman Jurulatih: sebab, rancangan minggu, Tanya AI ---------- */
@@ -2623,20 +2628,19 @@ function coFacts(now=Date.now(),c=coGet()){const h=H.filter(a=>coOK(a)&&a.at<=no
     r.push(['Masa lebih had heart rate',l.hasHr?fmtT(Math.round(l.over)):'Tiada data']);r.push(['Hari latihan berturut',String(st)])}
   else r.push(['Sejarah latihan','Belum ada']);
   r.push(['Baki matlamat minggu',w.min>=gm?'Tercapai':Math.round(gm-w.min)+' min']);r.push(['Speed maksimum',`${fmtI(+S.maxSpeed||19)} km/j`]);return r}
-function coPlanHTML(){const o=coDay(),w=coWeek(),ic={done:'✓',none:'–',plan:'',rest:''};
+function coPlanHTML(){const o=coNow=coDay(),w=coWeek(),ic={done:'✓',none:'–',plan:'',rest:''};
   const row=d=>{const a=d.acts&&d.acts[d.acts.length-1],lv=a?coLoad(a).lv:d.o&&d.o.segs?coLoad(coSim(d.o,0)).lv:-1;
     const t=a?d.acts.map(coName).join(' + '):d.st==='plan'?d.o.t:d.st==='none'?'Tiada latihan':'Rehat';
     const s=[d.now?'Hari ini':'',a?'Siap':'',lv>=0?COLV[lv]:''].filter(Boolean).join(' · ');
     const tag=a?`button type="button" data-act="${a.id}"`:'div';
     return `<${tag} class="cwd ${d.st}${d.now?' now':''}"><span>${HARI[d.i]}</span><div><b>${esc(t)}</b>${s?`<small>${s}</small>`:''}</div><i aria-hidden="true">${ic[d.st]}</i></${a?'button':'div'}>`};
-  const sum=w.min>=w.gm?`Jika ikut rancangan: ${w.min} minit minggu ini. Matlamat ${w.gm} minit tercapai.`:`Jika ikut rancangan: ${w.min} daripada ${w.gm} minit. Jurulatih tidak memaksa baki itu supaya latihan tidak naik mendadak.`;
   return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Jurulatih</h2></div>
-    <div class="card co"><div class="coh">Kenapa ${esc(o.t.charAt(0).toLowerCase()+o.t.slice(1))}?</div><p style="margin-top:8px">${esc(o.why)}</p>${coFacts().map(([k,v])=>`<div class="cfa"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+    <div class="card co main"><div class="coh">Hari ini${o.tag?`<span>${o.tag}</span>`:''}</div><h3>${esc(o.t)}</h3><p>${esc(o.why)}</p>${coIll(o)}<div class="btns">${o.segs?coBtn.go:''}${o.act?coBtn.act:''}${coBtn.ch(o)}</div></div>
     <h3>Minggu ini</h3><div class="card cwk">${w.days.map(row).join('')}</div>
-    <p class="mut small cnt">${sum}<br>Tertinggal sesi? Rancangan disusun semula sendiri.</p>
-    ${coTrendHTML()}
-    <button class="btn acc wide" data-cp="ai">Tanya AI</button>
-    <p class="mut small cnt">Panduan umum, bukan nasihat perubatan.</p>`}
+    <p class="mut small cnt">Jika ikut rancangan: ${w.min} daripada ${w.gm} minit. Sesi tertinggal disusun semula sendiri.</p>
+    <details class="dt"><summary>Kenapa cadangan ini?${CV}</summary>${coFacts().map(([k,v])=>`<div class="cfa"><span>${k}</span><b>${v}</b></div>`).join('')}<p class="mut small">Panduan umum, bukan nasihat perubatan.</p></details>
+    <button class="card rtop slim" data-cp="ai"><span>Tanya AI</span><em>›</em></button>`}
+const CV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 /* Tanya AI: app hanya sediakan teks. Pengguna sendiri yang salin dan hantar */
 let coQ='';const coAIo=()=>({r:true,h:true,w:false,a:false,note:'',...LS.get('tm.coAI',{})});
 function coAIText(o=coAIo(),q=coQ,now=Date.now()){const L=['Saya berlatih menggunakan treadmill di rumah. Jawab dalam Bahasa Melayu yang mudah.',''],n1=v=>(+v||0).toFixed(1);
@@ -2654,14 +2658,14 @@ function coAIText(o=coAIo(),q=coQ,now=Date.now()){const L=['Saya berlatih menggu
   return L.join('\n')}
 function coAIHTML(){const o=coAIo(),sw=(k,t,s)=>`<label class="fr"><span class="fl">${t}${s?`<small>${s}</small>`:''}</span><span class="sw"><input type="checkbox" data-ai="${k}"${o[k]?' checked':''}${k==='h'&&!o.r?' disabled':''}><i></i></span></label>`;
   return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Tanya AI</h2></div>
-    <p class="mut">App sediakan teks. Anda yang salin dan hantar ke Claude atau ChatGPT.</p>
-    <div class="card">${sw('r','Latihan 28 hari lepas')}${sw('h','Heart rate')}${sw('w','Berat dan lemak')}${sw('a','Umur dan had heart rate')}</div>
-    <h3>Soalan anda</h3><textarea class="ptxt cin" id="aiQ" rows="2" maxlength="500" placeholder="Contoh: Macam mana nak lari 5 km tanpa berhenti?">${esc(coQ)}</textarea>
-    <h3>Perlu AI ambil kira</h3><textarea class="ptxt cin" id="aiN" rows="2" maxlength="300" placeholder="Contoh: kecederaan, masa yang sesuai">${esc(o.note)}</textarea><p class="mut small">Disimpan dalam handphone ini dan dimasukkan dalam teks setiap kali.</p>
-    <div class="card cfa cml"><span>Speed maksimum dalam teks</span><b>${fmtI(+S.maxSpeed||19)} km/j</b><button class="btn sm" data-cp="lim">Ubah</button></div>
-    <h3>Teks yang akan disalin</h3><pre class="cai" id="aiT" tabindex="0"></pre>
-    <div class="btns"><button class="btn acc" data-cp="copy">Salin teks</button>${navigator.share?'<button class="btn" data-cp="share">Kongsi…</button>':''}</div>
-    <div class="card cml cfa" style="margin-top:12px"><span><b>Sudah dapat jawapan?</b><small>Salin jawapan AI, kemudian tampal di sini</small></span><button class="btn sm" data-cp="paste">Tampal</button></div>`}
+    <h3>1. Tulis soalan</h3><textarea class="ptxt cin" id="aiQ" rows="3" maxlength="500" aria-label="Soalan anda" placeholder="Contoh: Program apa sesuai untuk esok?">${esc(coQ)}</textarea>
+    <h3>2. Salin, kemudian tampal dalam Claude atau ChatGPT</h3><button class="btn acc wide" data-cp="copy">Salin teks</button>
+    <h3>3. Salin jawapan AI, kemudian</h3><button class="btn wide" data-cp="paste">Tampal jawapan</button>
+    <details class="dt ait"><summary><span>Lihat dan ubah teks<small>Data disertakan, catatan kecederaan, teks penuh</small></span>${CV}</summary>
+      ${sw('r','Latihan 28 hari lepas')}${sw('h','Heart rate')}${sw('w','Berat dan lemak')}${sw('a','Umur dan had heart rate')}
+      <h3>Perlu AI ambil kira</h3><textarea class="ptxt cin" id="aiN" rows="2" maxlength="300" aria-label="Perlu AI ambil kira" placeholder="Contoh: kecederaan, masa yang sesuai">${esc(o.note)}</textarea><p class="mut small">Disimpan dalam handphone ini dan dimasukkan setiap kali.</p>
+      <div class="cfa"><span>Speed maksimum dalam teks</span><b>${fmtI(+S.maxSpeed||19)} km/j</b><button class="btn sm" data-cp="lim">Ubah</button></div>
+      <h3>Teks penuh</h3><pre class="cai" id="aiT" tabindex="0"></pre>${navigator.share?'<div class="btns"><button class="btn" data-cp="share">Kongsi…</button></div>':''}</details>`}
 let coPg='plan',coFrom='prog';const coAIDraw=()=>{$('#aiT').textContent=coAIText()};
 function renderCoPg(){$('#v-coach').innerHTML=coPg==='ai'?coAIHTML():coPlanHTML();if(coPg==='ai')coAIDraw()}
 function coOpen(pg,from='prog'){coPg=pg;coFrom=from;if(!spPush)try{history.pushState({sp:1},'');spPush=true}catch(e){}show('coach')}
@@ -2670,7 +2674,7 @@ $('#v-coach').addEventListener('input',e=>{const t=e.target,o=coAIo();if(t.datas
 $('#v-coach').addEventListener('click',async e=>{const r=e.target.closest('[data-act]');if(r){const id=r.dataset.act;show('hist');openActivity(id);return}
   const b=e.target.closest('[data-cp]');if(!b)return;const k=b.dataset.cp;
   if(k==='back')coBack();else if(k==='ai')coOpen('ai','plan');else if(k==='lim')show('set','lari');
-  else if(k==='copy'){try{await navigator.clipboard.writeText(coAIText());toast('Teks disalin ✓ Tampal dalam Claude atau ChatGPT','ok')}catch(x){const g=getSelection(),n=document.createRange();n.selectNodeContents($('#aiT'));g.removeAllRanges();g.addRange(n);toast('Tidak dapat salin sendiri. Teks sudah dipilih, tekan lama dan pilih Salin','warn')}}
+  else if(k==='copy'){try{await navigator.clipboard.writeText(coAIText());toast('Teks disalin ✓ Tampal dalam Claude atau ChatGPT','ok')}catch(x){$('.ait').open=true;const g=getSelection(),n=document.createRange();n.selectNodeContents($('#aiT'));g.removeAllRanges();g.addRange(n);toast('Tidak dapat salin sendiri. Teks sudah dipilih, tekan lama dan pilih Salin','warn')}}
   else if(k==='share'){try{await navigator.share({text:coAIText()})}catch(x){if(x.name!=='AbortError')toast('Kongsi gagal: '+(x.message||x),'warn')}}
   else if(k==='paste'){const p=await pasteProg();if(p){show('prog');openEditor(p.id)}}});
 var coReady=true;renderCoach();
