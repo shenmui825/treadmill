@@ -721,7 +721,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-1'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-2'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -753,6 +753,9 @@ if(!Array.isArray(P)||!P.length||!P.every(validProg)){P=samplePrograms();LS.set(
 if(!LS.get('tm.seedLemak',0)){const nm='Bakar Lemak Mesra Lutut 30 min';
   if(!P.some(p=>p.name===nm)){P.unshift({id:uid(),name:nm,segs:mkSegs([[3,3.5,0],[2,4.2,1],[4,4.8,2],[4,5,3],[4,4.8,4],[4,5,3],[4,4.8,2],[2,4,1],[3,3.2,0]])});LS.set('tm.programs',P)}
   LS.set('tm.seedLemak',1)}
+if(!LS.get('tm.seedInt8',0)){const nm='Interval Mesra Lutut 30 min';
+  if(!P.some(p=>p.name===nm)){P.unshift({id:uid(),name:nm,segs:mkSegs([[4,4.5,1],[2,5.5,1],[1,7,1],[2,5,1],[1,7.5,1],[2,5,1],[1,8,1],[2,5,1],[1,8,1],[2,5,1],[1,7.5,1],[2,5,1],[1,7,1],[2,5,1],[3,4.5,0],[3,3.5,0]])});LS.set('tm.programs',P)}
+  LS.set('tm.seedInt8',1)}
 P.forEach(p=>{p.id=p.id||uid();p.segs.forEach(s=>{s.id=s.id||uid();s.min=+s.min;s.speed=+s.speed;s.incl=+s.incl})});
 let curPid=LS.get('tm.cur',P[0].id); if(!P.find(p=>p.id===curPid))curPid=P[0].id;
 let editPid=null, view='prog', run=null, tickT=null;
@@ -1951,7 +1954,7 @@ $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     list.forEach(p=>P.push({id:uid(),name:String(p.name).slice(0,60),segs:p.segs.map(s=>({id:uid(),min:clamp(+s.min,0.1,600),speed:clamp(+s.speed,0.5,25),incl:clamp(+s.incl,0,30)}))}));
     saveProgs(1);renderProgList();toast(`${list.length} program diimport`,'ok')}catch(err){toast('Import gagal: '+err.message,'bad')}};
 $('#rstBtn').onclick=async()=>{if(!await ask('Set semula semua?','<p>Semua program dan tetapan akan dipadam dan diganti dengan contoh asal.</p>','Set semula','Batal',true))return;
-  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats','tm.wlog','tm.scale','tm.lastBackup','tm.gdOk','tm.gdLast','tm.gdPend','tm.seedLemak','tm.routes','tm.rtC','tm.rtSpd','tm.shareMap','tm.coach'].forEach(LS.del);location.reload()};
+  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats','tm.wlog','tm.scale','tm.lastBackup','tm.gdOk','tm.gdLast','tm.gdPend','tm.seedLemak','tm.seedInt8','tm.routes','tm.rtC','tm.rtSpd','tm.shareMap','tm.coach'].forEach(LS.del);location.reload()};
 
 /* ============================== INIT ============================== */
 if(!hasBT()){const w=$('#btWarn');w.hidden=false;w.textContent=!window.isSecureContext?'Halaman ini bukan https — Web Bluetooth dimatikan. Buka melalui GitHub Pages (https).':'Pelayar ini tiada Web Bluetooth. Guna Chrome di Android. App masih boleh digunakan dalam mod panduan.';
