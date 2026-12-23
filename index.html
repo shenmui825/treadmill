@@ -428,6 +428,10 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 .chl{display:flex;flex-direction:column;gap:10px;padding-bottom:12px;min-height:calc(100dvh - 300px)}.bu,.bm{padding:10px 14px;max-width:88%;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.45;-webkit-user-select:text;user-select:text}.bu{align-self:flex-end;background:#4a301d;border-radius:16px 16px 4px 16px}.bm{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px}.bw{color:var(--mut)}.be{border-color:var(--warn);white-space:normal}.bp{width:88%;margin:0}.bq{display:grid;gap:8px;justify-items:start}.bq .btn{text-align:left}
 .chin{position:sticky;bottom:var(--nh,64px);display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:8px 0;z-index:5}.chin textarea{flex:1;min-width:0;min-height:46px;max-height:130px;resize:none;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px}.chin .btn{min-height:46px}
 .cgear{margin-left:auto}.clk{display:grid;place-items:center;text-decoration:none;color:var(--tx)}.ckey{width:100%;min-height:46px;margin-bottom:8px;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px}
+@media (max-width:480px){nav button{font-size:11px}}
+.coT .btn.crp{font-size:15px;padding:0 14px;margin-left:auto}.coT .crp+.cgear{margin-left:0}
+.cojs{padding:12px 14px;margin-bottom:12px}#v-coach .cojs h3{font-size:17px;margin:0 0 3px;color:var(--acc2)}.cojs p{margin:0;color:var(--mut);font-size:14px}.cojs .btns,.cojs .cmood{margin-top:10px}.cojs .cmood>span{flex:0 0 auto;align-self:center;font-size:13px}
+#v-coach.chm:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - var(--hh,58px) - 100px)}#v-coach.chm .chl{min-height:0;flex:1}
 .ait{margin-top:20px}.ait summary small{display:block;color:var(--mut);font-weight:400;font-size:13px}.ait>:last-child,.dt>p:last-child{margin-bottom:14px}
 .coT{display:flex;align-items:center;gap:12px;margin-bottom:12px}.coT h2{margin:0}.coT .btn{min-width:44px;padding:0;font-size:22px}#v-coach h3{margin:16px 0 8px}
 .cfa{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.cfa>span{flex:1}.cfa small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}.cfa .cl0{color:var(--ok)}.cfa .cl1{color:var(--warn)}.cfa .cl2{color:var(--bad)}.cml{padding:10px 14px;border:1px solid var(--line)}
@@ -447,7 +451,6 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 <!-- ================= PROGRAM ================= -->
 <section id="v-prog">
   <div id="progListWrap">
-    <div id="coach"></div>
     <div id="goalBar"></div>
     <button class="card rtop slim" id="rtOpen"><span>Larian virtual</span><em>›</em></button>
     <div class="rowh"><h2>Program saya</h2><button id="progAdd" class="btn" aria-expanded="false" aria-controls="progAddB">+ Tambah</button></div>
@@ -617,7 +620,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
       <label class="fr"><span class="fl">Segerak dengan treadmill<small>Bila treadmill disambung: tiada kiraan detik app, pemasa bermula bila tali treadmill mula bergerak. Tanpa treadmill: kiraan detik 3 saat.</small></span><span class="sw"><input type="checkbox" data-set="syncBelt"><i></i></span></label>
     </div>
     <h3>Jurulatih</h3>
-    <div class="card"><label class="fr"><span class="fl">Jurulatih<small>Cadangan latihan harian dan analisis sejarah, dikira dalam handphone ini. Panduan umum, bukan nasihat perubatan.</small></span><span class="sw"><input type="checkbox" data-set="coach"><i></i></span></label></div>
+    <div class="card"><label class="fr"><span class="fl">Jurulatih<small>Tab Jurulatih: cadangan harian, rancangan dan sembang. Panduan umum, bukan nasihat perubatan.</small></span><span class="sw"><input type="checkbox" data-set="coach"><i></i></span></label></div>
     <h3>Langkah laras</h3>
     <div class="card">
       <div class="fr"><label>Langkah laras speed</label><select data-set="spdStep" data-num><option value="0.1">0.1 km/j</option><option value="0.2">0.2 km/j</option><option value="0.5">0.5 km/j</option><option value="1">1.0 km/j</option></select></div>
@@ -724,8 +727,9 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 <nav>
   <button data-v="prog" class="act"><svg viewBox="0 0 24 24"><path d="M4 20V12M9 20V6M14 20V10M19 20V4"/></svg>Program</button>
   <button data-v="run"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>Aktiviti<i class="live" id="navLive" hidden></i></button>
+  <button data-v="coach"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>Jurulatih</button>
   <button data-v="weigh"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8 11a4.2 4.2 0 0 1 8 0zM12 11l1.200-2"/></svg>Timbang</button>
-  <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>Ringkasan aktiviti</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>Ringkasan</button>
   <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Tetapan</button>
 </nav>
 
@@ -737,7 +741,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-16'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-17'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -935,7 +939,7 @@ function renderHrInfo(){const m=hrMaxAge(),l=hrLimit(),r=hrRest(),z=[.5,.6,.7,.8
 $('#flash').onclick=()=>$('#flash').hidden=true;
 
 /* ============================== NAV ============================== */
-function show(v,sub){view=v;document.body.classList.toggle('setw',v==='set');if(v!=='set'&&v!=='coach')setLeave();$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===(v==='rt'||v==='coach'?'prog':v)));
+function show(v,sub){view=v;document.body.classList.toggle('setw',v==='set');if(v!=='set'&&v!=='coach')setLeave();$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===(v==='rt'?'prog':v)));
   if(v==='prog'){editPid&&P.find(p=>p.id===editPid)?renderEditor():closeEditor()}
   if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
   if(v==='weigh')renderWeigh();
@@ -944,7 +948,7 @@ function show(v,sub){view=v;document.body.classList.toggle('setw',v==='set');if(
   if(v==='hist'){actId&&H.find(a=>a.id===actId)?openActivity(actId):closeActivity()}
   document.body.classList.toggle('wide',v==='hist');syncRunLive();
   window.scrollTo(0,0)}
-$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$$('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='coach'){setLeave();coPg='ai'}show(b.dataset.v)});
 $('#chipTM').onclick=$('#chipHR').onclick=()=>show('set','sambung');
 $('#chipRad').onclick=$('#rRad').onclick=()=>RAD.toggle();
 
@@ -2594,10 +2598,10 @@ function coTrendHTML(){const o=S.coach!==false&&coTrend();if(!o)return '';
 function coActHTML(a){const o=S.coach!==false&&coAct(a);if(!o)return '';
   return `<div class="card co"><div class="coh">Kata jurulatih<span class="cl${o.lv}">Sesi ${COLV[o.lv].toLowerCase()}</span></div><ul>${o.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${coRpeHTML(a)}</div>`}
 let coNow=null;
-function renderCoach(){const el=$('#coach');if(!el)return;if(S.coach===false){el.innerHTML='';return}
-  const o=coNow=coDay(),s=coSay(o);
-  el.innerHTML=`<div class="card co main"><div class="coh">Jurulatih<button class="colg" data-co="plan">Lagi ›</button></div><h3>${esc(s.h)}</h3><p>${s.p}</p>${coIll(o)}${coMood(o)}
-    ${o.act?'':`<div class="btns">${o.segs?coBtn.go:coBtn.ch(o)}</div>`}<button class="cask" data-co="ai">Tanya jurulatih…</button></div>`}
+/* kad ringkas di atas sembang; butiran penuh di halaman Rancangan */
+function coCard(){const o=coNow=coDay(),s=coSay(o),h=o.segs?'Hari ini: '+o.t.charAt(0).toLowerCase()+o.t.slice(1):o.t;
+  return `<div class="card co main cojs"><h3>${esc(h)}</h3><p>${o.act?esc(coNext()):esc(o.segs&&o.why?o.why:s.h)}</p>${coIll(o)}${coMood(o)}${o.act?'':`<div class="btns">${o.segs?coBtn.go:coBtn.ch(o)}</div>`}</div>`}
+function renderCoach(){$('nav [data-v="coach"]').hidden=S.coach===false;if(view!=='coach')return;if(coPg==='plan')renderCoPg();else{const el=$('#coCard');if(el)el.innerHTML=coCard()}}
 /* ---------- nasihat: disusun ikut kepentingan. Yang pertama jadi tajuk kad, selebihnya di halaman Jurulatih ---------- */
 const HARIP=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
 function coNext(now=Date.now()){const w=coWeek(now),i=w.days.findIndex(d=>d.now),d=w.days.find((x,k)=>k>i&&x.st==='plan');return d?`Seterusnya ${d.i===i+1?'esok':'hari '+HARIP[d.i]}: ${d.o.t.toLowerCase()}.`:'Tiada latihan lagi dirancang minggu ini, jadi rehat atau jalan ringan.'}
@@ -2629,27 +2633,27 @@ function coTips(o=coDay(),now=Date.now()){const T=[],h=H.filter(a=>coOK(a)&&a.at
   if(!T.length)T.push(w.n?`${w.n} sesi siap minggu ini. Teruskan rentak yang sama.`:'Minggu baru. Satu sesi hari ini permulaan yang baik.');
   return T}
 const coSay=o=>{const t=coTips(o),x=o.segs?`<b>Cadangan: ${esc(o.t.charAt(0).toLowerCase()+o.t.slice(1))}.</b> ${/berturut-turut/.test(t[0])&&/berturut-turut/.test(o.why)?'':esc(o.why)}`:o.act?esc(coNext()):esc(o.why);return{h:t[0],p:x,more:t.slice(1,4)}};
-const coMood=o=>o.segs&&!coGet().d?`<div class="cmood"><span>Badan macam mana?</span>${[['segar','Segar'],['biasa','Biasa'],['penat','Penat']].map(([v,l])=>`<button class="btn" data-mood="${v}">${l}</button>`).join('')}</div>`:'';
+const coMood=o=>!o.act&&(o.segs||coGet().d)?`<div class="cmood"><span>Badan macam mana?</span>${[['segar','Segar'],['biasa','Biasa'],['penat','Penat']].map(([v,l])=>`<button class="btn${coGet().d&&coGet().f===v?' act':''}" data-mood="${v}" aria-pressed="${!!coGet().d&&coGet().f===v}">${l}</button>`).join('')}</div>`:'';
 /* satu soalan selepas latihan */
 const coRpeOK=a=>a&&S.coach!==false&&coOK(a);
 const coRpeIn=a=>`<div class="coh">Rasa macam mana?</div><div class="cmood">${[[1,'Ringan'],[2,'Sesuai'],[3,'Berat']].map(([v,l])=>`<button type="button" class="btn${a.rpe===v?' act':''}" data-rpe="${v}" aria-pressed="${a.rpe===v}">${l}</button>`).join('')}</div>${a.rpe?`<p aria-live="polite">${esc(coAfter(a))}</p>`:''}`;
 const coRpeHTML=a=>coRpeOK(a)&&(a.rpe||Date.now()-a.at<3*DAY)?`<div class="crpe" data-rid="${a.id}">${coRpeIn(a)}</div>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rpe]');if(b){const x=b.closest('[data-rid]'),a=H.find(q=>q.id===x.dataset.rid);if(!a)return;a.rpe=+b.dataset.rpe;saveHist();x.innerHTML=coRpeIn(a);renderCoach();return}
-  const m=e.target.closest('[data-mood]');if(m){LS.set('tm.coach',{d:dayKey(Date.now()),f:m.dataset.mood,m:0,k:''});renderCoach();if(view==='coach')renderCoPg()}});
+  const m=e.target.closest('[data-mood]');if(m){LS.set('tm.coach',{d:dayKey(Date.now()),f:m.dataset.mood,m:0,k:''});renderCoach()}});
 const coIll=o=>o.ill?'<p class="warnt">Sakit dada, pening atau sesak nafas luar biasa? Dapatkan bantuan perubatan segera.</p>':'';
 const coBtn={go:'<button class="btn acc" data-co="go">▶ Mula</button>',ch:o=>`<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button>`};
-['#coach','#v-coach'].forEach(q=>$(q).addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||!coNow)return;
-  if(b.dataset.co==='ch')return coChange();if(b.dataset.co==='plan'||b.dataset.co==='ai')return coOpen(b.dataset.co);
+$('#v-coach').addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||!coNow)return;
+  if(b.dataset.co==='ch')return coChange();
   if(run){show('run');toast('Larian sedang berjalan','warn');return}
-  let p=P.find(x=>x.id==='coach');if(!p)P.push(p={id:'coach'});p.name='Jurulatih · '+coNow.t;p.segs=mkSegs(coNow.segs);saveProgs(1);selectProg('coach');show('run')}));
+  let p=P.find(x=>x.id==='coach');if(!p)P.push(p={id:'coach'});p.name='Jurulatih · '+coNow.t;p.segs=mkSegs(coNow.segs);saveProgs(1);selectProg('coach');show('run')});
 async function coChange(){const c={f:'biasa',...coGet()};
   const grp=(k,t,o)=>`<h4 class="cq">${t}</h4><div class="cchip" data-g="${k}">${o.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
   const p=ask('Macam mana badan hari ini?',grp('f','Keadaan badan',[['segar','Segar'],['biasa','Biasa'],['penat','Penat'],['sakit','Sakit / tak sihat']])+grp('m','Masa yang ada',[['','Ikut jurulatih'],[15,'15 min'],[25,'25 min'],[35,'35 min'],[45,'45 min']])+grp('k','Jenis latihan',[['','Ikut jurulatih'],['walk','Jalan pantas'],['hill','Bukit'],['int','Interval']])+'<div class="cnew" id="coNew" aria-live="polite"></div>','Guna cadangan ini');
   const box=$('#mBody'),draw=()=>{box.querySelectorAll('.cchip').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=String(c[g.dataset.g]||'')===b.dataset.v;b.classList.toggle('act',on);b.setAttribute('aria-pressed',on)}));
     const o=coDay(c);$('#coNew').innerHTML=`<b>${esc(o.t)}</b><p>${esc(o.why)}</p>`};
   box.querySelectorAll('.cchip button').forEach(b=>b.onclick=()=>{const g=b.parentNode.dataset.g,v=b.dataset.v;c[g]=g==='m'?+v||0:v;draw()});draw();
-  if(!await p)return;LS.set('tm.coach',{d:dayKey(Date.now()),f:c.f,m:c.m||0,k:c.k||''});renderCoach();if(view==='coach')renderCoPg()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(view==='prog')renderCoach();if(view==='coach'&&coPg==='plan')renderCoPg()});
+  if(!await p)return;LS.set('tm.coach',{d:dayKey(Date.now()),f:c.f,m:c.m||0,k:c.k||''});renderCoach()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;renderCoach()});
 $('[data-set="coach"]').addEventListener('change',()=>renderCoach());
 /* ---------- halaman Jurulatih: sebab, rancangan minggu, Tanya AI ---------- */
 const HARI=['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'];
@@ -2680,13 +2684,12 @@ function coPlanHTML(){const o=coNow=coDay(),s=coSay(o),w=coWeek(),ic={done:'✓'
     const s=[d.now?'Hari ini':'',a?'Siap':'',lv>=0?COLV[lv]:''].filter(Boolean).join(' · ');
     const tag=a?`button type="button" data-act="${a.id}"`:'div';
     return `<${tag} class="cwd ${d.st}${d.now?' now':''}"><span>${HARI[d.i]}</span><div><b>${esc(t)}</b>${s?`<small>${s}</small>`:''}</div><i aria-hidden="true">${ic[d.st]}</i></${a?'button':'div'}>`};
-  return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Jurulatih</h2></div>
+  return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Rancangan</h2></div>
     <div class="card co main"><div class="coh">Hari ini${o.tag?`<span>${o.tag}</span>`:''}</div><h3>${esc(s.h)}</h3><p>${s.p}</p>${coIll(o)}${coMood(o)}<div class="btns">${o.segs?coBtn.go:''}${coBtn.ch(o)}</div></div>
     ${s.more.length?`<h3>Nasihat lain</h3><div class="card co"><ul style="margin:0">${s.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
     <h3>Minggu ini</h3><div class="card cwk">${w.days.map(row).join('')}</div>
     <p class="mut small cnt">Jika ikut rancangan: ${w.min} daripada ${w.gm} minit. Sesi tertinggal disusun semula sendiri.</p>
-    <details class="dt"><summary>Kenapa cadangan ini?${CV}</summary>${coFacts().map(([k,v])=>`<div class="cfa"><span>${k}</span><b>${v}</b></div>`).join('')}<p class="mut small">Panduan umum, bukan nasihat perubatan.</p></details>
-    <button class="card rtop slim" data-cp="ai"><span>Tanya jurulatih</span><em>›</em></button>`}
+    <details class="dt"><summary>Kenapa cadangan ini?${CV}</summary>${coFacts().map(([k,v])=>`<div class="cfa"><span>${k}</span><b>${v}</b></div>`).join('')}<p class="mut small">Panduan umum, bukan nasihat perubatan.</p></details>`}
 const CV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 /* ---------- sembang dengan jurulatih: Gemini (pelan percuma), kunci milik pengguna.
    Kunci (tm.gemKey) dan perbualan (tm.coChat) hanya dalam telefon ini; tidak masuk sandaran. Kunci dihantar dalam header, bukan URL. ---------- */
@@ -2777,7 +2780,7 @@ const COQ=['Ulas latihan terakhir saya','Apa patut saya buat hari ini?','Macam m
 function coChatDraw(){const el=$('#chL');if(!el)return;
   el.innerHTML=(coLog.length?coLog.map(coBub).join(''):`<div class="bm">${H.length?'Hai! Saya sudah tengok rekod latihan anda. Nak tanya apa?':'Hai! Belum ada rekod latihan dalam peranti ini. Jika rekod anda dalam telefon lain, tekan "Pulih dari Drive" di Tetapan dahulu. Anda tetap boleh bertanya.'}</div><div class="bq">${COQ.map(q=>`<button class="btn" data-cq>${q}</button>`).join('')}</div>`)
     +(coBusy?'<div class="bm bw" role="status">Jurulatih sedang berfikir…</div>':'')+(coErr?`<div class="bm be" role="alert">${esc(coErr)}<div class="btns"><button class="btn" data-cb="retry">Cuba lagi</button></div></div>`:'');
-  $('#chS').disabled=coBusy;requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight))}
+  $('#chS').disabled=coBusy;if(coLog.length)requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight))}
 function coSetHTML(){const o=coAIo(),k=gemKey(),sw=(k,t)=>`<label class="fr"><span class="fl">${t}</span><span class="sw"><input type="checkbox" data-ai="${k}"${o[k]?' checked':''}${k==='h'&&!o.r?' disabled':''}><i></i></span></label>`;
   return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>${k?'Tetapan sembang':'Sambung jurulatih AI'}</h2></div>
     ${k?`<div class="card cfa cml"><span>Gemini<small>Kunci disimpan dalam telefon ini</small></span><button class="btn sm danger" data-cb="unkey">Buang kunci</button></div>`:`<p class="mut">Jurulatih menjawab melalui Gemini daripada Google. Buat sekali sahaja.</p>
@@ -2787,24 +2790,26 @@ function coSetHTML(){const o=coAIo(),k=gemKey(),sw=(k,t)=>`<label class="fr"><sp
     <h3>Catatan untuk jurulatih</h3><textarea class="ptxt cin" id="aiN" rows="2" maxlength="300" aria-label="Catatan untuk jurulatih" placeholder="Contoh: masa yang sesuai, sasaran saya">${esc(o.note)}</textarea>
     <p class="mut small">Pelan percuma: Google boleh guna kandungan sembang untuk memperbaiki produknya. Nama anda tidak dihantar. Kunci dan perbualan disimpan dalam telefon ini sahaja, tidak masuk sandaran.</p>
     ${coLog.length?'<button class="btn wide" data-cb="clear">Padam perbualan</button>':''}`}
-const coChatHTML=()=>`<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Jurulatih</h2><button class="btn cgear" data-cp="cfg" aria-label="Tetapan sembang">⚙</button></div>
-    <div class="chl" id="chL" aria-live="polite"></div><form class="chin" id="chF"><textarea id="chQ" rows="1" maxlength="1000" enterkeyhint="send" aria-label="Soalan anda" placeholder="Tanya jurulatih…">${esc(coDraft)}</textarea><button class="btn acc" id="chS">Hantar</button></form>`;
-let coPg='plan',coFrom='prog';
-function renderCoPg(){const cfg=coPg==='cfg'||coPg==='ai'&&!gemKey(),v=$('#v-coach');v.innerHTML=coPg==='plan'?coPlanHTML():cfg?coSetHTML():coChatHTML();
-  if(coPg==='ai'&&!cfg){document.documentElement.style.setProperty('--nh',$('nav').offsetHeight+'px');navShow();coChatDraw();$('#chF').onsubmit=e=>{e.preventDefault();const q=$('#chQ');if(coBusy||!q.value.trim())return;const t=q.value;q.value='';q.style.height='';coSend(t)};
+const coHomeHTML=k=>`<div class="coT"><h2>Jurulatih</h2><button class="btn crp" data-cp="plan">Rancangan</button><button class="btn cgear" data-cp="cfg" aria-label="Tetapan sembang">⚙</button></div><div id="coCard">${coCard()}</div>
+    ${k?`<div class="chl" id="chL" aria-live="polite"></div><form class="chin" id="chF"><textarea id="chQ" rows="1" maxlength="1000" enterkeyhint="send" aria-label="Soalan anda" placeholder="Tanya jurulatih…">${esc(coDraft)}</textarea><button class="btn acc" id="chS">Hantar</button></form>`
+      :'<div class="card"><h3 style="margin-top:0">Nak bersembang dengan jurulatih?</h3><p class="mut">Tanya apa-apa tentang latihan anda. Perlu kunci percuma daripada Google, sekali sahaja.</p><button class="btn acc wide" data-cp="cfg">Sambung jurulatih AI</button></div>'}`;
+/* 'ai' = tab utama; 'plan' dan 'cfg' = halaman dalam (butang Back pulang ke tab utama) */
+let coPg='ai';
+function renderCoPg(){const v=$('#v-coach'),k=!!gemKey(),home=coPg==='ai';v.classList.toggle('chm',home&&k);v.innerHTML=coPg==='plan'?coPlanHTML():home?coHomeHTML(k):coSetHTML();
+  if(home&&k){document.documentElement.style.setProperty('--nh',$('nav').offsetHeight+'px');navShow();coChatDraw();$('#chF').onsubmit=e=>{e.preventDefault();const q=$('#chQ');if(coBusy||!q.value.trim())return;const t=q.value;q.value='';q.style.height='';coSend(t)};
     $('#chQ').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#chF').requestSubmit()}}}}
-function coOpen(pg,from='prog'){coPg=pg;coFrom=from;if(!spPush)try{history.pushState({sp:1},'');spPush=true}catch(e){}show('coach')}
-function coBack(){if(coPg==='cfg'&&gemKey()){coPg='ai';show('coach')}else if(coPg!=='plan'&&coFrom==='plan'){coPg='plan';show('coach')}else show('prog')}
+function coOpen(pg){coPg=pg;if(!spPush)try{history.pushState({sp:1},'');spPush=true}catch(e){}show('coach')}
+function coBack(){setLeave();coPg='ai';show('coach')}
 $('#v-coach').addEventListener('input',e=>{const t=e.target,o=coAIo();if(t.id==='chQ'){coDraft=t.value;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,130)+'px';return}
   if(t.dataset.ai){o[t.dataset.ai]=t.checked;if(t.dataset.ai==='r')$('[data-ai="h"]').disabled=!t.checked}else if(t.id==='aiN')o.note=t.value;else return;LS.set('tm.coAI',o)});
 $('#v-coach').addEventListener('click',async e=>{const r=e.target.closest('[data-act]');if(r){const id=r.dataset.act;show('hist');openActivity(id);return}
   const q=e.target.closest('[data-cq]');if(q)return coSend(q.textContent);
-  const b=e.target.closest('[data-cp]');if(b){const k=b.dataset.cp;if(k==='back')coBack();else if(k==='cfg'){coPg='cfg';show('coach')}else coOpen(k,'plan');return}
+  const b=e.target.closest('[data-cp]');if(b){const k=b.dataset.cp;if(k==='back')coBack();else coOpen(k);return}
   const c=e.target.closest('[data-cb]');if(!c)return;const k=c.dataset.cb;
   if(k==='retry')coSend('');
   else if(k==='key'){const v=$('#gemIn').value.replace(/\s+/g,''),out=$('#gemOut');if(!v){out.textContent='Tampal kunci dahulu.';return}
-    c.disabled=true;out.textContent='Menyemak kunci…';try{await gemFetch('models?pageSize=1',null,v);LS.set('tm.gemKey',v);toast('Jurulatih AI disambung ✓','ok');coPg='ai';if(view==='coach')show('coach')}catch(x){out.textContent=x.message;c.disabled=false}}
-  else if(k==='unkey'){if(await ask('Buang kunci?','<p>Sembang berhenti berfungsi sehingga kunci ditampal semula. Nasihat harian tetap ada.</p>','Buang','Batal',true)){LS.del('tm.gemKey');coPg='ai';renderCoPg()}}
+    c.disabled=true;out.textContent='Menyemak kunci…';try{await gemFetch('models?pageSize=1',null,v);LS.set('tm.gemKey',v);toast('Jurulatih AI disambung ✓','ok');if(view==='coach')coBack()}catch(x){out.textContent=x.message;c.disabled=false}}
+  else if(k==='unkey'){if(await ask('Buang kunci?','<p>Sembang berhenti berfungsi sehingga kunci ditampal semula. Nasihat harian tetap ada.</p>','Buang','Batal',true)){LS.del('tm.gemKey');renderCoPg()}}
   else if(k==='clear'){if(await ask('Padam perbualan?','<p>Semua mesej dengan jurulatih dipadam dari telefon ini.</p>','Padam','Batal',true)){coLog=[];coErr='';LS.del('tm.coChat');renderCoPg()}}
   else{const m=coLog[+c.dataset.i],p=m&&coProg(m.t);if(!p)return;
     if(k==='save')addPasted(p);
@@ -2835,7 +2840,7 @@ function setLeave(){if(!spPush)return;spPush=false;spSkip=true;history.back()}
 function setGo(id){if($('#setQ').value){$('#setQ').value='';setFilter()}SP=id;setPush();setDraw();setSubs();scrollTo(0,0);if(spWide.matches){const l=$('#setList'),b=$('.srow[aria-current]'),d=b.getBoundingClientRect(),r=l.getBoundingClientRect();if(d.top<r.top)l.scrollTop-=r.top-d.top+30;else if(d.bottom>r.bottom)l.scrollTop+=d.bottom-r.bottom+30}}
 function setHome(){setLeave();$('#setQ').value='';SP=null;setFilter();setSubs()}
 let setY=0;$$('.srow').forEach(b=>b.onclick=()=>{setY=scrollY;setGo(b.dataset.go)});$('#setBack').onclick=()=>{setHome();scrollTo(0,setY)};
-addEventListener('popstate',()=>{if(spSkip){spSkip=false;return}if(!spPush)return;spPush=false;if(view==='coach'){if(modalDone){modalDone(false);coOpen(coPg,coFrom);return}if(coPg==='cfg'&&gemKey())coOpen('ai',coFrom);else if(coPg!=='plan'&&coFrom==='plan')coOpen('plan');else show('prog');return}if(view!=='set')return;if(modalDone){modalDone(false);setPush();return}setHome();scrollTo(0,setY)});
+addEventListener('popstate',()=>{if(spSkip){spSkip=false;return}if(!spPush)return;spPush=false;if(view==='coach'){if(modalDone){modalDone(false);coOpen(coPg);return}coPg='ai';show('coach');return}if(view!=='set')return;if(modalDone){modalDone(false);setPush();return}setHome();scrollTo(0,setY)});
 spWide.addEventListener('change',()=>{if(view==='set'&&SP)setPush();setDraw()});
 function setSubs(){const t=(k,x)=>{$('#sub-'+k).innerHTML=x},on=x=>x?'hidup':'tutup',tm=TM.state==='on',hr=HR.state==='on',gl=LS.get('tm.gdLast',0);
   t('sambung',tm||hr?`<b>● ${tm&&hr?'Treadmill dan heart rate':tm?'Treadmill':'Heart rate'} bersambung</b>`:'Tiada peranti bersambung');
