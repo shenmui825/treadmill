@@ -737,7 +737,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-13'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-14'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2074,9 +2074,10 @@ document.addEventListener('visibilitychange',keepAwake);
 ['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,keepAwake,{passive:true}));
 keepAwake();
 let navT=null,lastY=window.scrollY;
-function navShow(){document.body.classList.remove('navhide');clearTimeout(navT);if(isPhone())navT=setTimeout(()=>document.body.classList.add('navhide'),6000)}
+const navHide=()=>{if(!(view==='coach'&&$('#chL')))document.body.classList.add('navhide')}; // dalam sembang menu kekal, supaya kotak taip tidak terapung
+function navShow(){document.body.classList.remove('navhide');clearTimeout(navT);if(isPhone())navT=setTimeout(()=>navHide(),6000)}
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,navShow,{passive:true}));
-window.addEventListener('scroll',()=>{const y=window.scrollY;if(isPhone()&&y>lastY+8){clearTimeout(navT);document.body.classList.add('navhide')}else if(y<lastY-8)navShow();lastY=y},{passive:true});
+window.addEventListener('scroll',()=>{const y=window.scrollY;if(isPhone()&&y>lastY+8){clearTimeout(navT);navHide()}else if(y<lastY-8)navShow();lastY=y},{passive:true});
 WIDE.addEventListener('change',()=>{if(!isPhone()){clearTimeout(navT);document.body.classList.remove('navhide')}else{navShow();keepAwake()}});
 navShow();
 /* ============================== SANDARAN & PULIH ============================== */
@@ -2704,14 +2705,15 @@ function coFactsText(o=coAIo(),now=Date.now()){const L=[],n1=v=>(+v||0).toFixed(
     const w=weekSum(weekStart(now)),c=coGet();L.push(`Matlamat: ${+S.goalMin||150} minit dan ${+S.goalSes||3} sesi seminggu. Minggu ini sudah ${Math.round(w.min)} minit, ${w.n} sesi.`);
     if(c.d)L.push('Keadaan badan hari ini: '+c.f+'.');
     L.push('Rancangan app minggu ini: '+coWeek(now).days.filter(d=>d.st==='plan').map(d=>HARIP[d.i]+' '+d.o.t).join(', ')+'.')}
-  if(o.w){const e=WLOG[WLOG.length-1],g=S.wGoal;if(e){const p=WLOG.filter(x=>x.t<=e.t-21*DAY).pop();L.push(`Berat: ${n1(e.kg)} kg${e.f!=null?`, lemak badan ${n1(e.f)}%`:''}${p?` (${wDay(p.t)}: ${n1(p.kg)} kg)`:''}.${g&&!g.done?` Sasaran ${n1(g.kg)} kg.`:''}`)}else L.push(`Berat: ${+S.weight||70} kg.`)}
+  if(o.w){const g=S.wGoal,w=WLOG.filter(e=>e.t<=now),l=w.slice(-30),f=w[0];if(l.length){L.push(`Sejarah timbangan (${l.length} terbaru, satu bacaan sehari, lama ke baru):`);l.forEach(e=>L.push(`- ${wDay(e.t)}: ${n1(e.kg)} kg${e.f!=null?`, lemak badan ${n1(e.f)}%`:''}`));if(w.length>30)L.push(`Bacaan pertama: ${wDay(f.t)} ${new Date(f.t).getFullYear()}, ${n1(f.kg)} kg.`)}else L.push(`Berat dalam tetapan: ${+S.weight||70} kg. Belum ada sejarah timbangan.`);if(g&&!g.done&&(g.kg||g.f))L.push('Sasaran: '+[g.kg&&n1(g.kg)+' kg',g.f&&'lemak badan '+n1(g.f)+'%'].filter(Boolean).join(', ')+'.')}
+  const off=[!o.r&&'latihan',o.r&&!o.h&&'heart rate',!o.w&&'berat dan lemak',!o.a&&'umur'].filter(Boolean);if(off.length)L.push(`Data yang tidak dikongsi pengguna: ${off.join(', ')}. Hanya jika ditanya tentangnya, beritahu ia boleh dihidupkan melalui butang ⚙ di atas sembang.`);
   if(o.a)L.push(`Umur: ${S.age} tahun. Had amaran heart rate: ${hrLimit()} bpm.`);
   if(o.note.trim())L.push('Catatan pengguna: '+o.note.trim());
   L.push(`Had app: speed maksimum ${nfmt(+S.maxSpeed||19)} km/j, incline maksimum ${nfmt(+S.maxIncline||15)}%.`);return L.join('\n')}
 const coSys=()=>`Anda jurulatih peribadi untuk latihan treadmill di rumah. Beri nasihat dan cadangan yang jelas berdasarkan data pengguna di bawah.
 Cara menjawab: Bahasa Melayu mudah dan mesra, panggil pengguna "anda". Beri jawapan terus dahulu, kemudian sebab ringkas yang merujuk data sebenar. Biasanya bawah 100 patah perkataan. Jangan reka data. Jika data tidak cukup, tanya satu soalan sahaja.
 Naikkan latihan sedikit demi sedikit. Jangan melebihi had app. Anda bukan doktor: untuk sakit dada, pengsan, sesak nafas luar biasa atau sakit berterusan, suruh berhenti dan dapatkan bantuan perubatan. Jangan ulang peringatan kesihatan jika tidak berkaitan.
-Jawab HANYA apa yang ditanya. Jika pengguna sekadar menyapa, balas sapaan dalam satu ayat dan tanya apa yang boleh dibantu, tanpa mengulas data. Jika diminta mengulas latihan, beri ulasan sahaja. Beri nasihat atau cadangan latihan seterusnya hanya apabila pengguna memintanya, dalam ayat biasa (contoh: "jalan ringan 20 minit esok"). Pengecualian: tanda bahaya kesihatan mesti sentiasa ditegur.
+Jawab HANYA apa yang ditanya. Jika pengguna sekadar menyapa, balas sapaan dalam satu ayat dan tanya apa yang boleh dibantu, tanpa mengulas data. Jika diminta mengulas latihan, beri ulasan sahaja. Beri nasihat atau cadangan latihan seterusnya hanya apabila pengguna memintanya, dalam ayat biasa (contoh: "jalan ringan 20 minit esok"). Pengecualian: tanda bahaya kesihatan mesti sentiasa ditegur. Jika diminta sejarah, rekod atau senarai, tunjukkan setiap bacaan dalam tempoh itu sebaris satu (contoh: "- 14 Dis: 80.0 kg"), kemudian satu ayat rumusan. Apabila merumuskan trend, bandingkan bacaan pertama dan terakhir dan sebut jika ada hari yang naik; jangan kata "konsisten" jika bacaan turun naik.
 JANGAN beri senarai segmen atau program, dan jangan tawarkan untuk membuatnya. Hanya jika mesej terakhir jelas meminta program dibuatkan, beri SATU program di hujung jawapan dalam format tepat ini, satu segmen sebaris, bermula dengan pemanasan dan berakhir dengan penyejukan:
 Program Treadmill: <nama pendek>
 1. <minit> min · <speed> km/j · <incline>%
@@ -2771,7 +2773,7 @@ const coChatHTML=()=>`<div class="coT"><button class="btn" data-cp="back" aria-l
     <div class="chl" id="chL" aria-live="polite"></div><form class="chin" id="chF"><textarea id="chQ" rows="1" maxlength="1000" enterkeyhint="send" aria-label="Soalan anda" placeholder="Tanya jurulatih…">${esc(coDraft)}</textarea><button class="btn acc" id="chS">Hantar</button></form>`;
 let coPg='plan',coFrom='prog';
 function renderCoPg(){const cfg=coPg==='cfg'||coPg==='ai'&&!gemKey(),v=$('#v-coach');v.innerHTML=coPg==='plan'?coPlanHTML():cfg?coSetHTML():coChatHTML();
-  if(coPg==='ai'&&!cfg){document.documentElement.style.setProperty('--nh',$('nav').offsetHeight+'px');coChatDraw();$('#chF').onsubmit=e=>{e.preventDefault();const q=$('#chQ');if(coBusy||!q.value.trim())return;const t=q.value;q.value='';q.style.height='';coSend(t)};
+  if(coPg==='ai'&&!cfg){document.documentElement.style.setProperty('--nh',$('nav').offsetHeight+'px');navShow();coChatDraw();$('#chF').onsubmit=e=>{e.preventDefault();const q=$('#chQ');if(coBusy||!q.value.trim())return;const t=q.value;q.value='';q.style.height='';coSend(t)};
     $('#chQ').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#chF').requestSubmit()}}}}
 function coOpen(pg,from='prog'){coPg=pg;coFrom=from;if(!spPush)try{history.pushState({sp:1},'');spPush=true}catch(e){}show('coach')}
 function coBack(){if(coPg==='cfg'&&gemKey()){coPg='ai';show('coach')}else if(coPg!=='plan'&&coFrom==='plan'){coPg='plan';show('coach')}else show('prog')}
