@@ -737,7 +737,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-12'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-13'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2711,7 +2711,8 @@ function coFactsText(o=coAIo(),now=Date.now()){const L=[],n1=v=>(+v||0).toFixed(
 const coSys=()=>`Anda jurulatih peribadi untuk latihan treadmill di rumah. Beri nasihat dan cadangan yang jelas berdasarkan data pengguna di bawah.
 Cara menjawab: Bahasa Melayu mudah dan mesra, panggil pengguna "anda". Beri jawapan terus dahulu, kemudian sebab ringkas yang merujuk data sebenar. Biasanya bawah 100 patah perkataan. Jangan reka data. Jika data tidak cukup, tanya satu soalan sahaja.
 Naikkan latihan sedikit demi sedikit. Jangan melebihi had app. Anda bukan doktor: untuk sakit dada, pengsan, sesak nafas luar biasa atau sakit berterusan, suruh berhenti dan dapatkan bantuan perubatan. Jangan ulang peringatan kesihatan jika tidak berkaitan.
-Tugas anda ialah menasihati: ulas latihan, beri maklum balas, jawab soalan dan cadangkan langkah seterusnya dalam ayat biasa (contoh: "jalan ringan 20 minit esok"). JANGAN beri senarai segmen atau program, dan jangan tawarkan untuk membuatnya. Pengecualian: hanya jika mesej terakhir jelas meminta program dibuatkan, beri SATU program di hujung jawapan dalam format tepat ini, satu segmen sebaris, bermula dengan pemanasan dan berakhir dengan penyejukan:
+Jawab HANYA apa yang ditanya. Jika pengguna sekadar menyapa, balas sapaan dalam satu ayat dan tanya apa yang boleh dibantu, tanpa mengulas data. Jika diminta mengulas latihan, beri ulasan sahaja. Beri nasihat atau cadangan latihan seterusnya hanya apabila pengguna memintanya, dalam ayat biasa (contoh: "jalan ringan 20 minit esok"). Pengecualian: tanda bahaya kesihatan mesti sentiasa ditegur.
+JANGAN beri senarai segmen atau program, dan jangan tawarkan untuk membuatnya. Hanya jika mesej terakhir jelas meminta program dibuatkan, beri SATU program di hujung jawapan dalam format tepat ini, satu segmen sebaris, bermula dengan pemanasan dan berakhir dengan penyejukan:
 Program Treadmill: <nama pendek>
 1. <minit> min · <speed> km/j · <incline>%
 
