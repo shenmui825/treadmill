@@ -721,7 +721,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-2'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-3'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -784,9 +784,14 @@ function progStats(p){let sec=0,dist=0,kcal=0;for(const s of p.segs){sec+=s.min*
 function statsHTML(p){const t=progStats(p);return `<span><b>${fmtT(t.sec)}</b> masa</span><span><b>${t.dist.toFixed(2)}</b> km</span><span><b>~${t.kcal}</b> kcal</span><span><b>${t.avg.toFixed(1)}</b> km/j purata</span><span><b>${p.segs.length}</b> segmen</span>`}
 function inclColor(v){if(v<=0)return '#8a7767';const t=clamp(v/(S.maxIncline||15),0,1);return `hsl(${(46-44*t).toFixed(0)},95%,${(63-13*t).toFixed(0)}%)`}
 function legendHTML(){const st=[0.01,.25,.5,.75,1].map(t=>inclColor(t*S.maxIncline)).join(',');return `<span>Warna = incline</span><span>0%</span><i style="background:linear-gradient(90deg,#8a7767 0 8%,${st})"></i><span>${S.maxIncline}%</span>`}
+/* label speed: bar lebar sentiasa dilabel; bar sempit dilabel (paling laju dahulu) jika tidak bertindih dengan label atau bar lain. Anggaran untuk skrin kecil: 300x80 px */
+function chartLabels(segs,mx,tot){const W=300,H=80,wd=q=>q.s.speed>=9.95?31:23,h=15;let x=0;const b=segs.map((s,i)=>{const q={i,x0:x/tot*W,s};x+=s.min;q.x1=x/tot*W;q.c=(q.x0+q.x1)/2;q.y=clamp(s.speed/mx,.04,1)*H;return q}),on=b.filter(q=>q.s.min/tot>.06);
+  b.filter(q=>!on.includes(q)).sort((p,q)=>q.s.speed-p.s.speed||p.i-q.i).forEach(q=>{const w=wd(q),l=q.c-w/2,r=q.c+w/2;if(l<-5||r>W+5)return;
+    if(on.some(k=>Math.abs(k.c-q.c)<(w+wd(k))/2&&Math.abs(k.y-q.y)<h)||b.some(k=>k!==q&&k.x1>l+2&&k.x0<r-2&&k.y>q.y+2))return;on.push(q)});
+  return new Set(on.map(q=>q.i))}
 function chartHTML(segs,o={}){
-  const mx=Math.max(6,...segs.map(s=>s.speed));const tot=segs.reduce((a,s)=>a+s.min,0)||1;
-  return segs.map((s,i)=>`<div class="bar" style="flex:${s.min} 1 0"><div class="fill" style="height:${clamp(s.speed/mx*100,4,100)}%;background:${inclColor(s.incl)}">${o.labels&&s.min/tot>.06?`<em>${s.speed.toFixed(1)}</em>`:''}</div></div>`).join('')+(o.pos?'<div class="pos"></div>':'')}
+  const mx=Math.max(6,...segs.map(s=>s.speed));const tot=segs.reduce((a,s)=>a+s.min,0)||1,lb=o.labels?chartLabels(segs,mx,tot):null;
+  return segs.map((s,i)=>`<div class="bar" style="flex:${s.min} 1 0"><div class="fill" style="height:${clamp(s.speed/mx*100,4,100)}%;background:${inclColor(s.incl)}">${lb&&lb.has(i)?`<em>${s.speed.toFixed(1)}</em>`:''}</div></div>`).join('')+(o.pos?'<div class="pos"></div>':'')}
 
 /* ============================== AUDIO / HAPTIC / VOICE ============================== */
 let AC=null;
