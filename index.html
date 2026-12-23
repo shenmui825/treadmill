@@ -737,7 +737,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-14'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-15'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2696,16 +2696,34 @@ const coAIo=()=>({r:true,h:true,w:false,a:false,note:'',...LS.get('tm.coAI',{})}
 let coLog=LS.get('tm.coChat',[]);if(!Array.isArray(coLog))coLog=[];
 let coBusy=false,coErr='',coDraft='';
 const coSave=()=>{coLog=coLog.slice(-40);LS.set('tm.coChat',coLog)};
-/* fakta yang dihantar, ikut suis pengguna */
-function coFactsText(o=coAIo(),now=Date.now()){const L=[],n1=v=>(+v||0).toFixed(1);L.push('Hari ini: '+HARIP[(new Date(now).getDay()+6)%7]+', '+wDay(now)+'.');
-  if(o.r){const h=H.filter(a=>a.at<=now&&now-a.at<28*DAY&&a.dur>0),mn=h.reduce((x,a)=>x+a.dur/60,0),km=h.reduce((x,a)=>x+(+a.dist||0),0);
-    if(!h.length)L.push('Latihan 28 hari lepas: tiada.');else{if(!h.some(a=>new Date(a.at).toDateString()===new Date(now).toDateString()))L.push('Belum ada latihan direkod hari ini.');L.push(`Latihan 28 hari lepas: ${h.length} sesi, ${Math.round(mn)} minit, ${n1(km)} km.`);
-      h.slice(0,20).forEach(a=>{const x=[wDay(a.at)+': '+(a.rt?'Larian virtual':coOK(a)?COL[coKind(a.segs)]:'Latihan'),Math.round(a.dur/60)+' minit',n1(a.dist)+' km',`purata ${n1(a.avgSpd)} km/j`,`paling laju ${n1(a.maxSpd)} km/j`,`incline purata ${n1(a.avgInc)}%`];
-        if(o.h&&a.avgHr>0){x.push(`heart rate purata ${a.avgHr}, maks ${a.maxHr}`);if(a.hrOver>=30)x.push(`lebih had ${fmtT(Math.round(a.hrOver))}`)}if(a.rpe)x.push('terasa '+['','ringan','sesuai','berat'][a.rpe]);if(!a.done)x.push('tidak dihabiskan');L.push('- '+x.join(', '))})}
-    const w=weekSum(weekStart(now)),c=coGet();L.push(`Matlamat: ${+S.goalMin||150} minit dan ${+S.goalSes||3} sesi seminggu. Minggu ini sudah ${Math.round(w.min)} minit, ${w.n} sesi.`);
+/* fakta yang dihantar, ikut suis pengguna: semua latihan yang disimpan (60 terbaru), jumlah sepanjang masa, rekod, program dan timbangan */
+const coNm=s=>String(s||'').replace(/\s*mesra lutut/ig,'').replace(/\s+/g,' ').trim().slice(0,50);
+const coDt=(t,now)=>HARIP[(new Date(t).getDay()+6)%7]+' '+wDay(t)+(new Date(t).getFullYear()===new Date(now).getFullYear()?'':' '+new Date(t).getFullYear());
+/* satu latihan dipecah ikut blok 5 minit (10 minit jika lebih sejam) */
+function coBlocks(a,hr){const sm=a.samples||[];if(sm.length<3)return'';const st=a.dur>3600?600:300,b=[];
+  for(let i=1;i<sm.length;i++){const p=sm[i],dt=Math.min(30,p[0]-sm[i-1][0]);if(!(dt>0))continue;const k=Math.floor(Math.max(0,p[0]-.01)/st),x=b[k]||(b[k]=[0,0,0,0,0]);x[0]+=dt;x[1]+=p[1]*dt;x[2]+=(p[2]||0)*dt;if(p[3]>0){x[3]+=p[3]*dt;x[4]+=dt}}
+  return b.map((x,k)=>x&&x[0]>=30?`minit ${k*st/60}-${Math.min((k+1)*st/60,Math.ceil(a.dur/60))}: ${(x[1]/x[0]).toFixed(1)} km/j, ${(x[2]/x[0]).toFixed(1)}%${hr&&x[4]?', HR '+Math.round(x[3]/x[4]):''}`:'').filter(Boolean).join('; ')}
+function coFactsText(o=coAIo(),now=Date.now()){const L=[],n1=v=>(+v||0).toFixed(1),R=Math.round;L.push('Hari ini: '+HARIP[(new Date(now).getDay()+6)%7]+', '+wDay(now)+' '+new Date(now).getFullYear()+'.');
+  if(o.r){const h=H.filter(a=>a.at<=now&&a.dur>0).sort((a,b)=>b.at-a.at),m=h.filter(a=>now-a.at<28*DAY);
+    if(h.length){if(new Date(h[0].at).toDateString()!==new Date(now).toDateString())L.push('Belum ada latihan direkod hari ini.');
+      if(ST&&ST.n)L.push(`Sepanjang masa: ${ST.n} latihan, ${n1(ST.dist)} km, ${R(ST.dur/60)} minit, ${R(ST.kcal)} kcal, pendakian ${R(ST.elev)} m, ${ST.done} dihabiskan. Berturut-turut paling lama ${ST.best} hari.`)}
+    L.push(m.length?`28 hari lepas: ${m.length} latihan, ${R(m.reduce((x,a)=>x+a.dur/60,0))} minit, ${n1(m.reduce((x,a)=>x+(+a.dist||0),0))} km.`:'Latihan 28 hari lepas: tiada.');
+    if(h.length){
+      const mm=Object.entries(ST&&ST.mm||{}).sort().slice(-12);if(mm.length)L.push('Ikut bulan: '+mm.map(([k,v])=>`${k}: ${v[0]} latihan, ${n1(v[1])} km`).join('; ')+'.');
+      const wk={};h.forEach(a=>{const k=weekStart(a.at),x=wk[k]||(wk[k]=[0,0,0,0]);x[0]++;x[1]+=a.dur/60;x[2]+=+a.dist||0;x[3]+=+a.kcal||0});
+      L.push('Ikut minggu (bermula Isnin): '+Object.keys(wk).sort((a,b)=>b-a).slice(0,12).map(k=>`${wDay(+k)}: ${wk[k][0]} latihan, ${R(wk[k][1])} minit, ${n1(wk[k][2])} km, ${R(wk[k][3])} kcal`).join('; ')+'.');
+      const pb=PBDEF.filter(d=>ST.pb&&ST.pb[d.k]).map(d=>`${d.n} ${d.f(ST.pb[d.k].v)} (${wDay(ST.pb[d.k].at)})`);if(pb.length)L.push('Rekod peribadi: '+pb.join('; ')+'.');
+      L.push(`Senarai ${h.length} latihan yang disimpan, baru ke lama:`);
+      h.forEach((a,i)=>{const d=new Date(a.at),x=[`${coDt(a.at,now)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}: ${coNm(a.name)||'Latihan'} (${a.rt?'larian virtual':coOK(a)?COL[coKind(a.segs)].toLowerCase():'latihan'})`,fmtT(R(a.dur)),(+a.dist||0).toFixed(2)+' km',`speed purata ${n1(a.avgSpd)} maks ${n1(a.maxSpd)}`,`incline purata ${n1(a.avgInc)}% maks ${n1(a.maxInc)}%`,`${R(a.kcal||0)} kcal`];if(a.elev>0)x.push(`naik ${R(a.elev)} m`);
+        if(o.h&&a.avgHr>0){x.push(`HR purata ${a.avgHr} maks ${a.maxHr}`);if(a.hrOver>=30)x.push(`lebih had ${fmtT(R(a.hrOver))}`)}if(a.rpe)x.push('terasa '+['','ringan','sesuai','berat'][a.rpe]);if(!a.done)x.push('tidak dihabiskan');L.push('- '+x.join(', '));
+        if(i<3){const b=coBlocks(a,o.h);if(b)L.push('  Butiran: '+b)}});
+      if(ST&&ST.n>h.length)L.push(`(${ST.n-h.length} latihan lebih lama hanya ada dalam jumlah, tanpa butiran.)`)}
+    const w=weekSum(weekStart(now)),c=coGet();L.push(`Matlamat: ${+S.goalMin||150} minit dan ${+S.goalSes||3} sesi seminggu. Minggu ini sudah ${R(w.min)} minit, ${w.n} sesi.`);
     if(c.d)L.push('Keadaan badan hari ini: '+c.f+'.');
-    L.push('Rancangan app minggu ini: '+coWeek(now).days.filter(d=>d.st==='plan').map(d=>HARIP[d.i]+' '+d.o.t).join(', ')+'.')}
-  if(o.w){const g=S.wGoal,w=WLOG.filter(e=>e.t<=now),l=w.slice(-30),f=w[0];if(l.length){L.push(`Sejarah timbangan (${l.length} terbaru, satu bacaan sehari, lama ke baru):`);l.forEach(e=>L.push(`- ${wDay(e.t)}: ${n1(e.kg)} kg${e.f!=null?`, lemak badan ${n1(e.f)}%`:''}`));if(w.length>30)L.push(`Bacaan pertama: ${wDay(f.t)} ${new Date(f.t).getFullYear()}, ${n1(f.kg)} kg.`)}else L.push(`Berat dalam tetapan: ${+S.weight||70} kg. Belum ada sejarah timbangan.`);if(g&&!g.done&&(g.kg||g.f))L.push('Sasaran: '+[g.kg&&n1(g.kg)+' kg',g.f&&'lemak badan '+n1(g.f)+'%'].filter(Boolean).join(', ')+'.')}
+    L.push('Rancangan app minggu ini: '+coWeek(now).days.filter(d=>d.st==='plan').map(d=>HARIP[d.i]+' '+d.o.t).join(', ')+'.');
+    const pr=P.filter(p=>p.segs&&p.segs.length&&p.id!=='coach').slice(0,25).map(p=>{const q=progStats(p);return `${coNm(p.name)} (${R(q.sec/60)} minit, maks ${n1(Math.max(...p.segs.map(s=>+s.speed||0)))} km/j)`});if(pr.length)L.push('Program tersimpan dalam app: '+pr.join('; ')+'.')}
+  if(o.w){const g=S.wGoal,w=WLOG.filter(e=>e.t<=now),wk={},l=w.filter(e=>{if(now-e.t<90*DAY)return true;const k=weekStart(e.t);return wk[k]?false:wk[k]=true});
+    if(l.length){L.push(`Sejarah timbangan (${l.length} bacaan, lama ke baru${l.length<w.length?'; yang lebih 90 hari dipilih satu seminggu':''}):`);l.forEach(e=>L.push(`- ${coDt(e.t,now)}: ${n1(e.kg)} kg${e.f!=null?`, lemak badan ${n1(e.f)}%`:''}${e.m!=null?`, otot ${n1(e.m)} kg`:''}${o.h&&e.p?`, nadi rehat ${e.p}`:''}`))}else L.push(`Berat dalam tetapan: ${+S.weight||70} kg. Belum ada sejarah timbangan.`);if(g&&!g.done&&(g.kg||g.f))L.push('Sasaran: '+[g.kg&&n1(g.kg)+' kg',g.f&&'lemak badan '+n1(g.f)+'%'].filter(Boolean).join(', ')+'.')}
   const off=[!o.r&&'latihan',o.r&&!o.h&&'heart rate',!o.w&&'berat dan lemak',!o.a&&'umur'].filter(Boolean);if(off.length)L.push(`Data yang tidak dikongsi pengguna: ${off.join(', ')}. Hanya jika ditanya tentangnya, beritahu ia boleh dihidupkan melalui butang ⚙ di atas sembang.`);
   if(o.a)L.push(`Umur: ${S.age} tahun. Had amaran heart rate: ${hrLimit()} bpm.`);
   if(o.note.trim())L.push('Catatan pengguna: '+o.note.trim());
@@ -2713,7 +2731,7 @@ function coFactsText(o=coAIo(),now=Date.now()){const L=[],n1=v=>(+v||0).toFixed(
 const coSys=()=>`Anda jurulatih peribadi untuk latihan treadmill di rumah. Beri nasihat dan cadangan yang jelas berdasarkan data pengguna di bawah.
 Cara menjawab: Bahasa Melayu mudah dan mesra, panggil pengguna "anda". Beri jawapan terus dahulu, kemudian sebab ringkas yang merujuk data sebenar. Biasanya bawah 100 patah perkataan. Jangan reka data. Jika data tidak cukup, tanya satu soalan sahaja.
 Naikkan latihan sedikit demi sedikit. Jangan melebihi had app. Anda bukan doktor: untuk sakit dada, pengsan, sesak nafas luar biasa atau sakit berterusan, suruh berhenti dan dapatkan bantuan perubatan. Jangan ulang peringatan kesihatan jika tidak berkaitan.
-Jawab HANYA apa yang ditanya. Jika pengguna sekadar menyapa, balas sapaan dalam satu ayat dan tanya apa yang boleh dibantu, tanpa mengulas data. Jika diminta mengulas latihan, beri ulasan sahaja. Beri nasihat atau cadangan latihan seterusnya hanya apabila pengguna memintanya, dalam ayat biasa (contoh: "jalan ringan 20 minit esok"). Pengecualian: tanda bahaya kesihatan mesti sentiasa ditegur. Jika diminta sejarah, rekod atau senarai, tunjukkan setiap bacaan dalam tempoh itu sebaris satu (contoh: "- 14 Dis: 80.0 kg"), kemudian satu ayat rumusan. Apabila merumuskan trend, bandingkan bacaan pertama dan terakhir dan sebut jika ada hari yang naik; jangan kata "konsisten" jika bacaan turun naik.
+Jawab HANYA apa yang ditanya. Jika pengguna sekadar menyapa, balas sapaan dalam satu ayat dan tanya apa yang boleh dibantu, tanpa mengulas data. Jika diminta mengulas latihan, beri ulasan sahaja. Beri nasihat atau cadangan latihan seterusnya hanya apabila pengguna memintanya, dalam ayat biasa (contoh: "jalan ringan 20 minit esok"). Pengecualian: tanda bahaya kesihatan mesti sentiasa ditegur. Jika diminta sejarah, rekod atau senarai, tunjukkan setiap bacaan dalam tempoh itu sebaris satu (contoh: "- 14 Dis: 80.0 kg"), kemudian satu ayat rumusan. Apabila merumuskan trend, bandingkan bacaan pertama dan terakhir dan sebut jika ada hari yang naik; jangan kata "konsisten" jika bacaan turun naik. Untuk jumlah mingguan, bulanan dan sepanjang masa, guna angka yang sudah dikira dalam data; jangan kira sendiri.
 JANGAN beri senarai segmen atau program, dan jangan tawarkan untuk membuatnya. Hanya jika mesej terakhir jelas meminta program dibuatkan, beri SATU program di hujung jawapan dalam format tepat ini, satu segmen sebaris, bermula dengan pemanasan dan berakhir dengan penyejukan:
 Program Treadmill: <nama pendek>
 1. <minit> min · <speed> km/j · <incline>%
@@ -2735,7 +2753,7 @@ async function gemFetch(path,body,key=gemKey(),c=new AbortController()){const t=
     let j=null;try{j=await r.json()}catch(e){}if(Array.isArray(j))j=j[0];if(!r.ok){const x=new Error(gemMsg(r.status,j&&j.error));x.st=r.status;throw x}return j||{}}
   catch(e){if(e.st)throw e;throw new Error(e.name==='AbortError'?'Gemini terlalu lama menjawab. Cuba lagi.':'Tiada sambungan internet. Semak dan cuba lagi.')}finally{clearTimeout(t)}}
 async function gemAsk(){const h=coLog.slice(-12);while(h.length&&h[0].r!=='u')h.shift();
-  const body={systemInstruction:{parts:[{text:coSys()}]},contents:h.map(m=>({role:m.r==='u'?'user':'model',parts:[{text:m.t}]})),generationConfig:{maxOutputTokens:3000,thinkingConfig:{thinkingLevel:'LOW'}},store:false};const ms=[...(gemSlow()?[]:[GEM1]),...GEML,...GEML,...GEML],cs=[],full={};
+  const body={systemInstruction:{parts:[{text:coSys()}]},contents:h.map(m=>({role:m.r==='u'?'user':'model',parts:[{text:m.t}]})),generationConfig:{maxOutputTokens:5000,thinkingConfig:{thinkingLevel:'LOW'}},store:false};const ms=[...(gemSlow()?[]:[GEM1]),...GEML,...GEML,...GEML],cs=[],full={};
   const one=async(m,c)=>{const j=await gemFetch('models/'+m+':generateContent',body,gemKey(),c),k=(j.candidates||[])[0],t=((k&&k.content&&k.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
     if(!t)throw new Error(j.promptFeedback&&j.promptFeedback.blockReason||k&&k.finishReason&&!/STOP|MAX/.test(k.finishReason)?'Gemini tidak mahu menjawab soalan ini. Cuba tanya dengan cara lain.':'Jawapan kosong. Cuba lagi.');
     return t+(k.finishReason==='MAX_TOKENS'?' …':'')};
@@ -2765,7 +2783,7 @@ function coSetHTML(){const o=coAIo(),k=gemKey(),sw=(k,t)=>`<label class="fr"><sp
     ${k?`<div class="card cfa cml"><span>Gemini<small>Kunci disimpan dalam telefon ini</small></span><button class="btn sm danger" data-cb="unkey">Buang kunci</button></div>`:`<p class="mut">Jurulatih menjawab melalui Gemini daripada Google. Buat sekali sahaja.</p>
     <div class="card"><h3 style="margin-top:0">1. Ambil kunci percuma</h3><p class="mut small">Log masuk dengan akaun Google, tekan "Get API key" atau "Create API key", kemudian salin. Tidak perlu hidupkan bayaran.</p><a class="btn wide clk" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Buka Google AI Studio</a>
       <h3>2. Tampal kunci di sini</h3><input id="gemIn" class="ckey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Kunci Gemini" placeholder="Tampal kunci"><button class="btn acc wide" data-cb="key">Sambung</button><p class="small" id="gemOut" role="status"></p></div>`}
-    <h3>Data dihantar bila anda bertanya</h3><div class="card">${sw('r','Latihan 28 hari lepas')}${sw('h','Heart rate')}${sw('w','Berat dan lemak')}${sw('a','Umur dan had heart rate')}</div>
+    <h3>Data dihantar bila anda bertanya</h3><div class="card">${sw('r','Semua latihan dan program')}${sw('h','Heart rate')}${sw('w','Berat dan lemak')}${sw('a','Umur dan had heart rate')}</div>
     <h3>Catatan untuk jurulatih</h3><textarea class="ptxt cin" id="aiN" rows="2" maxlength="300" aria-label="Catatan untuk jurulatih" placeholder="Contoh: masa yang sesuai, sasaran saya">${esc(o.note)}</textarea>
     <p class="mut small">Pelan percuma: Google boleh guna kandungan sembang untuk memperbaiki produknya. Nama anda tidak dihantar. Kunci dan perbualan disimpan dalam telefon ini sahaja, tidak masuk sandaran.</p>
     ${coLog.length?'<button class="btn wide" data-cb="clear">Padam perbualan</button>':''}`}
