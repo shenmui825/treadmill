@@ -423,6 +423,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 .colg{min-height:44px;margin:-12px -8px -10px 0;padding:0 8px;background:none;border:0;color:var(--mut);font:inherit;font-weight:600}
 .slim{min-height:50px;padding:10px 14px}.slim .gv{flex:none;color:var(--mut);font-size:14px}.slim .gv b{display:inline;font-size:17px;color:var(--acc2)}.slim .g2 b{color:var(--ok)}.slim .okt{display:inline}
 .padd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.padd[hidden]{display:none}.padd small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.cmood{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.cmood>span{flex:1 0 100%;color:var(--mut);font-size:14px}.cmood .btn{flex:1;padding:9px 6px}.cmood .act{border-color:var(--acc);background:#4a301d;color:var(--acc2)}.crpe{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:left}.crpe .coh{margin-bottom:8px}.crpe p{margin:8px 0 0}.co.main p b{color:var(--acc2)}
 .ait{margin-top:20px}.ait summary small{display:block;color:var(--mut);font-weight:400;font-size:13px}.ait>:last-child,.dt>p:last-child{margin-bottom:14px}
 .coT{display:flex;align-items:center;gap:12px;margin-bottom:12px}.coT h2{margin:0}.coT .btn{min-width:44px;padding:0;font-size:22px}#v-coach h3{margin:16px 0 8px}
 .cfa{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.cfa>span{flex:1}.cfa small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}.cfa .cl0{color:var(--ok)}.cfa .cl1{color:var(--warn)}.cfa .cl2{color:var(--bad)}.cml{padding:10px 14px;border:1px solid var(--line)}
@@ -732,7 +733,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-6'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-7'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1461,7 +1462,7 @@ function finishRun(done,why){
   ask(done?'Tahniah! Larian selesai 🎉':why?'DNF: larian tidak lengkap':'Larian ditamatkan',`<p class="mut">${esc(r.name)}</p>${why?`<p>${esc(why)} dan larian tidak disambung dalam 2 minit.</p>`:''}<div class="sum">
     <div><span>Masa</span><b>${fmtT(r.elapsed)}</b></div><div><span>Jarak</span><b>${r.dist.toFixed(2)} km</b></div>
     <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut heart rate":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata speed</span><b>${avg.toFixed(1)} km/j</b></div>
-    <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>${rec&&rec.rt?'<button class="btn wide" id="finMap" style="margin-top:12px">🗺 Kongsi peta</button>':''}`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(rec)wgSync();if(v&&rec)openActivity(rec.id)});
+    <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>${rec&&rec.rt?'<button class="btn wide" id="finMap" style="margin-top:12px">🗺 Kongsi peta</button>':''}${rec?coRpeHTML(rec):''}`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(rec)wgSync();if(v&&rec)openActivity(rec.id)});
   const fm=$('#finMap');if(fm)fm.onclick=()=>{modalDone&&modalDone(false);shareMap(rec)}}
 const RUNX=['rt','vInc','hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT','fault'];
 function saveRun(){if(!run||run.test)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
@@ -2504,7 +2505,8 @@ function coKind(segs){const m=coMain(segs),t=m.reduce((x,s)=>x+s.min,0)||1,inc=m
 function coLoad(a){const z=[0,0,0,0,0],sm=Array.isArray(a.samples)?a.samples:[];let hrT=0,hrS=0,w=0,T=0,wH=0;
   for(let i=1;i<sm.length;i++){const p=sm[i],d=clamp(p[0]-sm[i-1][0],0,30),v=coVo(p[1],p[2]);w+=v*d;T+=d;if(p[3]>0){z[hrZone(p[3])]+=d;hrT+=d;hrS+=p[3]*d;wH+=v*d}}
   const hasHr=hrT>=300,vo=T>=60?w/T:coVo(+a.avgSpd||0,+a.avgInc||0),over=+a.hrOver||0;
-  const met=vo/3.5,lv=hasHr?(over>=120||z[4]>=480?2:z[3]+z[4]>=300||z[2]+z[3]+z[4]>=hrT*.4?1:0):(met>=8&&a.dur>=1200?2:met>=5?1:0);
+  const met=vo/3.5;let lv=hasHr?(over>=120||z[4]>=480?2:z[3]+z[4]>=300||z[2]+z[3]+z[4]>=hrT*.4?1:0):(met>=8&&a.dur>=1200?2:met>=5?1:0);
+  if(a.rpe===3)lv=2;else if(a.rpe===1)lv=Math.min(lv,1); // rasa pengguna diutamakan
   return{lv,hasHr,over,vo,hr:hasHr?hrS/hrT:0,eff:hasHr?(wH/hrT)/(hrS/hrT):0}}
 /* tukar tempoh: pemanasan dan penyejukan kekal, bahagian tengah diulang atau dipotong (bukan diregang, supaya pecutan tidak jadi lebih lama) */
 function coScale(segs,dur){const t=segs.reduce((x,s)=>x+s[0],0);if(Math.abs(t-dur)<.1)return segs;
@@ -2529,8 +2531,8 @@ function coDay(c=coGet(),now=Date.now(),hist=H){
   if(c.f==='sakit')return{...rest('Rehat hari ini','Badan tidak sihat, jadi tiada latihan. Sambung bila sudah pulih.'),ill:1};
   if(days.has(0)&&!own){const a=h[0],l=coLoad(a);return{...rest('Siap untuk hari ini',`${Math.round(a.dur/60)} minit, sesi ${COLV[l.lv].toLowerCase()}. `+(l.lv===2?'Esok ambil yang ringan.':'Rehat dan minum air secukupnya.')),act:a.id}}
   if(!last)return make(c.k||'walk',genSegs(c.k||'walk',c.m||20,0),'Belum ada sejarah latihan, jadi mula dengan yang mudah. Cadangan akan ikut kemampuan anda selepas beberapa sesi.','Mudah');
-  if(st>=3&&!own&&!days.has(0))return rest('Rehat hari ini',`Anda sudah berlatih ${st} hari berturut-turut. Sehari rehat membantu badan pulih.`);
-  const easy=c.f==='penat'||heavy(1)||heavy(0)||days.has(0)||st>=3;
+  if(st>=5&&!own&&!days.has(0))return rest('Rehat hari ini',`Anda sudah berlatih ${st} hari berturut-turut. Sehari rehat membantu badan pulih.`);
+  const easy=c.f==='penat'||heavy(1)||heavy(0)||days.has(0)||st>=3&&c.f!=='segar';
   if(easy){const k=c.k||'walk',why=c.f==='penat'?'Badan penat, jadi hari ini ringan sahaja.':days.has(0)?'Anda sudah berlatih hari ini, jadi sesi tambahan ini ringan.':heavy(1)?'Sesi semalam berat. Hari ini ringan supaya badan pulih.':`Sudah ${st} hari berturut-turut, jadi ringan sahaja.`;
     return make(k,genSegs(k,c.m||(c.f==='penat'?20:25),0),why,'Mudah')}
   const lv=coLevel(h,now);
@@ -2549,8 +2551,9 @@ function coDay(c=coGet(),now=Date.now(),hist=H){
   const base=p.segs.map(s=>[+s.min,+s.speed,+s.incl]),bm=coMin(base),ago=coAgo(p.at,now),when=ago<=1?'semalam':ago+' hari lepas';
   if((+p.hrOver||0)>=120)return make(k,coBump(coScale(base,c.m||Math.min(dur,bm)),-.3,0),`${COL[k]} ${when} melebihi had heart rate selama ${Math.round(p.hrOver/60)} minit. Speed diturunkan sedikit.`+note,'Laras turun');
   if(!p.done)return make(k,coScale(base,c.m||Math.max(15,Math.min(dur,Math.round(bm*.75)))),`${COL[k]} ${when} tidak sempat habis. Kali ini lebih pendek.`+note,'Lebih pendek');
-  const q=same[1],fresh=c.f==='segar',up=!p.sim&&!(q&&q.sim)&&(+p.hrOver||0)<60&&(fresh||q&&q.done&&(+q.hrOver||0)<60);
-  if(up){const noHr=!coLoad(p).hasHr?' Tiada data heart rate, jadi ikut rasa badan.':'',two=fresh?`Badan segar dan ${COL[k].toLowerCase()} ${when} siap dengan baik. `:`Dua sesi ${COL[k].toLowerCase()} terakhir siap dengan baik. `;
+  if(p.rpe===3)return make(k,coScale(base,c.m||Math.min(dur,bm)),`${COL[k]} ${when} terasa berat, jadi tahapnya kekal.`+note,'Kekal');
+  const q=same[1],fresh=c.f==='segar'||p.rpe===1,up=!p.sim&&!(q&&q.sim)&&(+p.hrOver||0)<60&&(fresh||q&&q.done&&(+q.hrOver||0)<60);
+  if(up){const noHr=!coLoad(p).hasHr?' Tiada data heart rate, jadi ikut rasa badan.':'',two=p.rpe===1?`${COL[k]} ${when} terasa ringan. `:fresh?`Badan segar dan ${COL[k].toLowerCase()} ${when} siap dengan baik. `:`Dua sesi ${COL[k].toLowerCase()} terakhir siap dengan baik. `;
     if(k==='int')return make(k,coBump(c.m||dur<bm?coScale(base,dur):base,.2,0),two+'Speed naik 0.2 km/j.'+noHr+note,'Naik sedikit');
     if(k!=='hill'&&!c.m&&bm+5<=Math.min(45,room))return make(k,coScale(base,bm+5),two+'Tempoh naik 5 minit.'+noHr,'Naik sedikit');
     return make(k,coBump(c.m||room<bm?coScale(base,c.m||dur):base,0,.5),two+'Incline naik 0.5%.'+noHr+note,'Naik sedikit')}
@@ -2584,12 +2587,50 @@ function coTrendHTML(){const o=S.coach!==false&&coTrend();if(!o)return '';
     <div class="cok"><div><b>${o.ses}</b>sesi</div><div><b>${o.min}</b>minit</div>${COLV.map((n,i)=>`<div><b class="cl${i}">${o.c[i]}</b>${n.toLowerCase()}</div>`).join('')}</div>
     <ul>${o.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
 function coActHTML(a){const o=S.coach!==false&&coAct(a);if(!o)return '';
-  return `<div class="card co"><div class="coh">Kata jurulatih<span class="cl${o.lv}">Sesi ${COLV[o.lv].toLowerCase()}</span></div><ul>${o.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
+  return `<div class="card co"><div class="coh">Kata jurulatih<span class="cl${o.lv}">Sesi ${COLV[o.lv].toLowerCase()}</span></div><ul>${o.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${coRpeHTML(a)}</div>`}
 let coNow=null;
 function renderCoach(){const el=$('#coach');if(!el)return;if(S.coach===false){el.innerHTML='';return}
-  const o=coNow=coDay();
-  el.innerHTML=`<div class="card co main"><div class="coh">Jurulatih · hari ini<button class="colg" data-co="plan">Lagi ›</button></div><h3>${esc(o.t)}</h3><p>${esc(o.why)}</p>${coIll(o)}
+  const o=coNow=coDay(),s=coSay(o);
+  el.innerHTML=`<div class="card co main"><div class="coh">Jurulatih<button class="colg" data-co="plan">Lagi ›</button></div><h3>${esc(s.h)}</h3><p>${s.p}</p>${coIll(o)}${coMood(o)}
     <div class="btns">${o.segs?coBtn.go:o.act?coBtn.act:coBtn.ch(o)}</div></div>`}
+/* ---------- nasihat: disusun ikut kepentingan. Yang pertama jadi tajuk kad, selebihnya di halaman Jurulatih ---------- */
+const HARIP=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
+function coNext(now=Date.now()){const w=coWeek(now),i=w.days.findIndex(d=>d.now),d=w.days.find((x,k)=>k>i&&x.st==='plan');return d?`Seterusnya ${d.i===i+1?'esok':'hari '+HARIP[d.i]}: ${d.o.t.toLowerCase()}.`:'Tiada latihan lagi dirancang minggu ini, jadi rehat atau jalan ringan.'}
+/* ulasan segera satu sesi ikut rasa pengguna dan heart rate */
+function coAfter(a){const l=coLoad(a),k=COL[coKind(a.segs)].toLowerCase();
+  if(a.rpe===3)return l.over>=60?`Sesi ini berat dan heart rate melebihi had selama ${fmtT(Math.round(l.over))}. Ambil yang ringan dahulu.`:'Sesi ini terasa berat. Latihan seterusnya ringan, dan tahapnya belum dinaikkan.';
+  if(l.over>=120)return `Heart rate melebihi had selama ${fmtT(Math.round(l.over))}. Kali depan speed diturunkan sedikit.`;
+  if(!a.done)return 'Tidak habis pun tidak mengapa. Kali depan cuba versi lebih pendek.';
+  if(a.rpe===1)return `Terasa ringan, jadi ${k} seterusnya dinaikkan sedikit.`;
+  if(a.rpe===2)return `Tahap ini sesuai untuk anda. Ulang sekali lagi, kemudian baru naik.`;
+  return `Bagus, ${Math.round(a.dur/60)} minit ${k} siap.`}
+function coTips(o=coDay(),now=Date.now()){const T=[],h=H.filter(a=>coOK(a)&&a.at<=now),a=h[0];
+  if(o.ill)return['Rehat dahulu sampai sihat. Rancangan minggu ini sudah disusun semula.'];
+  if(!a)return['Mula perlahan. Selepas beberapa sesi, nasihat akan ikut kemampuan anda.'];
+  const g=coAgo(a.at,now),set=new Set(h.map(x=>coAgo(x.at,now)));let st=0;while(set.has(st+(g?1:0)))st++;const w=weekSum(weekStart(now)),gm=+S.goalMin||150;
+  if(!g)T.push(coAfter(a));
+  if(g&&a.rpe===3)T.push(`Sesi terakhir terasa berat, jadi jangan kejar speed dahulu.`);
+  if(st>=5)T.push(`Anda sudah berlatih ${st} hari berturut-turut. Ambil sehari rehat supaya badan dapat faedahnya.`);
+  else if(st>=3&&g&&coGet().f==='segar')T.push(`${st} hari berturut-turut dan badan masih segar. Teruskan, tetapi rancang sehari rehat selepas ini.`);
+  else if(st>=3)T.push(`${st} hari berturut-turut, konsisten! ${g?'Hari ini':'Esok'} ambil yang ringan supaya momentum kekal.`);
+  if(g>=7)T.push(`Sudah ${g} hari tanpa latihan. 20 minit hari ini sudah cukup untuk mula semula.`);
+  else if(g>=4)T.push(`Sudah ${g} hari sejak latihan terakhir. Satu sesi hari ini kembalikan rentak anda.`);
+  const v=h.filter(x=>!x.rt&&now-x.at<21*DAY).slice(0,3).map(x=>coKind(x.segs));
+  if(v.length===3&&v.every(x=>x===v[0]))T.push(`3 sesi terakhir semuanya ${COL[v[0]].toLowerCase()}. Selang-seli dengan ${v[0]==='int'?'jalan pantas atau bukit':v[0]==='hill'?'jalan pantas atau interval':'bukit atau interval'} supaya badan tidak terlalu biasa dengan satu jenis latihan.`);
+  const tr=coTrend(now);if(tr)T.push(...tr.out.filter(x=>!/^(Jumlah latihan stabil|Stamina kekal|Stamina belum|Tiada latihan)/.test(x)));
+  const day=(new Date(now).getDay()+6)%7,left=Math.round(gm-w.min);
+  if(w.min>=gm)T.push('Matlamat minggu ini sudah tercapai. Selebihnya bonus.');else if(day>=3&&left<=60)T.push(`Tinggal ${left} minit sahaja lagi untuk matlamat minggu ini.`);
+  const G=S.wGoal;if(G&&!G.done){const s=wTrend().s;if(s)T.push(s===G.dir?'Berat bergerak ke arah sasaran. Teruskan rentak sekarang.':'Berat belum bergerak ke arah sasaran. Konsisten setiap minggu lebih membantu daripada satu sesi yang sangat berat.')}
+  if(!T.length)T.push(w.n?`${w.n} sesi siap minggu ini. Teruskan rentak yang sama.`:'Minggu baru. Satu sesi hari ini permulaan yang baik.');
+  return T}
+const coSay=o=>{const t=coTips(o),x=o.segs?`<b>Cadangan: ${esc(o.t.charAt(0).toLowerCase()+o.t.slice(1))}.</b> ${/berturut-turut/.test(t[0])&&/berturut-turut/.test(o.why)?'':esc(o.why)}`:o.act?esc(coNext()):esc(o.why);return{h:t[0],p:x,more:t.slice(1,4)}};
+const coMood=o=>o.segs&&!coGet().d?`<div class="cmood"><span>Badan macam mana?</span>${[['segar','Segar'],['biasa','Biasa'],['penat','Penat']].map(([v,l])=>`<button class="btn" data-mood="${v}">${l}</button>`).join('')}</div>`:'';
+/* satu soalan selepas latihan */
+const coRpeOK=a=>a&&S.coach!==false&&coOK(a);
+const coRpeIn=a=>`<div class="coh">Rasa macam mana?</div><div class="cmood">${[[1,'Ringan'],[2,'Sesuai'],[3,'Berat']].map(([v,l])=>`<button type="button" class="btn${a.rpe===v?' act':''}" data-rpe="${v}" aria-pressed="${a.rpe===v}">${l}</button>`).join('')}</div>${a.rpe?`<p aria-live="polite">${esc(coAfter(a))}</p>`:''}`;
+const coRpeHTML=a=>coRpeOK(a)&&(a.rpe||Date.now()-a.at<3*DAY)?`<div class="crpe" data-rid="${a.id}">${coRpeIn(a)}</div>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rpe]');if(b){const x=b.closest('[data-rid]'),a=H.find(q=>q.id===x.dataset.rid);if(!a)return;a.rpe=+b.dataset.rpe;saveHist();x.innerHTML=coRpeIn(a);renderCoach();return}
+  const m=e.target.closest('[data-mood]');if(m){LS.set('tm.coach',{d:dayKey(Date.now()),f:m.dataset.mood,m:0,k:''});renderCoach();if(view==='coach')renderCoPg()}});
 const coIll=o=>o.ill?'<p class="warnt">Sakit dada, pening atau sesak nafas luar biasa? Dapatkan bantuan perubatan segera.</p>':'';
 const coBtn={go:'<button class="btn acc" data-co="go">▶ Mula</button>',act:'<button class="btn" data-co="act">Lihat analisis</button>',ch:o=>`<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button>`};
 ['#coach','#v-coach'].forEach(q=>$(q).addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||!coNow)return;
@@ -2618,7 +2659,7 @@ function coWeek(now=Date.now(),c=coGet()){const ws=weekStart(now),i0=coAgo(ws,no
   const doneMin=Math.round(min);
   if(days.length===i0){const o=coDay(c,now);days.push({i:i0,st:o.segs?'plan':'rest',now:true,o});prev=!!o.segs;if(o.ill)ill=i0+1;if(o.segs){sim.unshift(coSim(o,now));need--;min+=o.min}}
   for(let i=i0+1;i<7;i++){const left=6-i,at=coNoon(ws,i);let o=null;
-    if(i!==ill&&need>0&&(!prev||gs>=5&&ill<0&&need>Math.ceil(left/2))){o=coDay({f:'biasa'},at,sim);if(!o.segs)o=null}
+    if(i!==ill&&(need>0||gm-min>=15)&&(!prev||gs>=5&&ill<0&&need>Math.ceil(left/2))){o=coDay({f:'biasa'},at,sim);if(!o.segs)o=null}
     if(o){sim.unshift(coSim(o,at));need--;min+=o.min;days.push({i,st:'plan',o})}else days.push({i,st:'rest'});prev=!!o}
   return{days,doneMin,min:Math.round(min),gm,gs,n:days.reduce((x,d)=>x+(d.acts?d.acts.length:d.st==='plan'?1:0),0)}}
 function coFacts(now=Date.now(),c=coGet()){const h=H.filter(a=>coOK(a)&&a.at<=now),r=[],w=weekSum(weekStart(now)),gm=+S.goalMin||150;
@@ -2628,14 +2669,15 @@ function coFacts(now=Date.now(),c=coGet()){const h=H.filter(a=>coOK(a)&&a.at<=no
     r.push(['Masa lebih had heart rate',l.hasHr?fmtT(Math.round(l.over)):'Tiada data']);r.push(['Hari latihan berturut',String(st)])}
   else r.push(['Sejarah latihan','Belum ada']);
   r.push(['Baki matlamat minggu',w.min>=gm?'Tercapai':Math.round(gm-w.min)+' min']);r.push(['Speed maksimum',`${fmtI(+S.maxSpeed||19)} km/j`]);return r}
-function coPlanHTML(){const o=coNow=coDay(),w=coWeek(),ic={done:'✓',none:'–',plan:'',rest:''};
+function coPlanHTML(){const o=coNow=coDay(),s=coSay(o),w=coWeek(),ic={done:'✓',none:'–',plan:'',rest:''};
   const row=d=>{const a=d.acts&&d.acts[d.acts.length-1],lv=a?coLoad(a).lv:d.o&&d.o.segs?coLoad(coSim(d.o,0)).lv:-1;
     const t=a?d.acts.map(coName).join(' + '):d.st==='plan'?d.o.t:d.st==='none'?'Tiada latihan':'Rehat';
     const s=[d.now?'Hari ini':'',a?'Siap':'',lv>=0?COLV[lv]:''].filter(Boolean).join(' · ');
     const tag=a?`button type="button" data-act="${a.id}"`:'div';
     return `<${tag} class="cwd ${d.st}${d.now?' now':''}"><span>${HARI[d.i]}</span><div><b>${esc(t)}</b>${s?`<small>${s}</small>`:''}</div><i aria-hidden="true">${ic[d.st]}</i></${a?'button':'div'}>`};
   return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Jurulatih</h2></div>
-    <div class="card co main"><div class="coh">Hari ini${o.tag?`<span>${o.tag}</span>`:''}</div><h3>${esc(o.t)}</h3><p>${esc(o.why)}</p>${coIll(o)}<div class="btns">${o.segs?coBtn.go:''}${o.act?coBtn.act:''}${coBtn.ch(o)}</div></div>
+    <div class="card co main"><div class="coh">Hari ini${o.tag?`<span>${o.tag}</span>`:''}</div><h3>${esc(s.h)}</h3><p>${s.p}</p>${coIll(o)}${coMood(o)}<div class="btns">${o.segs?coBtn.go:''}${o.act?coBtn.act:''}${coBtn.ch(o)}</div></div>
+    ${s.more.length?`<h3>Nasihat lain</h3><div class="card co"><ul style="margin:0">${s.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
     <h3>Minggu ini</h3><div class="card cwk">${w.days.map(row).join('')}</div>
     <p class="mut small cnt">Jika ikut rancangan: ${w.min} daripada ${w.gm} minit. Sesi tertinggal disusun semula sendiri.</p>
     <details class="dt"><summary>Kenapa cadangan ini?${CV}</summary>${coFacts().map(([k,v])=>`<div class="cfa"><span>${k}</span><b>${v}</b></div>`).join('')}<p class="mut small">Panduan umum, bukan nasihat perubatan.</p></details>
