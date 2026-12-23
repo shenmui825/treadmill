@@ -32,6 +32,8 @@ header h1 span{color:var(--acc)}
 .chip.on i{background:var(--ok);box-shadow:0 0 6px var(--ok)}
 .chip.busy i{background:var(--warn);animation:pulse 1s infinite}
 .chip.lost i{background:var(--bad);animation:pulse .6s infinite}
+.hgear{position:relative;flex:none;width:44px;height:36px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;color:var(--tx);padding:0}.hgear:after{content:"";position:absolute;inset:-6px -2px}
+.hgear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hgear.act{color:var(--acc);border-color:var(--acc)}
 @media (max-width:420px){header h1{font-size:0}header h1 span{font-size:17px}header{gap:5px}.chip{padding:5px 9px}}
 @keyframes pulse{50%{opacity:.25}}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
@@ -67,7 +69,7 @@ h3{font-size:14px;margin:18px 0 8px;color:var(--acc2)}
 .spage>h3{font-size:13.5px;color:var(--acc2);margin:16px 4px 7px}.spage>h2+h3{margin-top:0}.spage>.card{padding:4px 14px}.spage>.card>h3{margin-top:10px}.spage>#diag{padding:14px}.spage>.btns{margin:0 0 12px}.btns.two .btn{flex:1 1 40%}.spage .fr input[type=text],.spage .fr select{min-height:44px}
 .dt{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:0 14px}.dt summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;justify-content:space-between}.dt summary::-webkit-details-marker{display:none}.dt[open] summary svg{transform:rotate(90deg)}.dt[open]{padding-bottom:12px}
 #v-set[data-m=home] .spages,#v-set[data-m=page] .slist,#v-set[data-m=page] .sq,#v-set[data-m=srch] .slist{display:none}
-#v-set:not([data-m=srch]) .spage:not(.cur){display:none}#v-set[data-m=page] .shead{display:block}#v-set[data-m=page] .spage>h2{display:none}#v-set[data-m=srch] .spage>h2{font-size:14px;color:var(--acc2);margin:14px 4px 7px}
+#v-set:not([data-m=srch]) .spage:not(.cur){display:none}#v-set[data-m=page] .shead{display:block}@media (max-width:639px){#v-set[data-m=page] .setTop{display:none}}#v-set[data-m=page] .spage>h2{display:none}#v-set[data-m=srch] .spage>h2{font-size:14px;color:var(--acc2);margin:14px 4px 7px}
 @media (min-width:640px){body.setw main{max-width:1000px}
   #v-set[data-m=home] .spages{display:block}#v-set[data-m=page] .slist{display:block}#v-set[data-m=page] .sq{display:block}#v-set[data-m=page] .shead{display:none}#v-set[data-m=page] .spage>h2{display:block}
   #v-set:not([data-m=srch]) .sgrid{display:grid;grid-template-columns:minmax(250px,2fr) minmax(0,3fr);gap:14px;align-items:start}
@@ -145,7 +147,7 @@ nav .live{position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;b
 #runLive .ctrl{grid-template-columns:repeat(3,minmax(0,1fr))}#runLive .ctrl .btn{padding:9px 6px}#rRad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .skip .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rRot.on,#rRad.on{border-color:var(--acc);color:var(--acc)}
-#rRad.busy,#chipRad.busy span{animation:pulse 1s infinite}
+#rRad.busy{animation:pulse 1s infinite}
 .rlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rlist .btn{min-height:48px;margin:0}.rlist [data-st=off]{grid-column:1/-1}
 @media (orientation:landscape) and (max-height:540px){.rlist{grid-template-columns:repeat(3,1fr)}.rlist .btn{min-height:44px}.rlist [data-st=off]{grid-column:auto}}
 .skip .btn{min-height:48px;font-size:14px;padding:0 2px}
@@ -429,7 +431,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 .chl{display:flex;flex-direction:column;gap:10px;padding-bottom:12px;min-height:calc(100dvh - 300px)}.bu,.bm{padding:10px 14px;max-width:88%;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.45;-webkit-user-select:text;user-select:text}.bu{align-self:flex-end;background:#4a301d;border-radius:16px 16px 4px 16px}.bm{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px}.bw{color:var(--mut)}.be{border-color:var(--warn);white-space:normal}.bp{width:88%;margin:0}.bq{display:grid;gap:8px;justify-items:start}.bq .btn{text-align:left}
 .chin{position:sticky;bottom:var(--nh,64px);display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:8px 0;z-index:5}.chin textarea{flex:1;min-width:0;min-height:46px;max-height:130px;resize:none;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px}.chin .btn{min-height:46px}
 .cgear{margin-left:auto}.clk{display:grid;place-items:center;text-decoration:none;color:var(--tx)}.ckey{width:100%;min-height:46px;margin-bottom:8px;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px}
-.coT .btn.crp{font-size:15px;padding:0 14px;margin-left:auto}.coT .crp+.cgear{margin-left:0}
+.coT .btn.crp{font-size:15px;padding:0 14px;margin-left:auto}.coT .crp+.crp{margin-left:0}
 .cojs{padding:12px 14px;margin-bottom:12px}#v-coach .cojs h3{font-size:17px;margin:0 0 3px;color:var(--acc2)}.cojs p{margin:0;color:var(--mut);font-size:14px}.cojs .btns,.cojs .cmood{margin-top:10px}.cojs .cmood>span{flex:0 0 auto;align-self:center;font-size:13px}
 #v-coach.chm:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - var(--hh,58px) - 100px)}#v-coach.chm .chl{min-height:0;flex:1}
 .ait{margin-top:20px}.ait summary small{display:block;color:var(--mut);font-weight:400;font-size:13px}.ait>:last-child,.dt>p:last-child{margin-bottom:14px}
@@ -444,7 +446,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
   <h1>Program <span>Treadmill</span></h1>
   <button class="chip" id="chipTM"><i></i><span>Treadmill</span></button>
   <button class="chip" id="chipHR"><i></i><span>Heart rate</span></button>
-  <button class="chip" id="chipRad" aria-label="Radio"><i></i><span>📻</span></button>
+  <button class="hgear" id="gear" aria-label="Tetapan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 7.2 19.4l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.2 13.8H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 7.2l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10.2 3.2V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.8 9.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </header>
 
 <main>
@@ -543,6 +545,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <!-- ================= TETAPAN ================= -->
 <section id="v-set" data-m="home" hidden>
+  <div class="coT setTop"><button class="btn" id="setX" aria-label="Kembali ke skrin sebelum">‹</button><h2>Tetapan</h2></div>
   <div class="sq"><i aria-hidden="true">🔍</i><input type="search" id="setQ" placeholder="Cari tetapan, contoh: suara, berat" aria-label="Cari tetapan" autocomplete="off" enterkeyhint="search"><button type="button" id="setQx" aria-label="Kosongkan carian" hidden>✕</button></div>
   <div class="shead"><button type="button" id="setBack" aria-label="Kembali ke senarai tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="setT"></span></button></div>
   <p class="mut" id="setNone" hidden style="text-align:center;margin:24px 8px"></p>
@@ -730,7 +733,6 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
   <button data-v="run"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>Aktiviti<i class="live" id="navLive" hidden></i></button>
   <button data-v="coach"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>Jurulatih</button>
   <button data-v="weigh"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8 11a4.2 4.2 0 0 1 8 0zM12 11l1.200-2"/></svg>Timbang</button>
-  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Tetapan</button>
 </nav>
 
 <div id="updBar" class="updbar" hidden><span>⬆ Versi baru tersedia <b id="updVer"></b></span><button id="updBtn" class="btn acc">Kemas kini</button><button id="updX" class="btn ghost" aria-label="Tutup">✕</button></div>
@@ -741,7 +743,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-18'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-19'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -845,7 +847,7 @@ const RAD={el:null,on:false,busy:false,tries:0,duckT:0,retryT:0,
   load(){const e=this.init();e.src=RADIO.url;e.volume=1;e.play().catch(err=>{if(err&&err.name==='NotAllowedError'){this.stop();toast('Tekan butang radio sekali lagi.')}})},
   play(){this.on=true;this.busy=true;this.tries=0;this.ui();this.load();
     if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:RADIO.name,artist:'Radio · Program Treadmill',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
-      navigator.mediaSession.setActionHandler('pause',()=>this.stop());navigator.mediaSession.setActionHandler('stop',()=>this.stop());navigator.mediaSession.setActionHandler('play',()=>this.play())}catch(e){}},
+      navigator.mediaSession.setActionHandler('pause',()=>this.stop());navigator.mediaSession.setActionHandler('stop',()=>this.stop());navigator.mediaSession.setActionHandler('play',()=>{if(run)this.play()})}catch(e){}},
   stop(){this.on=false;this.busy=false;clearTimeout(this.retryT);const e=this.el;if(e){e.pause();e.removeAttribute('src');try{e.load()}catch(x){}}this.ui()},
   toggle(){this.pick()},
   set(id){const s=STNS.find(x=>x.id===id);if(!s)return;RADIO=s;LS.set('tm.radio',id);if(this.on)this.stop();this.play()},
@@ -856,8 +858,7 @@ const RAD={el:null,on:false,busy:false,tries:0,duckT:0,retryT:0,
   duckE:0,duckV:1,
   duck(sec,v=.2){const e=this.el;if(!this.on||!e)return;const n=Date.now(),act=this.duckE>n;this.duckV=act?Math.min(this.duckV,v):v;this.duckE=Math.max(act?this.duckE:0,n+Math.max(.3,sec)*1000);
     e.volume=this.duckV;clearTimeout(this.duckT);this.duckT=setTimeout(()=>{e.volume=1},this.duckE-n)},
-  ui(){const st=this.on?(this.busy?'busy':'on'):'';const c=$('#chipRad');if(c)c.className='chip '+st;
-    const b=$('#rRad');if(b){b.className='btn ghost xl '+st;b.querySelector('.rt').textContent=' '+(this.on?RADIO.short:'Radio')}}
+  ui(){const st=this.on?(this.busy?'busy':'on'):'';const b=$('#rRad');if(b){b.className='btn ghost xl '+st;b.querySelector('.rt').textContent=' '+(this.on?RADIO.short:'Radio')}}
 };
 function buzz(p){if(S.vibrate&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();RAD.duck(Math.min(8,1+t.length*.07),.08);const u=new SpeechSynthesisUtterance(t);u.lang='ms-MY';const v=speechSynthesis.getVoices().find(v=>/^ms/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
@@ -939,7 +940,8 @@ function renderHrInfo(){const m=hrMaxAge(),l=hrLimit(),r=hrRest(),z=[.5,.6,.7,.8
 $('#flash').onclick=()=>$('#flash').hidden=true;
 
 /* ============================== NAV ============================== */
-function show(v,sub){view=v;document.body.classList.toggle('setw',v==='set');if(v==='hist')subPush();else if(v!=='set'&&v!=='coach')setLeave();$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===(v==='rt'?'prog':v==='hist'?'run':v)));
+let setFrom='prog';const setOut=()=>show(setFrom==='coach'&&S.coach===false?'prog':setFrom);
+function show(v,sub){if(v==='set'&&view!=='set'){setFrom=view;setBase=spN}view=v;$('#gear').classList.toggle('act',v==='set');document.body.classList.toggle('setw',v==='set');if(v!=='set'&&v!=='hist')spSync();$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===(v==='rt'?'prog':v==='hist'?'run':v)));
   if(v==='prog'){editPid&&P.find(p=>p.id===editPid)?renderEditor():closeEditor()}
   if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
   if(v==='weigh')renderWeigh();
@@ -948,9 +950,9 @@ function show(v,sub){view=v;document.body.classList.toggle('setw',v==='set');if(
   if(v==='hist'){actId&&H.find(a=>a.id===actId)?openActivity(actId):closeActivity()}
   document.body.classList.toggle('wide',v==='hist');syncRunLive();
   window.scrollTo(0,0)}
-$$('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='coach'){setLeave();coPg='ai'}show(b.dataset.v)});
+$$('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='coach')coPg='ai';show(b.dataset.v)});
 $('#chipTM').onclick=$('#chipHR').onclick=()=>show('set','sambung');
-$('#chipRad').onclick=$('#rRad').onclick=()=>RAD.toggle();
+$('#rRad').onclick=()=>RAD.toggle();$('#gear').onclick=()=>show('set');$('#setX').onclick=()=>setOut();
 
 /* Larian virtual: laluan.js dimuat bila perlu sahaja */
 let rtP=null;
@@ -1462,7 +1464,7 @@ function skipSeg(d){if(!run)return;const i=Math.max(0,run.idx),st=i?run.ends[i-1
   run.warnKey='';tick()}
 $('#rPrev').onclick=()=>skipSeg(-1);$('#rNextB').onclick=()=>skipSeg(1);
 function finishRun(done,why){
-  if(!run)return;const r=run;run=null;clearInterval(tickT);if(window.RT)RT.stop();VC.stop();if(done)speak(['done']);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);if(r.test){clearTimeout(r.jump);$('#flash').hidden=true;renderConn();renderRunIdle();show('set','diag');toast('Ujian tamat. Tiada apa direkodkan ✓','ok');return}LS.del('tm.run');if(isWide())wakeOff();
+  if(!run)return;const r=run;run=null;clearInterval(tickT);if(RAD.on)RAD.stop();if(window.RT)RT.stop();VC.stop();if(done)speak(['done']);if(isFS()||rotLocked)landscapeOff();clearTimeout(applyT);if(r.test){clearTimeout(r.jump);$('#flash').hidden=true;renderConn();renderRunIdle();show('set','diag');toast('Ujian tamat. Tiada apa direkodkan ✓','ok');return}LS.del('tm.run');if(isWide())wakeOff();
   if(controlling())cpSend([0x08,0x01]).then(x=>dlog('Henti (0x08 01) → '+cpText(x)));
   SND.done();buzz([300,150,300,150,600]);$('#flash').hidden=true;
   renderConn();if(view==='run')renderRunIdle();else{$('#runIdle').hidden=false;$('#runLive').hidden=true;syncRunLive()}
@@ -1609,14 +1611,14 @@ function renderHist(){
     <div class="hmeta"><span><b>${fmtT(a.dur)}</b> masa</span><span><b>${a.dist.toFixed(2)}</b> km</span><span><b>${a.kcal}</b> kcal</span>${a.avgHr?`<span><b>${a.avgHr}</b> bpm</span>`:''}</div>
     <div class="chart mini">${chartHTML(a.segs)}</div></div>`).join(''):'<div class="card mut">Belum ada larian. Selesaikan satu larian dan ringkasan aktivitinya akan muncul di sini.</div>'}
 $('#histList').addEventListener('click',e=>{const c=e.target.closest('[data-act]');if(c)openActivity(c.dataset.act)});
-function closeActivity(){actId=null;$('#actView').hidden=true;$('#histWrap').hidden=false;renderHist()}
+function closeActivity(){actId=null;if(view==='hist')spSync();$('#actView').hidden=true;$('#histWrap').hidden=false;renderHist()}
 const SER=[{k:1,n:'Speed',u:'km/j',c:'#ff8a2b',step:1,dec:1},{k:4,n:'Power',u:'W',c:'#ffe14d',step:1,dec:0,avg:1},{k:3,n:'Heart rate',u:'bpm',c:'#ff5b4d',step:0,dec:0}];
 /* power: bacaan treadmill jika ada, jika tidak anggaran dari speed, incline & berat badan */
 function powerEst(spd,inc,kg){return kcalMin(spd,inc,kg)*60/4.25} // sama dengan konsol Horizon: Calories/HR (ACSM) / 4.25 (~20% kecekapan)
 function ensurePw(a){if(!Array.isArray(a.samples))a.samples=[];const kg=+S.weight||70;if(a._pw===kg)return;if(a.pwEst===undefined)a.pwEst=!a.samples.some(p=>p[4]>0);const redo=!!a.pwEst;if(a.pwEst)a.pwEst='h';a.samples.forEach(p=>{if(redo||!(p[4]>0))p[4]=Math.round(powerEst(p[1],p[2],kg))});const v=a.samples.map(p=>p[4]);a.avgPw=v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):0;a.maxPw=v.length?Math.max(...v):0;Object.defineProperty(a,'_pw',{value:kg,writable:true,configurable:true})}
 function openActivity(id){
   actId=id;if(view!=='hist'){show('hist');return}
-  const a=H.find(x=>x.id===id);if(!a)return closeActivity();ensurePw(a);
+  const a=H.find(x=>x.id===id);if(!a)return closeActivity();spSync();ensurePw(a);
   $('#histWrap').hidden=true;const v=$('#actView');v.hidden=false;
   const pct=a.rt?Math.round(a.rt.f*100):a.total?Math.min(100,Math.round(a.dur/a.total*100)):100;
   let c=0;const segDone=a.segs.filter(s=>(c+=s.min*60)<=a.dur+1).length;
@@ -2791,7 +2793,7 @@ function coSetHTML(){const o=coAIo(),k=gemKey(),sw=(k,t)=>`<label class="fr"><sp
     <h3>Catatan untuk jurulatih</h3><textarea class="ptxt cin" id="aiN" rows="2" maxlength="300" aria-label="Catatan untuk jurulatih" placeholder="Contoh: masa yang sesuai, sasaran saya">${esc(o.note)}</textarea>
     <p class="mut small">Pelan percuma: Google boleh guna kandungan sembang untuk memperbaiki produknya. Nama anda tidak dihantar. Kunci dan perbualan disimpan dalam telefon ini sahaja, tidak masuk sandaran.</p>
     ${coLog.length?'<button class="btn wide" data-cb="clear">Padam perbualan</button>':''}`}
-const coHomeHTML=k=>`<div class="coT"><h2>Jurulatih</h2><button class="btn crp" data-cp="plan">Rancangan</button><button class="btn cgear" data-cp="cfg" aria-label="Tetapan sembang">⚙</button></div><div id="coCard">${coCard()}</div>
+const coHomeHTML=k=>`<div class="coT"><h2>Jurulatih</h2><button class="btn crp" data-cp="plan">Rancangan</button><button class="btn crp" data-cp="cfg">Data AI</button></div><div id="coCard">${coCard()}</div>
     ${k?`<div class="chl" id="chL" aria-live="polite"></div><form class="chin" id="chF"><textarea id="chQ" rows="1" maxlength="1000" enterkeyhint="send" aria-label="Soalan anda" placeholder="Tanya jurulatih…">${esc(coDraft)}</textarea><button class="btn acc" id="chS">Hantar</button></form>`
       :'<div class="card"><h3 style="margin-top:0">Nak bersembang dengan jurulatih?</h3><p class="mut">Tanya apa-apa tentang latihan anda. Perlu kunci percuma daripada Google, sekali sahaja.</p><button class="btn acc wide" data-cp="cfg">Sambung jurulatih AI</button></div>'}`;
 /* 'ai' = tab utama; 'plan' dan 'cfg' = halaman dalam (butang Back pulang ke tab utama) */
@@ -2799,8 +2801,8 @@ let coPg='ai';
 function renderCoPg(){const v=$('#v-coach'),k=!!gemKey(),home=coPg==='ai';v.classList.toggle('chm',home&&k);v.innerHTML=coPg==='plan'?coPlanHTML():home?coHomeHTML(k):coSetHTML();
   if(home&&k){document.documentElement.style.setProperty('--nh',$('nav').offsetHeight+'px');navShow();coChatDraw();$('#chF').onsubmit=e=>{e.preventDefault();const q=$('#chQ');if(coBusy||!q.value.trim())return;const t=q.value;q.value='';q.style.height='';coSend(t)};
     $('#chQ').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#chF').requestSubmit()}}}}
-function coOpen(pg){coPg=pg;subPush();show('coach')}
-function coBack(){setLeave();coPg='ai';show('coach')}
+function coOpen(pg){coPg=pg;show('coach')}
+function coBack(){coPg='ai';show('coach')}
 $('#v-coach').addEventListener('input',e=>{const t=e.target,o=coAIo();if(t.id==='chQ'){coDraft=t.value;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,130)+'px';return}
   if(t.dataset.ai){o[t.dataset.ai]=t.checked;if(t.dataset.ai==='r')$('[data-ai="h"]').disabled=!t.checked}else if(t.id==='aiN')o.note=t.value;else return;LS.set('tm.coAI',o)});
 $('#v-coach').addEventListener('click',async e=>{const r=e.target.closest('[data-act]');if(r){const id=r.dataset.act;show('hist');openActivity(id);return}
@@ -2832,19 +2834,22 @@ function setFilter(){const W=qNorm($('#setQ').value.trim()).split(/\s+/).filter(
     $$('#v-set .spage').forEach(p=>{if(walk(p))n++;else if(hit(p.querySelector('h2').textContent)){n++;$$('.qhide',p).forEach(e=>e.classList.remove('qhide'))}else p.classList.add('qhide')})}
   const no=$('#setNone');no.hidden=!W.length||n>0;if(!no.hidden)no.textContent=`Tiada tetapan untuk “${$('#setQ').value.trim()}”. Cuba perkataan lain, contoh: heart rate, bunyi, Drive.`}
 /* kategori Tetapan. Butang Back telefon kembali ke senarai (satu entri sejarah semasa halaman dibuka) */
-var SP=null,spPush=false,spSkip=false;const spWide=matchMedia('(min-width:640px)');
+var SP=null,spN=0,setBase=0,spSkip=false;const spWide=matchMedia('(min-width:640px)');
 function setDraw(){const v=$('#v-set'),cur=SP||'sambung';v.dataset.m=$('#setQ').value.trim()?'srch':SP?'page':'home';
   $$('.spage',v).forEach(p=>p.classList.toggle('cur',p.dataset.p===cur));$$('.srow',v).forEach(b=>b.dataset.go===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   $('#setT').textContent=SP?$(`.spage[data-p="${SP}"]>h2`).textContent:''}
-function setPush(){if(spPush||spWide.matches)return;try{history.pushState({sp:1},'');spPush=true}catch(e){}}
-/* satu entri sejarah untuk halaman dalam, supaya butang Back telefon pulang ke tab */
-function subPush(){if(spPush)return;try{history.pushState({sp:1},'');spPush=true}catch(e){}}
-function setLeave(){if(!spPush)return;spPush=false;spSkip=true;history.back()}
-function setGo(id){if($('#setQ').value){$('#setQ').value='';setFilter()}SP=id;setPush();setDraw();setSubs();scrollTo(0,0);if(spWide.matches){const l=$('#setList'),b=$('.srow[aria-current]'),d=b.getBoundingClientRect(),r=l.getBoundingClientRect();if(d.top<r.top)l.scrollTop-=r.top-d.top+30;else if(d.bottom>r.bottom)l.scrollTop+=d.bottom-r.bottom+30}}
-function setHome(){setLeave();$('#setQ').value='';SP=null;setFilter();setSubs()}
+/* spN = bilangan entri sejarah app. Satu entri bagi setiap lapisan dalam, supaya butang Back telefon undur selapis demi selapis */
+function spSync(){const n=view==='set'?setBase+(SP&&!spWide.matches?2:1):view==='hist'?(actId?2:1):view==='coach'&&coPg!=='ai'?1:0;
+  if(spN>n){const d=n-spN;spN=n;spSkip=true;history.go(d)}else try{while(spN<n){history.pushState({sp:spN+1},'');spN++}}catch(e){}}
+function setGo(id){if($('#setQ').value){$('#setQ').value='';setFilter()}SP=id;spSync();setDraw();setSubs();scrollTo(0,0);if(spWide.matches){const l=$('#setList'),b=$('.srow[aria-current]'),d=b.getBoundingClientRect(),r=l.getBoundingClientRect();if(d.top<r.top)l.scrollTop-=r.top-d.top+30;else if(d.bottom>r.bottom)l.scrollTop+=d.bottom-r.bottom+30}}
+function setHome(){$('#setQ').value='';SP=null;spSync();setFilter();setSubs()}
 let setY=0;$$('.srow').forEach(b=>b.onclick=()=>{setY=scrollY;setGo(b.dataset.go)});$('#setBack').onclick=()=>{setHome();scrollTo(0,setY)};
-addEventListener('popstate',()=>{if(spSkip){spSkip=false;return}if(!spPush)return;spPush=false;if(view==='coach'){if(modalDone){modalDone(false);coOpen(coPg);return}coPg='ai';show('coach');return}if(view==='hist'){if(modalDone){modalDone(false);subPush()}else if(actId){closeActivity();subPush();scrollTo(0,0)}else show('run');return}if(view!=='set')return;if(modalDone){modalDone(false);setPush();return}setHome();scrollTo(0,setY)});
-spWide.addEventListener('change',()=>{if(view==='set'&&SP)setPush();setDraw()});
+addEventListener('popstate',()=>{if(spSkip){spSkip=false;return}if(!spN)return;spN--;
+  if(modalDone){modalDone(false);spSync();return}
+  if(view==='coach'){coPg='ai';show('coach')}
+  else if(view==='hist'){if(actId){closeActivity();scrollTo(0,0)}else show('run')}
+  else if(view==='set'){if(SP&&!spWide.matches){setHome();scrollTo(0,setY)}else setOut()}});
+spWide.addEventListener('change',()=>{if(view==='set')spSync();setDraw()});
 function setSubs(){const t=(k,x)=>{$('#sub-'+k).innerHTML=x},on=x=>x?'hidup':'tutup',tm=TM.state==='on',hr=HR.state==='on',gl=LS.get('tm.gdLast',0);
   t('sambung',tm||hr?`<b>● ${tm&&hr?'Treadmill dan heart rate':tm?'Treadmill':'Heart rate'} bersambung</b>`:'Tiada peranti bersambung');
   t('badan',[S.age+' tahun',S.weight+' kg',+S.height?S.height+' cm':''].filter(Boolean).join(' · '));
