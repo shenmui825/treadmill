@@ -424,7 +424,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 .coT{display:flex;align-items:center;gap:12px;margin-bottom:12px}.coT h2{margin:0}.coT .btn{min-width:44px;padding:0;font-size:22px}#v-coach h3{margin:16px 0 8px}
 .cfa{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.cfa>span{flex:1}.cfa small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}.cfa .cl0{color:var(--ok)}.cfa .cl1{color:var(--warn)}.cfa .cl2{color:var(--bad)}.cml{padding:10px 14px;border:1px solid var(--line)}
 .cwk{padding:0;overflow:hidden}.cwd{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;min-height:54px;background:none;border:0;border-top:1px solid var(--line);color:var(--tx);font:inherit;text-align:left}.cwd:first-child{border-top:0}.cwd>span{width:34px;color:var(--mut)}.cwd>div{flex:1;min-width:0}.cwd b{display:block}.cwd small{color:var(--mut)}.cwd.none b,.cwd.rest b{color:var(--mut);font-weight:400}.cwd.now{background:#4a301d}.cwd.now small{color:var(--acc2)}.cwd i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px}.cwd.plan i{border-color:var(--acc)}.cwd.done i{background:var(--ok);border-color:var(--ok);color:#10261a;font-weight:700}
-.cnt{text-align:center;margin:0 0 12px}.ptxt.cin{min-height:64px;font:16px/1.4 inherit;font-family:inherit}.cai{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:300px;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;font:13.5px/1.5 inherit;font-family:inherit;-webkit-user-select:text;user-select:text}
+.cnt{text-align:center;margin:0 0 12px}.ptxt.cin{min-height:64px;font:16px/1.4 inherit;font-family:inherit}.cai{white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;margin:0;max-height:300px;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;font:13.5px/1.5 inherit;font-family:inherit;-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -728,7 +728,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-4'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-5'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
