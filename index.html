@@ -737,7 +737,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-8'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-9'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2689,7 +2689,7 @@ function coPlanHTML(){const o=coNow=coDay(),s=coSay(o),w=coWeek(),ic={done:'✓'
 const CV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 /* ---------- sembang dengan jurulatih: Gemini (pelan percuma), kunci milik pengguna.
    Kunci (tm.gemKey) dan perbualan (tm.coChat) hanya dalam telefon ini; tidak masuk sandaran. Kunci dihantar dalam header, bukan URL. ---------- */
-const GEM='https://generativelanguage.googleapis.com/v1beta/',GEMM=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
+const GEM='https://generativelanguage.googleapis.com/v1beta/',GEMM=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.6-flash'],gemSlow={}; // gemSlow: model yang sesak, dielak 10 minit
 const gemKey=()=>LS.get('tm.gemKey','')||'';
 const coAIo=()=>({r:true,h:true,w:false,a:false,note:'',...LS.get('tm.coAI',{})});
 let coLog=LS.get('tm.coChat',[]);if(!Array.isArray(coLog))coLog=[];
@@ -2725,17 +2725,20 @@ function gemMsg(st,e){const r=((e&&e.details)||[]).map(d=>d.reason||'').join()+'
   if(st===403)return 'Google tidak benarkan kunci ini. Semak kunci di Google AI Studio.';
   if(st>=500)return 'Gemini sedang sibuk. Cuba sebentar lagi.';
   return 'Gemini tidak dapat menjawab ('+st+'). Cuba lagi.'}
-async function gemFetch(path,body,key=gemKey()){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+async function gemFetch(path,body,key=gemKey(),c=new AbortController()){const t=setTimeout(()=>c.abort(),45000);
   try{const r=await fetch(GEM+path,{method:body?'POST':'GET',cache:'no-store',referrerPolicy:'origin',signal:c.signal,headers:{'x-goog-api-key':key,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
     let j=null;try{j=await r.json()}catch(e){}if(Array.isArray(j))j=j[0];if(!r.ok){const x=new Error(gemMsg(r.status,j&&j.error));x.st=r.status;throw x}return j||{}}
   catch(e){if(e.st)throw e;throw new Error(e.name==='AbortError'?'Gemini terlalu lama menjawab. Cuba lagi.':'Tiada sambungan internet. Semak dan cuba lagi.')}finally{clearTimeout(t)}}
 async function gemAsk(){const h=coLog.slice(-12);while(h.length&&h[0].r!=='u')h.shift();
-  const body={systemInstruction:{parts:[{text:coSys()}]},contents:h.map(m=>({role:m.r==='u'?'user':'model',parts:[{text:m.t}]})),generationConfig:{maxOutputTokens:3000,thinkingConfig:{thinkingLevel:'LOW'}},store:false};let er;
-  for(const m of GEMM){try{const j=await gemFetch('models/'+m+':generateContent',body),c=(j.candidates||[])[0],t=((c&&c.content&&c.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
-      if(!t)throw new Error(j.promptFeedback&&j.promptFeedback.blockReason||c&&c.finishReason&&!/STOP|MAX/.test(c.finishReason)?'Gemini tidak mahu menjawab soalan ini. Cuba tanya dengan cara lain.':'Jawapan kosong. Cuba lagi.');
-      return t+(c.finishReason==='MAX_TOKENS'?' …':'')}
-    catch(e){er=e;if(![404,429,500,503].includes(e.st))throw e}} // model lain ada had berasingan
-  throw er}
+  const body={systemInstruction:{parts:[{text:coSys()}]},contents:h.map(m=>({role:m.r==='u'?'user':'model',parts:[{text:m.t}]})),generationConfig:{maxOutputTokens:3000,thinkingConfig:{thinkingLevel:'LOW'}},store:false};const now=Date.now(),ms=[...GEMM].sort((a,b)=>(gemSlow[a]>now)-(gemSlow[b]>now)),cs=[];
+  const one=async(m,c)=>{const j=await gemFetch('models/'+m+':generateContent',body,gemKey(),c),k=(j.candidates||[])[0],t=((k&&k.content&&k.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
+    if(!t)throw new Error(j.promptFeedback&&j.promptFeedback.blockReason||k&&k.finishReason&&!/STOP|MAX/.test(k.finishReason)?'Gemini tidak mahu menjawab soalan ini. Cuba tanya dengan cara lain.':'Jawapan kosong. Cuba lagi.');
+    return t+(k.finishReason==='MAX_TOKENS'?' …':'')};
+  /* model pertama belum jawab dalam 5 s, atau sesak: model seterusnya dimulakan. Jawapan pertama dipakai, yang lain dibatalkan */
+  return new Promise((ok,no)=>{let i=0,live=0,end=false,tm=0;const stop=()=>{end=true;clearTimeout(tm);cs.forEach(c=>c.abort())},
+    next=()=>{clearTimeout(tm);if(end||i>=ms.length)return;const m=ms[i++],c=new AbortController();cs.push(c);live++;if(i<ms.length)tm=setTimeout(()=>{gemSlow[m]=Date.now()+6e5;next()},5000);
+      one(m,c).then(t=>{if(end)return;delete gemSlow[m];stop();ok(t)},e=>{if(end)return;live--;if(e.st&&![404,429,500,503,504].includes(e.st)){stop();return no(e)}
+        if(e.st)gemSlow[m]=Date.now()+6e5;if(i<ms.length&&e.st)next();else if(!live){stop();no(e)}})};next()})}
 async function coSend(q){q=String(q||'').trim();if(coBusy||!q&&!coErr)return;if(q)coLog.push({r:'u',t:q.slice(0,1000)});coErr='';coBusy=true;coDraft='';coSave();coChatDraw();
   try{const t=await gemAsk();coLog.push({r:'m',t})}catch(e){coErr=e.message}
   coBusy=false;coSave();if(view==='coach'&&coPg==='ai')coChatDraw()}
