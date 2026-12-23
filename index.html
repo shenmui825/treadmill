@@ -415,6 +415,11 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 @media (orientation:landscape) and (max-height:540px){body.runlive.rtrun .rtw{grid-area:chart;height:0;min-height:100%;margin:0}body.rtrun .rtw .rprof{height:44px}#rtMap{height:max(200px,calc(100vh - 150px))}}
 #actMap{height:230px}.mbox:has(.shp) .mbtns{position:sticky;bottom:-18px;margin:8px -18px -18px;padding:10px 18px 18px;background:var(--card);border-top:1px solid var(--line);z-index:2}
 .shp{display:grid;gap:10px}.shv{position:relative;display:grid;place-items:center;height:min(40vh,380px);background:var(--bg2);border-radius:12px;overflow:hidden}.shv img{max-width:100%;max-height:100%;display:block;min-height:0}.shv img:not([src]){display:none}.shv>*{grid-area:1/1}.shv span{background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px}.shv span[hidden]{display:none}.shp p{margin:0}#mOk:disabled{opacity:.5}
+/* jurulatih */
+.co{border-color:#6b4a33}.co.main{border-color:var(--acc)}.coh{display:flex;justify-content:space-between;gap:10px;color:var(--acc2);font-weight:700;font-size:14px}.coh span{color:var(--mut);font-weight:600}.co h3{margin:6px 0 4px;font-size:21px}.co p{margin:0 0 10px}.co .warnt{color:var(--warn)}.co .btns .btn{flex:1}.co ul{margin:10px 0 0;padding-left:18px}.co li{margin:5px 0}
+.cok{display:flex;gap:6px;margin-top:10px}.cok div{flex:1;text-align:center;font-size:13px;color:var(--mut)}.cok b{display:block;font-size:21px;color:var(--tx)}.cl0,.cok .cl0,.coh .cl0{color:var(--ok)}.cl1,.cok .cl1,.coh .cl1{color:var(--warn)}.cl2,.cok .cl2,.coh .cl2{color:var(--bad)}
+.cq{margin:14px 0 7px;font-size:14px;color:var(--acc2)}.cchip{display:grid;grid-template-columns:1fr 1fr;gap:7px}.cchip button{min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--card2);color:var(--tx);font:inherit;font-size:14.5px}.cchip button.act{border-color:var(--acc);background:#4a301d;color:var(--acc2);font-weight:700}.cnew{background:var(--bg2);border-radius:12px;padding:11px 13px;margin-top:14px;min-height:96px}.cnew b{font-size:18px}.cnew p{margin:3px 0 0;color:var(--mut);font-size:14px}
+.cchip[data-g="m"] button:first-child{grid-column:1/3}
 </style>
 </head>
 <body>
@@ -429,6 +434,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 <!-- ================= PROGRAM ================= -->
 <section id="v-prog">
   <div id="progListWrap">
+    <div id="coach"></div>
     <div class="rowh"><h2>Program saya</h2><div class="rowb"><button id="progGen" class="btn">✨ Jana</button><button id="progPaste" class="btn">📋 Tampal</button><button id="progNew" class="btn acc">+ Baru</button></div></div>
     <div id="goalBar"></div>
     <button class="card rtop" id="rtOpen"><i>🗺</i><span><b>Larian virtual</b><small>Pilih laluan atas peta, incline ikut bukit</small></span><em>›</em></button>
@@ -507,6 +513,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
   <div id="histWrap">
     <div class="rowh"><h2>Ringkasan aktiviti</h2><span class="mut small" id="histCount"></span></div>
     <div class="htabs" id="histTabs"><button data-ht="list" class="act">Sejarah</button><button data-ht="badge">🏅 Lencana <b id="bdgN"></b></button><button data-ht="stat">📊 Statistik</button></div>
+    <div id="histCo"></div>
     <div id="histList" class="hlist"></div>
     <div id="badgeWrap" hidden><p class="mut small" id="bdgHead"></p><div id="badgeList"></div></div>
     <div id="statWrap" hidden></div>
@@ -593,6 +600,8 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
       <select data-set="mode"><option value="auto">Auto</option><option value="guide">Panduan sahaja</option></select></div>
       <label class="fr"><span class="fl">Segerak dengan treadmill<small>Bila treadmill disambung: tiada kiraan detik app, pemasa bermula bila tali treadmill mula bergerak. Tanpa treadmill: kiraan detik 3 saat.</small></span><span class="sw"><input type="checkbox" data-set="syncBelt"><i></i></span></label>
     </div>
+    <h3>Jurulatih</h3>
+    <div class="card"><label class="fr"><span class="fl">Jurulatih<small>Cadangan latihan harian dan analisis sejarah, dikira dalam handphone ini. Panduan umum, bukan nasihat perubatan.</small></span><span class="sw"><input type="checkbox" data-set="coach"><i></i></span></label></div>
     <h3>Langkah laras</h3>
     <div class="card">
       <div class="fr"><label>Langkah laras speed</label><select data-set="spdStep" data-num><option value="0.1">0.1 km/j</option><option value="0.2">0.2 km/j</option><option value="0.5">0.5 km/j</option><option value="1">1.0 km/j</option></select></div>
@@ -712,7 +721,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.19-23'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-1'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -729,7 +738,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tamat masa')),ms))])}
 
 /* ============================== STATE ============================== */
-const DEF={uname:'',age:35,hrRest:0,hrRestW:true,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,wGoal:null,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,voiceSrc:'m',fastRot:true,sex:'m',clickSnd:true,autoBT:true};
+const DEF={uname:'',age:35,hrRest:0,hrRestW:true,hrMaxOwn:0,hrWarn:true,hrPct:85,weight:70,height:0,wGoal:null,mode:'auto',spdStep:0.1,incStep:0.5,maxSpeed:19,maxIncline:15,sound:true,vibrate:true,countdown:true,syncBelt:true,gAuto:true,gClientId:'',goalMin:150,goalSes:3,hrCtl:'off',voice:false,voiceSrc:'m',fastRot:true,sex:'m',clickSnd:true,autoBT:true,coach:true};
 let S=Object.assign({},DEF,LS.get('tm.settings',{}));
 const mkSegs=a=>a.map(([min,speed,incl])=>({id:uid(),min,speed,incl}));
 function samplePrograms(){return[
@@ -921,7 +930,7 @@ $('#rtOpen').onclick=async()=>{try{const m=await loadRT();show('rt');m.open()}ca
 
 /* ============================== PROGRAM LIST / EDITOR ============================== */
 function renderProgList(){
-  $('#progList').innerHTML=P.map(p=>{const t=progStats(p);return `<div class="pcard${p.id===curPid?' sel':''}" data-id="${p.id}" role="button" tabindex="0">
+  if(window.coReady)renderCoach();$('#progList').innerHTML=P.filter(p=>p.id!=='coach').map(p=>{const t=progStats(p);return `<div class="pcard${p.id===curPid?' sel':''}" data-id="${p.id}" role="button" tabindex="0">
     <div class="ptop"><div><b>${esc(p.name)}</b><span class="mut small">${fmtT(t.sec)} · ${t.dist.toFixed(1)} km · ${p.segs.length} segmen</span></div>
     <button class="pcopy" data-copy="${p.id}" aria-label="Salin program">⧉</button><button class="play" data-run="${p.id}" aria-label="Larian">▶</button></div>
     <div class="chart mini">${chartHTML(p.segs)}</div></div>`}).join('')}
@@ -1559,10 +1568,11 @@ function badgeInfo(id){const b=BADGES.find(x=>x.id===id);if(!b)return;const on=S
   ask(b.n,`<div class="binfo">${badgeSVG(b,!!on,120)}<p class="btier t${b.t}">${TIER[b.t]}</p><p>${esc(b.d)}</p>${on?`<p class="ok">✓ Dibuka ${esc(fmtDate(on))}</p>`:
     `<div class="bpr big"><i style="width:${Math.round(bProg(b)*100)}%"></i></div><p class="mut">${fmtBV(v,b)} / ${fmtBV(b.goal,b)}${b.u?' '+b.u:''}</p>`}</div>`,'Tutup',null)}
 $('#badgeList').addEventListener('click',e=>{const c=e.target.closest('[data-b]');if(c)badgeInfo(c.dataset.b)});
-function histTab(t){$$('#histTabs button').forEach(b=>b.classList.toggle('act',b.dataset.ht===t));$('#histList').hidden=t!=='list';$('#badgeWrap').hidden=t!=='badge';$('#statWrap').hidden=t!=='stat';if(t==='badge')renderBadges();if(t==='stat')renderStats()}
+function histTab(t){$$('#histTabs button').forEach(b=>b.classList.toggle('act',b.dataset.ht===t));$('#histList').hidden=$('#histCo').hidden=t!=='list';$('#badgeWrap').hidden=t!=='badge';$('#statWrap').hidden=t!=='stat';if(t==='badge')renderBadges();if(t==='stat')renderStats()}
 $$('#histTabs button').forEach(b=>b.onclick=()=>histTab(b.dataset.ht));
 function renderHist(){
   $('#histCount').textContent=H.length?H.length+' larian':'';$('#bdgN').textContent=Object.keys(ST.un).length;if(!$('#badgeWrap').hidden)renderBadges();
+  $('#histCo').innerHTML=coTrendHTML();
   $('#histList').innerHTML=H.length?H.map(a=>`<div class="pcard" data-act="${a.id}" role="button" tabindex="0">
     <div class="ptop"><div><b>${a.done?'':'<i class="dnf">DNF</i>'}${esc(a.name)}</b><span class="mut small">${esc(fmtDate(a.at))}</span></div></div>
     <div class="hmeta"><span><b>${fmtT(a.dur)}</b> masa</span><span><b>${a.dist.toFixed(2)}</b> km</span><span><b>${a.kcal}</b> kcal</span>${a.avgHr?`<span><b>${a.avgHr}</b> bpm</span>`:''}</div>
@@ -1595,6 +1605,7 @@ function openActivity(id){
         <div class="donebar"><i style="width:${pct}%"></i></div><div class="mut small">${pct}% ${a.rt?'laluan':'program'} disiapkan${a.done?' ✓':' — <b class="dnft">DNF</b> ('+esc(a.dnfWhy?a.dnfWhy.toLowerCase():'tidak lengkap')+')'}</div>
         ${a.badges&&a.badges.length?`<div class="actb">${a.badges.map(id=>{const b=BADGES.find(x=>x.id===id);return b?`<button class="bdg on" data-b="${id}">${badgeSVG(b,true,60)}<span>${esc(b.n)}</span></button>`:''}).join('')}</div>`:''}
       </div>
+      ${coActHTML(a)}
       ${a.rt?'<div class="card"><h2>Peta laluan</h2><div id="actMap"></div><button class="btn wide" id="actMapS" style="margin-top:10px">🗺 Kongsi peta</button></div>':''}
       <div class="card"><h2>Analisis aktiviti</h2>${ser}</div>
     </div>
@@ -1940,7 +1951,7 @@ $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     list.forEach(p=>P.push({id:uid(),name:String(p.name).slice(0,60),segs:p.segs.map(s=>({id:uid(),min:clamp(+s.min,0.1,600),speed:clamp(+s.speed,0.5,25),incl:clamp(+s.incl,0,30)}))}));
     saveProgs(1);renderProgList();toast(`${list.length} program diimport`,'ok')}catch(err){toast('Import gagal: '+err.message,'bad')}};
 $('#rstBtn').onclick=async()=>{if(!await ask('Set semula semua?','<p>Semua program dan tetapan akan dipadam dan diganti dengan contoh asal.</p>','Set semula','Batal',true))return;
-  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats','tm.wlog','tm.scale','tm.lastBackup','tm.gdOk','tm.gdLast','tm.gdPend','tm.seedLemak','tm.routes','tm.rtC','tm.rtSpd','tm.shareMap'].forEach(LS.del);location.reload()};
+  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats','tm.wlog','tm.scale','tm.lastBackup','tm.gdOk','tm.gdLast','tm.gdPend','tm.seedLemak','tm.routes','tm.rtC','tm.rtSpd','tm.shareMap','tm.coach'].forEach(LS.del);location.reload()};
 
 /* ============================== INIT ============================== */
 if(!hasBT()){const w=$('#btWarn');w.hidden=false;w.textContent=!window.isSecureContext?'Halaman ini bukan https — Web Bluetooth dimatikan. Buka melalui GitHub Pages (https).':'Pelayar ini tiada Web Bluetooth. Guna Chrome di Android. App masih boleh digunakan dalam mod panduan.';
@@ -2455,6 +2466,124 @@ renderWg();
 /* Butang Mula pada widget membuka #aktiviti, butang Timbang membuka #timbang */
 function fromWidget(){const h=location.hash;if(h!=='#aktiviti'&&h!=='#timbang'&&h!=='#app')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(h==='#aktiviti')show('run');else if(h==='#timbang'&&!run)show('weigh')}
 window.addEventListener('hashchange',fromWidget);fromWidget();
+/* ============================== JURULATIH ==============================
+   Peraturan tetap, bukan AI. coDay() pilih cadangan hari ini, coAct() nilai satu aktiviti, coTrend() nilai sejarah.
+   tm.coach = {d:hari, f:segar|biasa|penat|sakit, m:minit pilihan, k:jenis pilihan} */
+const COL={int:'Interval',hill:'Bukit',fat:'Latihan sederhana',walk:'Jalan pantas'},COLV=['Ringan','Sederhana','Berat'];
+const DAY=864e5,coD0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()},coAgo=(t,now)=>Math.round((coD0(now)-coD0(t))/DAY);
+const coVo=(s,i)=>kcalMin(s,i,1)*200; // ml/kg/min
+const coMed=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
+const coOK=a=>a&&a.at>0&&a.dur>=600&&Array.isArray(a.segs)&&a.segs.length;
+const coMain=s=>s.length>=3?s.slice(1,-1):s;
+function coKind(segs){const m=coMain(segs),t=m.reduce((x,s)=>x+s.min,0)||1,inc=m.reduce((x,s)=>x+s.incl*s.min,0)/t,sp=m.reduce((x,s)=>x+s.speed*s.min,0)/t,
+  hi=Math.max(...m.map(s=>s.speed)),lo=Math.min(...m.map(s=>s.speed)),mi=Math.max(...m.map(s=>s.incl));
+  return hi>=7&&hi-lo>=1.5?'int':inc>=4||mi>=7?'hill':sp<=6.2?'walk':'fat'}
+/* minit dalam setiap zon + purata kerja (VO2) dari sampel; tanpa sampel guna purata aktiviti */
+function coLoad(a){const z=[0,0,0,0,0],sm=Array.isArray(a.samples)?a.samples:[];let hrT=0,hrS=0,w=0,T=0,wH=0;
+  for(let i=1;i<sm.length;i++){const p=sm[i],d=clamp(p[0]-sm[i-1][0],0,30),v=coVo(p[1],p[2]);w+=v*d;T+=d;if(p[3]>0){z[hrZone(p[3])]+=d;hrT+=d;hrS+=p[3]*d;wH+=v*d}}
+  const hasHr=hrT>=300,vo=T>=60?w/T:coVo(+a.avgSpd||0,+a.avgInc||0),over=+a.hrOver||0;
+  const met=vo/3.5,lv=hasHr?(over>=120||z[4]>=480?2:z[3]+z[4]>=300||z[2]+z[3]+z[4]>=hrT*.4?1:0):(met>=8&&a.dur>=1200?2:met>=5?1:0);
+  return{lv,hasHr,over,vo,hr:hasHr?hrS/hrT:0,eff:hasHr?(wH/hrT)/(hrS/hrT):0}}
+/* tukar tempoh: pemanasan dan penyejukan kekal, bahagian tengah diulang atau dipotong (bukan diregang, supaya pecutan tidak jadi lebih lama) */
+function coScale(segs,dur){const t=segs.reduce((x,s)=>x+s[0],0);if(Math.abs(t-dur)<.1)return segs;
+  const edge=segs.length>=3&&segs[0][0]+segs[segs.length-1][0]<=dur*.7,A=edge?segs[0]:null,Z=edge?segs[segs.length-1]:null,mid=edge?segs.slice(1,-1):segs,out=[];
+  let left=dur-(edge?A[0]+Z[0]:0),i=0;while(left>.01){const n=mid.length;if(n>1&&i&&i%n===0&&mid[0][1]===mid[n-1][1]&&mid[0][2]===mid[n-1][2])i++; // elak dua pecutan bersambung
+    const q=mid[i++%n],m=Math.min(q[0],left),l=out[out.length-1];if(l&&(m<1||l[1]===q[1]&&l[2]===q[2]))l[0]=r1(l[0]+m);else out.push([r1(m),q[1],q[2]]);left-=m}
+  return edge?[A,...out,Z]:out}
+const coBump=(segs,ds,di)=>segs.map(([m,s,i],k)=>k===0||k===segs.length-1?[m,s,i]:[m,r1(s+ds),r1(i+di)]);
+const coClamp=segs=>segs.map(([m,s,i])=>[m,r1(clamp(s,.8,+S.maxSpeed||19)),r1(clamp(i,0,+S.maxIncline||15))]);
+const coMin=segs=>Math.round(segs.reduce((x,s)=>x+s[0],0));
+/* tahap penjana yang paling hampir dengan kerja biasa pengguna */
+function coLevel(h,now){const v=h.filter(a=>a.done&&now-a.at<42*DAY).slice(0,10).map(a=>coLoad(a).vo);if(v.length<3)return 0;const m=coMed(v)*1.05;let lv=0;
+  [1,2].forEach(l=>{const g=genSegs('fat',30,l);if(g.reduce((x,s)=>x+coVo(s[1],s[2])*s[0],0)/coMin(g)<=m)lv=l});return lv}
+function coGet(){const c=LS.get('tm.coach',null);return c&&c.d===dayKey(Date.now())?c:{f:'biasa'}}
+function coDay(c=coGet(),now=Date.now()){
+  const h=H.filter(a=>coOK(a)&&a.at<=now),gm=+S.goalMin||150,gs=+S.goalSes||3,ws=weekStart(now);
+  const wk=h.filter(a=>a.at>=ws),wMin=wk.reduce((x,a)=>x+a.dur/60,0),last=h[0],gap=last?coAgo(last.at,now):null;
+  const days=new Set(h.map(a=>coAgo(a.at,now)));let st=0;while(days.has(st+1))st++;
+  const heavy=d=>h.some(a=>coAgo(a.at,now)===d&&coLoad(a).lv===2),own=!!(c.m||c.k);
+  const old=h.filter(a=>a.at>=ws-28*DAY&&a.at<ws),full=H.length&&H[H.length-1].at<=ws-21*DAY,cap=full?Math.max(60,old.reduce((x,a)=>x+a.dur/60,0)/4*1.1):Infinity;
+  const rest=(t,why)=>({rest:1,t,why}),make=(k,segs,why,tag)=>{segs=coClamp(segs);const m=coMin(segs);return{k,segs,min:m,t:`${COL[k]} ${m} min`,why,tag}};
+  if(c.f==='sakit')return{...rest('Rehat hari ini','Badan tidak sihat, jadi tiada latihan. Sambung bila sudah pulih.'),ill:1};
+  if(days.has(0)&&!own){const a=h[0],l=coLoad(a);return{...rest('Siap untuk hari ini',`${Math.round(a.dur/60)} minit, sesi ${COLV[l.lv].toLowerCase()}. `+(l.lv===2?'Esok ambil yang ringan.':'Rehat dan minum air secukupnya.')),act:a.id}}
+  if(!last)return make(c.k||'walk',genSegs(c.k||'walk',c.m||20,0),'Belum ada sejarah latihan, jadi mula dengan yang mudah. Cadangan akan ikut kemampuan anda selepas beberapa sesi.','Mudah');
+  if(st>=3&&!own&&!days.has(0))return rest('Rehat hari ini',`Anda sudah berlatih ${st} hari berturut-turut. Sehari rehat membantu badan pulih.`);
+  const easy=c.f==='penat'||heavy(1)||heavy(0)||days.has(0)||st>=3;
+  if(easy){const k=c.k||'walk',why=c.f==='penat'?'Badan penat, jadi hari ini ringan sahaja.':days.has(0)?'Anda sudah berlatih hari ini, jadi sesi tambahan ini ringan.':heavy(1)?'Sesi semalam berat. Hari ini ringan supaya badan pulih.':`Sudah ${st} hari berturut-turut, jadi ringan sahaja.`;
+    return make(k,genSegs(k,c.m||(c.f==='penat'?20:25),0),why,'Mudah')}
+  const lv=coLevel(h,now);
+  if(gap>=7){const k=c.k||'walk',l=Math.max(0,lv-1);return make(k,genSegs(k,c.m||20,l),`Sudah ${gap} hari sejak latihan terakhir. Mula semula dengan lebih mudah.`,['Mudah','Sederhana'][l])}
+  /* baki minggu dibahagi ikut baki sesi; tidak melebihi had kenaikan mingguan */
+  const left=Math.max(0,gm-wMin),nl=Math.max(1,gs-wk.length),room=cap-wMin;
+  if(!own&&room<15)return make('walk',genSegs('walk',20,0),`Minggu ini sudah ${Math.round(wMin)} minit, lebih daripada kebiasaan anda. Jalan ringan sahaja, atau rehat.`,'Mudah');
+  /* tidak melompat jauh daripada tempoh biasa */
+  const usual=coMed(h.filter(a=>now-a.at<42*DAY).slice(0,10).map(a=>a.dur/60));
+  let dur=c.m||Math.round(Math.min(clamp(left?left/nl:30,20,45),Math.max(20,usual+5))/5)*5;const wide=!!c.m&&c.m>room;if(!c.m&&dur>room)dur=Math.max(15,Math.floor(room/5)*5);
+  const by=k=>h.filter(a=>!a.rt&&now-a.at<60*DAY&&coKind(a.segs)===k);
+  let k=c.k;if(!k){const hard=heavy(2),pool=hard?['fat','walk']:lv?['hill','int','fat']:['walk','hill'];
+    k=pool.map(x=>({x,t:(by(x)[0]||{at:0}).at})).sort((a,b)=>a.t-b.t)[0].x}
+  const same=by(k),p=same[0],tagOf=['Mudah','Sederhana','Sukar'],note=wide?' Ini lebih daripada kebiasaan mingguan anda, jadi berhenti awal jika penat.':'';
+  if(!p)return make(k,genSegs(k,dur,lv),(left?`Baki matlamat minggu ini ${Math.round(left)} minit. `:'Matlamat minggu ini sudah tercapai. ')+`Program ini dijana ikut tahap anda.`+note,tagOf[lv]);
+  const base=p.segs.map(s=>[+s.min,+s.speed,+s.incl]),bm=coMin(base),ago=coAgo(p.at,now),when=ago<=1?'semalam':ago+' hari lepas';
+  if((+p.hrOver||0)>=120)return make(k,coBump(coScale(base,c.m||Math.min(dur,bm)),-.3,0),`${COL[k]} ${when} melebihi had heart rate selama ${Math.round(p.hrOver/60)} minit. Speed diturunkan sedikit.`+note,'Laras turun');
+  if(!p.done)return make(k,coScale(base,c.m||Math.max(15,Math.min(dur,Math.round(bm*.75)))),`${COL[k]} ${when} tidak sempat habis. Kali ini lebih pendek.`+note,'Lebih pendek');
+  const q=same[1],fresh=c.f==='segar',up=(+p.hrOver||0)<60&&(fresh||q&&q.done&&(+q.hrOver||0)<60);
+  if(up){const noHr=!coLoad(p).hasHr?' Tiada data heart rate, jadi ikut rasa badan.':'',two=fresh?`Badan segar dan ${COL[k].toLowerCase()} ${when} siap dengan baik. `:`Dua sesi ${COL[k].toLowerCase()} terakhir siap dengan baik. `;
+    if(k==='int')return make(k,coBump(c.m||dur<bm?coScale(base,dur):base,.2,0),two+'Speed naik 0.2 km/j.'+noHr+note,'Naik sedikit');
+    if(k!=='hill'&&!c.m&&bm+5<=Math.min(45,room))return make(k,coScale(base,bm+5),two+'Tempoh naik 5 minit.'+noHr,'Naik sedikit');
+    return make(k,coBump(c.m||room<bm?coScale(base,c.m||dur):base,0,.5),two+'Incline naik 0.5%.'+noHr+note,'Naik sedikit')}
+  return make(k,coScale(base,c.m||Math.min(dur,bm+5)),(left?`Baki matlamat minggu ini ${Math.round(left)} minit. `:'Matlamat minggu ini sudah tercapai. ')+`Ikut tahap ${COL[k].toLowerCase()} ${when}.`+note,'Kekal')}
+/* nilai satu aktiviti berbanding sesi sama jenis sebelumnya */
+function coAct(a){if(!coOK(a))return null;const l=coLoad(a),k=coKind(a.segs),out=[];
+  const prev=H.filter(b=>b.at<a.at&&coOK(b)&&a.at-b.at<60*DAY&&coKind(b.segs)===k&&b.dur>a.dur*.5&&b.dur<a.dur*2)[0];
+  if(l.hasHr&&l.over>=60)out.push(`Heart rate melebihi had selama ${fmtT(Math.round(l.over))}. Kurangkan sedikit speed atau incline kali depan.`);
+  if(!a.done)out.push('Sesi tidak dihabiskan. Cuba versi lebih pendek dahulu.');
+  if(prev){const b=coLoad(prev);
+    if(l.eff&&b.eff){const d=(l.eff/b.eff-1)*100;out.push(d>=3?`Heart rate lebih rendah untuk kerja yang sama berbanding ${COL[k].toLowerCase()} sebelum ini (≈${Math.round(d)}% lebih cekap).`:d<=-3?`Heart rate lebih tinggi untuk kerja yang sama berbanding ${COL[k].toLowerCase()} sebelum ini (≈${Math.round(-d)}%). Mungkin penat, kurang tidur atau cuaca panas.`:`Heart rate lebih kurang sama seperti ${COL[k].toLowerCase()} sebelum ini.`)}
+    else{const d=(a.dur-prev.dur)/60;if(Math.abs(d)>=3)out.push(`${Math.round(Math.abs(d))} minit lebih ${d>0?'lama':'pendek'} daripada ${COL[k].toLowerCase()} sebelum ini.`)}}
+  if(!l.hasHr)out.push('Tiada data heart rate, jadi tahap ini anggaran daripada speed dan incline.');
+  if(!out.length)out.push('Sesi siap dengan baik dan heart rate terkawal.');
+  return{lv:l.lv,k,out}}
+/* nilai sejarah: tempoh sekarang lawan tempoh sebelumnya, 28 hari jika rekod cukup, jika tidak 14 */
+function coTrend(now=Date.now()){const h=H.filter(a=>coOK(a)&&a.at<=now);if(!h.length)return null;
+  const old=H[H.length-1].at,cmp=old<=now-55*DAY?28:old<=now-27*DAY?14:0,n=cmp||28,cur=h.filter(a=>now-a.at<n*DAY),pre=cmp?h.filter(a=>now-a.at>=n*DAY&&now-a.at<2*n*DAY):[];
+  const mn=x=>x.reduce((s,a)=>s+a.dur/60,0),L=cur.map(coLoad),c=[0,0,0];L.forEach(l=>c[l.lv]++);
+  const o={n,ses:cur.length,min:Math.round(mn(cur)),c,out:[]};if(!cur.length){o.out.push(`Tiada latihan dalam ${n} hari lepas. Mula semula dengan sesi pendek.`);return o}
+  if(cmp&&mn(pre)>=30){const d=Math.round((mn(cur)/mn(pre)-1)*100);o.out.push(Math.abs(d)<10?`Jumlah latihan stabil berbanding ${n} hari sebelumnya.`:d>0?`Jumlah latihan naik ${d}% berbanding ${n} hari sebelumnya.`+(d>40?' Naik cepat, jadi jaga hari rehat.':''):`Jumlah latihan turun ${-d}% berbanding ${n} hari sebelumnya.`)}
+  /* stamina: banding jenis yang sama sahaja supaya bukit tidak dibanding dengan jalan */
+  let s=0,w=0;if(cmp)Object.keys(COL).forEach(k=>{const f=x=>x.filter(a=>coKind(a.segs)===k).map(a=>coLoad(a).eff).filter(Boolean),x=f(cur),y=f(pre);if(x.length>=2&&y.length>=2){const q=x.length+y.length;s+=(coMed(x)/coMed(y)-1)*100*q;w+=q}});
+  if(w){const d=s/w;o.out.push(d>=3?`Stamina nampak bertambah baik: heart rate lebih rendah untuk kerja yang sama (≈${Math.round(d)}%).`:d<=-3?`Heart rate lebih tinggi untuk kerja yang sama (≈${Math.round(-d)}%). Mungkin perlu lebih rehat.`:'Stamina kekal pada tahap yang sama.')}
+  else o.out.push(L.some(l=>l.hasHr)?'Stamina belum boleh dinilai. Perlu beberapa sesi sama jenis dengan heart rate.':'Sambung monitor heart rate supaya stamina boleh dinilai.');
+  const T=cur.length;if(T>=4){if(c[2]/T>.4)o.out.push(`${c[2]} daripada ${T} sesi berat. Tambah sesi ringan di antaranya.`);else if(!c[1]&&!c[2])o.out.push('Semua sesi ringan. Boleh cuba satu sesi sederhana seminggu.')}
+  const dnf=cur.filter(a=>!a.done).length;if(T>=4&&dnf/T>=.3)o.out.push(`${dnf} sesi tidak dihabiskan. Pilih program lebih pendek.`);
+  return o}
+function coTrendHTML(){const o=S.coach!==false&&coTrend();if(!o)return '';
+  return `<div class="card co"><div class="coh">Analisis jurulatih<span>${o.n} hari lepas</span></div>
+    <div class="cok"><div><b>${o.ses}</b>sesi</div><div><b>${o.min}</b>minit</div>${COLV.map((n,i)=>`<div><b class="cl${i}">${o.c[i]}</b>${n.toLowerCase()}</div>`).join('')}</div>
+    <ul>${o.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
+function coActHTML(a){const o=S.coach!==false&&coAct(a);if(!o)return '';
+  return `<div class="card co"><div class="coh">Kata jurulatih<span class="cl${o.lv}">Sesi ${COLV[o.lv].toLowerCase()}</span></div><ul>${o.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
+let coNow=null;
+function renderCoach(){const el=$('#coach');if(!el)return;if(S.coach===false){el.innerHTML='';return}
+  const o=coNow=coDay();
+  el.innerHTML=`<div class="card co main"><div class="coh">Jurulatih · hari ini${o.tag?`<span>${o.tag}</span>`:''}</div><h3>${esc(o.t)}</h3><p>${esc(o.why)}</p>
+    ${o.ill?'<p class="warnt">Sakit dada, pening atau sesak nafas luar biasa? Dapatkan bantuan perubatan segera.</p>':''}
+    ${o.segs?`<div class="chart mini">${chartHTML(mkSegs(o.segs))}</div><div class="mut small">${progStats({segs:mkSegs(o.segs)}).dist.toFixed(1)} km · incline hingga ${fmtI(Math.max(...o.segs.map(s=>s[2])))}%</div>`:''}
+    <div class="btns">${o.segs?'<button class="btn acc" data-co="go">▶ Mula</button>':''}${o.act?`<button class="btn" data-co="act">Lihat analisis</button>`:''}<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button></div></div>`}
+$('#coach').addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||!coNow)return;
+  if(b.dataset.co==='ch')return coChange();if(b.dataset.co==='act')return openActivity(coNow.act);
+  if(run){show('run');toast('Larian sedang berjalan','warn');return}
+  let p=P.find(x=>x.id==='coach');if(!p)P.push(p={id:'coach'});p.name='Jurulatih · '+coNow.t;p.segs=mkSegs(coNow.segs);saveProgs(1);selectProg('coach');show('run')});
+async function coChange(){const c={f:'biasa',...coGet()};
+  const grp=(k,t,o)=>`<h4 class="cq">${t}</h4><div class="cchip" data-g="${k}">${o.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const p=ask('Macam mana badan hari ini?',grp('f','Keadaan badan',[['segar','Segar'],['biasa','Biasa'],['penat','Penat'],['sakit','Sakit / tak sihat']])+grp('m','Masa yang ada',[['','Ikut jurulatih'],[15,'15 min'],[25,'25 min'],[35,'35 min'],[45,'45 min']])+grp('k','Jenis latihan',[['','Ikut jurulatih'],['walk','Jalan pantas'],['hill','Bukit'],['int','Interval']])+'<div class="cnew" id="coNew" aria-live="polite"></div>','Guna cadangan ini');
+  const box=$('#mBody'),draw=()=>{box.querySelectorAll('.cchip').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=String(c[g.dataset.g]||'')===b.dataset.v;b.classList.toggle('act',on);b.setAttribute('aria-pressed',on)}));
+    const o=coDay(c);$('#coNew').innerHTML=`<b>${esc(o.t)}</b><p>${esc(o.why)}</p>`};
+  box.querySelectorAll('.cchip button').forEach(b=>b.onclick=()=>{const g=b.parentNode.dataset.g,v=b.dataset.v;c[g]=g==='m'?+v||0:v;draw()});draw();
+  if(!await p)return;LS.set('tm.coach',{d:dayKey(Date.now()),f:c.f,m:c.m||0,k:c.k||''});renderCoach()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='prog')renderCoach()});
+$('[data-set="coach"]').addEventListener('change',()=>renderCoach());
+var coReady=true;renderCoach();
 /* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
 let newVer=null,updHidden=false;
 $('#verNow').textContent=APP_VERSION;
