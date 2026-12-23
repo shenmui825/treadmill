@@ -737,7 +737,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-11'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-12'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2711,7 +2711,7 @@ function coFactsText(o=coAIo(),now=Date.now()){const L=[],n1=v=>(+v||0).toFixed(
 const coSys=()=>`Anda jurulatih peribadi untuk latihan treadmill di rumah. Beri nasihat dan cadangan yang jelas berdasarkan data pengguna di bawah.
 Cara menjawab: Bahasa Melayu mudah dan mesra, panggil pengguna "anda". Beri jawapan terus dahulu, kemudian sebab ringkas yang merujuk data sebenar. Biasanya bawah 100 patah perkataan. Jangan reka data. Jika data tidak cukup, tanya satu soalan sahaja.
 Naikkan latihan sedikit demi sedikit. Jangan melebihi had app. Anda bukan doktor: untuk sakit dada, pengsan, sesak nafas luar biasa atau sakit berterusan, suruh berhenti dan dapatkan bantuan perubatan. Jangan ulang peringatan kesihatan jika tidak berkaitan.
-Hanya jika pengguna minta program atau memang sesuai, beri SATU program di hujung jawapan dalam format tepat ini, satu segmen sebaris, bermula dengan pemanasan dan berakhir dengan penyejukan:
+Tugas anda ialah menasihati: ulas latihan, beri maklum balas, jawab soalan dan cadangkan langkah seterusnya dalam ayat biasa (contoh: "jalan ringan 20 minit esok"). JANGAN beri senarai segmen atau program, dan jangan tawarkan untuk membuatnya. Pengecualian: hanya jika mesej terakhir jelas meminta program dibuatkan, beri SATU program di hujung jawapan dalam format tepat ini, satu segmen sebaris, bermula dengan pemanasan dan berakhir dengan penyejukan:
 Program Treadmill: <nama pendek>
 1. <minit> min · <speed> km/j · <incline>%
 
@@ -2752,7 +2752,7 @@ function coMd(t){if(coProg(t))t=t.replace(/\*\*|`/g,'').split('\n').filter(l=>!/
 function coBub(m,i){if(m.r==='u')return `<div class="bu">${esc(m.t)}</div>`;const p=coProg(m.t),x=coMd(m.t);let h=x?`<div class="bm">${x}</div>`:'';
   if(p){const s={segs:mkSegs(p.segs)},q=progStats(s);h+=`<div class="card bp"><b>${esc(p.name)}</b><div class="mut small">${fmtT(q.sec)} · ${q.dist.toFixed(1)} km · paling laju ${fmtI(Math.max(...p.segs.map(z=>z[1])))} km/j${p.cut?' · diturunkan ikut had':''}</div><div class="chart mini">${chartHTML(s.segs)}</div><div class="btns"><button class="btn acc" data-cb="go" data-i="${i}">▶ Mula</button><button class="btn" data-cb="save" data-i="${i}">Simpan</button></div></div>`}
   return h}
-const COQ=['Apa patut saya buat hari ini?','Macam mana prestasi saya kebelakangan ini?','Buatkan program 30 minit untuk saya'];
+const COQ=['Ulas latihan terakhir saya','Apa patut saya buat hari ini?','Macam mana prestasi saya kebelakangan ini?'];
 function coChatDraw(){const el=$('#chL');if(!el)return;
   el.innerHTML=(coLog.length?coLog.map(coBub).join(''):`<div class="bm">${H.length?'Hai! Saya sudah tengok rekod latihan anda. Nak tanya apa?':'Hai! Belum ada rekod latihan dalam peranti ini. Jika rekod anda dalam telefon lain, tekan "Pulih dari Drive" di Tetapan dahulu. Anda tetap boleh bertanya.'}</div><div class="bq">${COQ.map(q=>`<button class="btn" data-cq>${q}</button>`).join('')}</div>`)
     +(coBusy?'<div class="bm bw" role="status">Jurulatih sedang berfikir…</div>':'')+(coErr?`<div class="bm be" role="alert">${esc(coErr)}<div class="btns"><button class="btn" data-cb="retry">Cuba lagi</button></div></div>`:'');
