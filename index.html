@@ -420,6 +420,11 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 .cok{display:flex;gap:6px;margin-top:10px}.cok div{flex:1;text-align:center;font-size:13px;color:var(--mut)}.cok b{display:block;font-size:21px;color:var(--tx)}.cl0,.cok .cl0,.coh .cl0{color:var(--ok)}.cl1,.cok .cl1,.coh .cl1{color:var(--warn)}.cl2,.cok .cl2,.coh .cl2{color:var(--bad)}
 .cq{margin:14px 0 7px;font-size:14px;color:var(--acc2)}.cchip{display:grid;grid-template-columns:1fr 1fr;gap:7px}.cchip button{min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--card2);color:var(--tx);font:inherit;font-size:14.5px}.cchip button.act{border-color:var(--acc);background:#4a301d;color:var(--acc2);font-weight:700}.cnew{background:var(--bg2);border-radius:12px;padding:11px 13px;margin-top:14px;min-height:96px}.cnew b{font-size:18px}.cnew p{margin:3px 0 0;color:var(--mut);font-size:14px}
 .cchip[data-g="m"] button:first-child{grid-column:1/3}
+.cgo{display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;margin-top:8px;padding:0 4px;background:none;border:0;border-top:1px solid var(--line);color:var(--tx);font:inherit;font-weight:600}.cgo span{color:var(--acc2);font-size:20px}
+.coT{display:flex;align-items:center;gap:12px;margin-bottom:12px}.coT h2{margin:0}.coT .btn{min-width:44px;padding:0;font-size:22px}#v-coach h3{margin:16px 0 8px}
+.cfa{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.cfa>span{flex:1}.cfa small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}.cfa .cl0{color:var(--ok)}.cfa .cl1{color:var(--warn)}.cfa .cl2{color:var(--bad)}.cml{padding:10px 14px;border:1px solid var(--line)}
+.cwk{padding:0;overflow:hidden}.cwd{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;min-height:54px;background:none;border:0;border-top:1px solid var(--line);color:var(--tx);font:inherit;text-align:left}.cwd:first-child{border-top:0}.cwd>span{width:34px;color:var(--mut)}.cwd>div{flex:1;min-width:0}.cwd b{display:block}.cwd small{color:var(--mut)}.cwd.none b,.cwd.rest b{color:var(--mut);font-weight:400}.cwd.now{background:#4a301d}.cwd.now small{color:var(--acc2)}.cwd i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px}.cwd.plan i{border-color:var(--acc)}.cwd.done i{background:var(--ok);border-color:var(--ok);color:#10261a;font-weight:700}
+.cnt{text-align:center;margin:0 0 12px}.ptxt.cin{min-height:64px;font:16px/1.4 inherit;font-family:inherit}.cai{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:300px;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;font:13.5px/1.5 inherit;font-family:inherit;-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -505,6 +510,8 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 </section>
 
 <section id="v-rt" hidden></section>
+
+<section id="v-coach" hidden></section>
 
 <section id="v-weigh" hidden></section>
 
@@ -721,7 +728,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-3'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-4'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -919,10 +926,11 @@ function renderHrInfo(){const m=hrMaxAge(),l=hrLimit(),r=hrRest(),z=[.5,.6,.7,.8
 $('#flash').onclick=()=>$('#flash').hidden=true;
 
 /* ============================== NAV ============================== */
-function show(v,sub){view=v;document.body.classList.toggle('setw',v==='set');if(v!=='set')setLeave();$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===(v==='rt'?'prog':v)));
+function show(v,sub){view=v;document.body.classList.toggle('setw',v==='set');if(v!=='set'&&v!=='coach')setLeave();$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===(v==='rt'||v==='coach'?'prog':v)));
   if(v==='prog'){editPid&&P.find(p=>p.id===editPid)?renderEditor():closeEditor()}
   if(v==='run'){run?(showRunLive(),renderRun()):renderRunIdle()}
   if(v==='weigh')renderWeigh();
+  if(v==='coach')renderCoPg();
   if(v==='set'){renderConn();renderDiag();acInfo();sub?setGo(sub):setHome()}
   if(v==='hist'){actId&&H.find(a=>a.id===actId)?openActivity(actId):closeActivity()}
   document.body.classList.toggle('wide',v==='hist');syncRunLive();
@@ -977,24 +985,25 @@ $('#edDup').onclick=()=>{const p=edProg();const c={id:uid(),name:p.name+' (salin
 /* ---------- salin & tampal program (teks boleh dibaca, boleh dikongsi via WhatsApp dll.) ---------- */
 const nfmt=v=>String(+(+v).toFixed(2));
 function progText(p){return `Program Treadmill: ${p.name}\n`+p.segs.map((s,i)=>`${i+1}. ${nfmt(s.min)} min · ${nfmt(s.speed)} km/j · ${nfmt(s.incl)}%`).join('\n')}
-function parseProgText(t){t=String(t||'');const m=/Program Treadmill:\s*(.+)/i.exec(t);
-  const re=/(\d+(?:[.,]\d+)?)\s*min\s*[·|,;-]?\s*(\d+(?:[.,]\d+)?)\s*km\/j\s*[·|,;-]?\s*(-?\d+(?:[.,]\d+)?)\s*%/gi,segs=[];let x;
+function parseProgText(t){t=String(t||'').replace(/\*\*|`/g,'');const hd=[...t.matchAll(/Program Treadmill:/gi)];if(hd.length)t=t.slice(hd[0].index,hd.length>1?hd[1].index:undefined); // jawapan AI: ambil program pertama sahaja
+  const m=/Program Treadmill:\s*(.+)/i.exec(t);let cut=false;
+  const re=/(\d+(?:[.,]\d+)?)\s*min(?:it|utes|s)?\s*[·|,;-]?\s*(\d+(?:[.,]\d+)?)\s*km\/[jh]\s*[·|,;-]?\s*(-?\d+(?:[.,]\d+)?)\s*%/gi,segs=[];let x;
   const f=v=>+String(v).replace(',','.');
-  while((x=re.exec(t))){const min=f(x[1]),sp=f(x[2]),inc=f(x[3]);if(min>0&&min<=600)segs.push([Math.round(min*100)/100,clamp(sp,0,+S.maxSpeed||25),clamp(inc,-5,+S.maxIncline||30)])}
+  while((x=re.exec(t))){const min=f(x[1]),sp=f(x[2]),inc=f(x[3]);if(min>0&&min<=600)cut=cut||sp>S.maxSpeed||inc>S.maxIncline,segs.push([Math.round(min*100)/100,clamp(sp,0,+S.maxSpeed||25),clamp(inc,-5,+S.maxIncline||30)])}
   if(!segs.length||segs.length>99)return null;
-  return{name:(m?m[1].trim():'Program ditampal').slice(0,60),segs}}
+  return{name:(m?m[1].trim():'Program ditampal').slice(0,60),segs,cut}}
 async function copyProg(p){const t=progText(p);
   try{await navigator.clipboard.writeText(t);toast('Program “'+p.name+'” disalin ✓','ok')}
   catch(e){ask('Salin program',`<p class="mut small">Tekan lama pada teks dan pilih <b>Salin</b>.</p><textarea class="ptxt" readonly>${esc(t)}</textarea>`,'Tutup',null);
     setTimeout(()=>{const a=$('#mBody .ptxt');a&&(a.focus(),a.select())},60)}}
 function addPasted(q){let name=q.name,k=2;while(P.some(p=>p.name===name))name=`${q.name} (${k++})`;
-  const p={id:uid(),name,segs:mkSegs(q.segs)};P.push(p);saveProgs(1);renderProgList();toast('Program “'+name+'” ditampal ✓','ok');return p}
+  const p={id:uid(),name,segs:mkSegs(q.segs)};P.push(p);saveProgs(1);renderProgList();toast('Program “'+name+'” ditampal ✓'+(q.cut?' Speed atau incline diturunkan ikut had anda':''),q.cut?'warn':'ok');return p}
 async function pasteProg(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}
-  const q=parseProgText(t);if(q){addPasted(q);return}
+  const q=parseProgText(t);if(q)return addPasted(q);
   const p=ask('Tampal program',`<p class="mut small">Tampal teks program yang disalin di sini (tekan lama → <b>Tampal</b>).</p><textarea class="ptxt" placeholder="Program Treadmill: …&#10;1. 5 min · 5 km/j · 1%"></textarea>`,'Tampal','Batal');
   setTimeout(()=>{const a=$('#mBody .ptxt');a&&a.focus()},60);
   const box=$('#mBody .ptxt');if(!await p)return;
-  const q2=parseProgText(box&&box.value);if(q2)addPasted(q2);else toast('Teks bukan program yang sah','bad')}
+  const q2=parseProgText(box&&box.value);if(q2)return addPasted(q2);toast('Teks bukan program yang sah','bad')}
 $('#progPaste').onclick=pasteProg;
 $('#edCopy').onclick=()=>copyProg(edProg());
 $('#edDel').onclick=async()=>{const p=edProg();if(!await ask('Padam program?',`<p>“${esc(p.name)}” akan dipadam terus.</p>`,'Padam','Batal',true))return;
@@ -1811,7 +1820,7 @@ function seriesGeom(box){const a=H.find(x=>x.id===actId),s=SER[+box.dataset.s];c
   const st=niceStep(Math.max(mx-mn,1)/4),top=Math.max(mn+st,Math.ceil(mx*1.04/st)*st);
   const dur=Math.max(a.dur,1);
   return{a,s,pts,W,Hh,L,R,T,B,mn,top,st,dur,X:t=>L+t/dur*(W-L-R),Y:v=>T+(Hh-T-B)-(v-mn)/(top-mn)*(Hh-T-B)}}
-function drawActCharts(){$$('#actView .cv').forEach(box=>{
+function drawActCharts(){if(!H.some(x=>x.id===actId))return;$$('#actView .cv').forEach(box=>{
   const G=seriesGeom(box),{s,pts,W,Hh,L,R,T,B,mn,top,st,dur,X,Y}=G,cv=box.querySelector('canvas'),dpr=window.devicePixelRatio||1;
   cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
   g.font='11px system-ui,sans-serif';g.fillStyle='#ad998a';g.strokeStyle='#3a2c24';g.lineWidth=1;
@@ -1959,7 +1968,7 @@ $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     list.forEach(p=>P.push({id:uid(),name:String(p.name).slice(0,60),segs:p.segs.map(s=>({id:uid(),min:clamp(+s.min,0.1,600),speed:clamp(+s.speed,0.5,25),incl:clamp(+s.incl,0,30)}))}));
     saveProgs(1);renderProgList();toast(`${list.length} program diimport`,'ok')}catch(err){toast('Import gagal: '+err.message,'bad')}};
 $('#rstBtn').onclick=async()=>{if(!await ask('Set semula semua?','<p>Semua program dan tetapan akan dipadam dan diganti dengan contoh asal.</p>','Set semula','Batal',true))return;
-  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats','tm.wlog','tm.scale','tm.lastBackup','tm.gdOk','tm.gdLast','tm.gdPend','tm.seedLemak','tm.seedInt8','tm.routes','tm.rtC','tm.rtSpd','tm.shareMap','tm.coach'].forEach(LS.del);location.reload()};
+  ['tm.programs','tm.settings','tm.cur','tm.diag','tm.diagLog','tm.run','tm.hist','tm.stats','tm.wlog','tm.scale','tm.lastBackup','tm.gdOk','tm.gdLast','tm.gdPend','tm.seedLemak','tm.seedInt8','tm.routes','tm.rtC','tm.rtSpd','tm.shareMap','tm.coach','tm.coAI'].forEach(LS.del);location.reload()};
 
 /* ============================== INIT ============================== */
 if(!hasBT()){const w=$('#btWarn');w.hidden=false;w.textContent=!window.isSecureContext?'Halaman ini bukan https — Web Bluetooth dimatikan. Buka melalui GitHub Pages (https).':'Pelayar ini tiada Web Bluetooth. Guna Chrome di Android. App masih boleh digunakan dalam mod panduan.';
@@ -2484,8 +2493,8 @@ const coMed=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
 const coOK=a=>a&&a.at>0&&a.dur>=600&&Array.isArray(a.segs)&&a.segs.length;
 const coMain=s=>s.length>=3?s.slice(1,-1):s;
 function coKind(segs){const m=coMain(segs),t=m.reduce((x,s)=>x+s.min,0)||1,inc=m.reduce((x,s)=>x+s.incl*s.min,0)/t,sp=m.reduce((x,s)=>x+s.speed*s.min,0)/t,
-  hi=Math.max(...m.map(s=>s.speed)),lo=Math.min(...m.map(s=>s.speed)),mi=Math.max(...m.map(s=>s.incl));
-  return hi>=7&&hi-lo>=1.5?'int':inc>=4||mi>=7?'hill':sp<=6.2?'walk':'fat'}
+  hi=Math.max(...m.map(s=>s.speed)),lo=Math.min(...m.map(s=>s.speed)),mi=Math.max(...m.map(s=>s.incl)),mn=Math.min(...m.map(s=>s.incl)),st=new Set(m.map(s=>s.incl)).size;
+  return hi>=6.4&&hi-lo>=1.5?'int':inc>=6||mi>=7||mi>=5&&mi-mn>=3&&st>=3?'hill':sp<=6.2?'walk':'fat'}
 /* minit dalam setiap zon + purata kerja (VO2) dari sampel; tanpa sampel guna purata aktiviti */
 function coLoad(a){const z=[0,0,0,0,0],sm=Array.isArray(a.samples)?a.samples:[];let hrT=0,hrS=0,w=0,T=0,wH=0;
   for(let i=1;i<sm.length;i++){const p=sm[i],d=clamp(p[0]-sm[i-1][0],0,30),v=coVo(p[1],p[2]);w+=v*d;T+=d;if(p[3]>0){z[hrZone(p[3])]+=d;hrT+=d;hrS+=p[3]*d;wH+=v*d}}
@@ -2505,12 +2514,12 @@ const coMin=segs=>Math.round(segs.reduce((x,s)=>x+s[0],0));
 function coLevel(h,now){const v=h.filter(a=>a.done&&now-a.at<42*DAY).slice(0,10).map(a=>coLoad(a).vo);if(v.length<3)return 0;const m=coMed(v)*1.05;let lv=0;
   [1,2].forEach(l=>{const g=genSegs('fat',30,l);if(g.reduce((x,s)=>x+coVo(s[1],s[2])*s[0],0)/coMin(g)<=m)lv=l});return lv}
 function coGet(){const c=LS.get('tm.coach',null);return c&&c.d===dayKey(Date.now())?c:{f:'biasa'}}
-function coDay(c=coGet(),now=Date.now()){
-  const h=H.filter(a=>coOK(a)&&a.at<=now),gm=+S.goalMin||150,gs=+S.goalSes||3,ws=weekStart(now);
+function coDay(c=coGet(),now=Date.now(),hist=H){
+  const h=hist.filter(a=>coOK(a)&&a.at<=now),gm=+S.goalMin||150,gs=+S.goalSes||3,ws=weekStart(now);
   const wk=h.filter(a=>a.at>=ws),wMin=wk.reduce((x,a)=>x+a.dur/60,0),last=h[0],gap=last?coAgo(last.at,now):null;
   const days=new Set(h.map(a=>coAgo(a.at,now)));let st=0;while(days.has(st+1))st++;
   const heavy=d=>h.some(a=>coAgo(a.at,now)===d&&coLoad(a).lv===2),own=!!(c.m||c.k);
-  const old=h.filter(a=>a.at>=ws-28*DAY&&a.at<ws),full=H.length&&H[H.length-1].at<=ws-21*DAY,cap=full?Math.max(60,old.reduce((x,a)=>x+a.dur/60,0)/4*1.1):Infinity;
+  const old=h.filter(a=>a.at>=ws-28*DAY&&a.at<ws),full=hist.length&&hist[hist.length-1].at<=ws-21*DAY,cap=full?Math.max(60,old.reduce((x,a)=>x+a.dur/60,0)/4*1.1):Infinity;
   const rest=(t,why)=>({rest:1,t,why}),make=(k,segs,why,tag)=>{segs=coClamp(segs);const m=coMin(segs);return{k,segs,min:m,t:`${COL[k]} ${m} min`,why,tag}};
   if(c.f==='sakit')return{...rest('Rehat hari ini','Badan tidak sihat, jadi tiada latihan. Sambung bila sudah pulih.'),ill:1};
   if(days.has(0)&&!own){const a=h[0],l=coLoad(a);return{...rest('Siap untuk hari ini',`${Math.round(a.dur/60)} minit, sesi ${COLV[l.lv].toLowerCase()}. `+(l.lv===2?'Esok ambil yang ringan.':'Rehat dan minum air secukupnya.')),act:a.id}}
@@ -2535,7 +2544,7 @@ function coDay(c=coGet(),now=Date.now()){
   const base=p.segs.map(s=>[+s.min,+s.speed,+s.incl]),bm=coMin(base),ago=coAgo(p.at,now),when=ago<=1?'semalam':ago+' hari lepas';
   if((+p.hrOver||0)>=120)return make(k,coBump(coScale(base,c.m||Math.min(dur,bm)),-.3,0),`${COL[k]} ${when} melebihi had heart rate selama ${Math.round(p.hrOver/60)} minit. Speed diturunkan sedikit.`+note,'Laras turun');
   if(!p.done)return make(k,coScale(base,c.m||Math.max(15,Math.min(dur,Math.round(bm*.75)))),`${COL[k]} ${when} tidak sempat habis. Kali ini lebih pendek.`+note,'Lebih pendek');
-  const q=same[1],fresh=c.f==='segar',up=(+p.hrOver||0)<60&&(fresh||q&&q.done&&(+q.hrOver||0)<60);
+  const q=same[1],fresh=c.f==='segar',up=!p.sim&&!(q&&q.sim)&&(+p.hrOver||0)<60&&(fresh||q&&q.done&&(+q.hrOver||0)<60);
   if(up){const noHr=!coLoad(p).hasHr?' Tiada data heart rate, jadi ikut rasa badan.':'',two=fresh?`Badan segar dan ${COL[k].toLowerCase()} ${when} siap dengan baik. `:`Dua sesi ${COL[k].toLowerCase()} terakhir siap dengan baik. `;
     if(k==='int')return make(k,coBump(c.m||dur<bm?coScale(base,dur):base,.2,0),two+'Speed naik 0.2 km/j.'+noHr+note,'Naik sedikit');
     if(k!=='hill'&&!c.m&&bm+5<=Math.min(45,room))return make(k,coScale(base,bm+5),two+'Tempoh naik 5 minit.'+noHr,'Naik sedikit');
@@ -2577,9 +2586,9 @@ function renderCoach(){const el=$('#coach');if(!el)return;if(S.coach===false){el
   el.innerHTML=`<div class="card co main"><div class="coh">Jurulatih · hari ini${o.tag?`<span>${o.tag}</span>`:''}</div><h3>${esc(o.t)}</h3><p>${esc(o.why)}</p>
     ${o.ill?'<p class="warnt">Sakit dada, pening atau sesak nafas luar biasa? Dapatkan bantuan perubatan segera.</p>':''}
     ${o.segs?`<div class="chart mini">${chartHTML(mkSegs(o.segs))}</div><div class="mut small">${progStats({segs:mkSegs(o.segs)}).dist.toFixed(1)} km · incline hingga ${fmtI(Math.max(...o.segs.map(s=>s[2])))}%</div>`:''}
-    <div class="btns">${o.segs?'<button class="btn acc" data-co="go">▶ Mula</button>':''}${o.act?`<button class="btn" data-co="act">Lihat analisis</button>`:''}<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button></div></div>`}
+    <div class="btns">${o.segs?'<button class="btn acc" data-co="go">▶ Mula</button>':''}${o.act?`<button class="btn" data-co="act">Lihat analisis</button>`:''}<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button><button class="btn" data-co="ai">Tanya AI</button></div><button class="cgo" data-co="plan">Rancangan minggu ini<span>›</span></button></div>`}
 $('#coach').addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||!coNow)return;
-  if(b.dataset.co==='ch')return coChange();if(b.dataset.co==='act')return openActivity(coNow.act);
+  if(b.dataset.co==='ch')return coChange();if(b.dataset.co==='ai'||b.dataset.co==='plan')return coOpen(b.dataset.co);if(b.dataset.co==='act')return openActivity(coNow.act);
   if(run){show('run');toast('Larian sedang berjalan','warn');return}
   let p=P.find(x=>x.id==='coach');if(!p)P.push(p={id:'coach'});p.name='Jurulatih · '+coNow.t;p.segs=mkSegs(coNow.segs);saveProgs(1);selectProg('coach');show('run')});
 async function coChange(){const c={f:'biasa',...coGet()};
@@ -2589,8 +2598,81 @@ async function coChange(){const c={f:'biasa',...coGet()};
     const o=coDay(c);$('#coNew').innerHTML=`<b>${esc(o.t)}</b><p>${esc(o.why)}</p>`};
   box.querySelectorAll('.cchip button').forEach(b=>b.onclick=()=>{const g=b.parentNode.dataset.g,v=b.dataset.v;c[g]=g==='m'?+v||0:v;draw()});draw();
   if(!await p)return;LS.set('tm.coach',{d:dayKey(Date.now()),f:c.f,m:c.m||0,k:c.k||''});renderCoach()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='prog')renderCoach()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(view==='prog')renderCoach();if(view==='coach'&&coPg==='plan')renderCoPg()});
 $('[data-set="coach"]').addEventListener('change',()=>renderCoach());
+/* ---------- halaman Jurulatih: sebab, rancangan minggu, Tanya AI ---------- */
+const HARI=['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'];
+const coNoon=(ws,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);d.setHours(12,0,0,0);return d.getTime()};
+const coName=a=>`${a.rt?'Larian virtual':COL[coKind(a.segs)]} ${Math.round(a.dur/60)} min`;
+/* sesi andaian untuk hari akan datang. sim:1 supaya coDay tidak menaikkan tahap berdasarkan sesi yang belum dibuat */
+function coSim(o,at){const segs=o.segs.map(([min,speed,incl])=>({min,speed,incl})),t=o.min||1,av=k=>segs.reduce((x,s)=>x+s[k]*s.min,0)/t;return{at,dur:o.min*60,done:true,hrOver:0,samples:[],segs,avgSpd:av('speed'),avgInc:av('incl'),sim:1}}
+/* sesi tertinggal tidak disumbat berturut-turut kecuali matlamat memang 5 sesi atau lebih. Rancangan Isnin–Ahad: hari lepas ikut rekod, hari ini ikut kad, hari depan ikut coDay dengan sesi andaian. Dikira semula setiap kali, jadi sesi tertinggal disusun semula */
+function coWeek(now=Date.now(),c=coGet()){const ws=weekStart(now),i0=coAgo(ws,now),gs=+S.goalSes||3,gm=+S.goalMin||150,days=[];
+  const h=H.filter(a=>coOK(a)&&a.at<=now),on=i=>h.filter(a=>coAgo(a.at,now)===i0-i).reverse();let sim=[...h],need=gs,min=0,prev=false,ill=-1;
+  for(let i=0;i<=i0;i++){const acts=on(i);need-=acts.length;min+=acts.reduce((x,a)=>x+a.dur/60,0);if(i<i0||acts.length)days.push({i,st:acts.length?'done':'none',now:i===i0,acts});prev=acts.length>0}
+  const doneMin=Math.round(min);
+  if(days.length===i0){const o=coDay(c,now);days.push({i:i0,st:o.segs?'plan':'rest',now:true,o});prev=!!o.segs;if(o.ill)ill=i0+1;if(o.segs){sim.unshift(coSim(o,now));need--;min+=o.min}}
+  for(let i=i0+1;i<7;i++){const left=6-i,at=coNoon(ws,i);let o=null;
+    if(i!==ill&&need>0&&(!prev||gs>=5&&ill<0&&need>Math.ceil(left/2))){o=coDay({f:'biasa'},at,sim);if(!o.segs)o=null}
+    if(o){sim.unshift(coSim(o,at));need--;min+=o.min;days.push({i,st:'plan',o})}else days.push({i,st:'rest'});prev=!!o}
+  return{days,doneMin,min:Math.round(min),gm,gs,n:days.reduce((x,d)=>x+(d.acts?d.acts.length:d.st==='plan'?1:0),0)}}
+function coFacts(now=Date.now(),c=coGet()){const h=H.filter(a=>coOK(a)&&a.at<=now),r=[],w=weekSum(weekStart(now)),gm=+S.goalMin||150;
+  if(c.d)r.push(['Badan hari ini',{segar:'Segar',biasa:'Biasa',penat:'Penat',sakit:'Sakit'}[c.f]]);
+  const a=h[0];if(a){const l=coLoad(a),g=coAgo(a.at,now),set=new Set(h.map(x=>coAgo(x.at,now)));let st=0,k=set.has(0)?0:1;while(set.has(k)){st++;k++}
+    r.push(['Sesi terakhir',`${g===0?'Hari ini':g===1?'Semalam':g+' hari lepas'} · <span class="cl${l.lv}">${COLV[l.lv]}</span>`]);
+    r.push(['Masa lebih had heart rate',l.hasHr?fmtT(Math.round(l.over)):'Tiada data']);r.push(['Hari latihan berturut',String(st)])}
+  else r.push(['Sejarah latihan','Belum ada']);
+  r.push(['Baki matlamat minggu',w.min>=gm?'Tercapai':Math.round(gm-w.min)+' min']);r.push(['Speed maksimum',`${fmtI(+S.maxSpeed||19)} km/j`]);return r}
+function coPlanHTML(){const o=coDay(),w=coWeek(),ic={done:'✓',none:'–',plan:'',rest:''};
+  const row=d=>{const a=d.acts&&d.acts[d.acts.length-1],lv=a?coLoad(a).lv:d.o&&d.o.segs?coLoad(coSim(d.o,0)).lv:-1;
+    const t=a?d.acts.map(coName).join(' + '):d.st==='plan'?d.o.t:d.st==='none'?'Tiada latihan':'Rehat';
+    const s=[d.now?'Hari ini':'',a?'Siap':'',lv>=0?COLV[lv]:''].filter(Boolean).join(' · ');
+    const tag=a?`button type="button" data-act="${a.id}"`:'div';
+    return `<${tag} class="cwd ${d.st}${d.now?' now':''}"><span>${HARI[d.i]}</span><div><b>${esc(t)}</b>${s?`<small>${s}</small>`:''}</div><i aria-hidden="true">${ic[d.st]}</i></${a?'button':'div'}>`};
+  const sum=w.min>=w.gm?`Jika ikut rancangan: ${w.min} minit minggu ini. Matlamat ${w.gm} minit tercapai.`:`Jika ikut rancangan: ${w.min} daripada ${w.gm} minit. Jurulatih tidak memaksa baki itu supaya latihan tidak naik mendadak.`;
+  return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Jurulatih</h2></div>
+    <div class="card co"><div class="coh">Kenapa ${esc(o.t.charAt(0).toLowerCase()+o.t.slice(1))}?</div><p style="margin-top:8px">${esc(o.why)}</p>${coFacts().map(([k,v])=>`<div class="cfa"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+    <h3>Minggu ini</h3><div class="card cwk">${w.days.map(row).join('')}</div>
+    <p class="mut small cnt">${sum}<br>Tertinggal sesi? Rancangan disusun semula sendiri.</p>
+    ${coTrendHTML()}
+    <button class="btn acc wide" data-cp="ai">Tanya AI</button>
+    <p class="mut small cnt">Panduan umum, bukan nasihat perubatan.</p>`}
+/* Tanya AI: app hanya sediakan teks. Pengguna sendiri yang salin dan hantar */
+let coQ='';const coAIo=()=>({r:true,h:true,w:false,a:false,note:'',...LS.get('tm.coAI',{})});
+function coAIText(o=coAIo(),q=coQ,now=Date.now()){const L=['Saya berlatih menggunakan treadmill di rumah. Jawab dalam Bahasa Melayu yang mudah.',''],n1=v=>(+v||0).toFixed(1);
+  if(o.r){const h=H.filter(a=>a.at<=now&&now-a.at<28*DAY&&a.dur>0),mn=h.reduce((x,a)=>x+a.dur/60,0),km=h.reduce((x,a)=>x+(+a.dist||0),0);
+    if(!h.length)L.push('Latihan 28 hari lepas: tiada.');else{L.push(`Latihan 28 hari lepas: ${h.length} sesi, ${Math.round(mn)} minit, ${n1(km)} km.`);
+      h.slice(0,20).forEach(a=>{const x=[wDay(a.at)+': '+(a.rt?'Larian virtual':coOK(a)?COL[coKind(a.segs)]:'Latihan'),Math.round(a.dur/60)+' minit',n1(a.dist)+' km',`purata ${n1(a.avgSpd)} km/j`,`paling laju ${n1(a.maxSpd)} km/j`,`incline purata ${n1(a.avgInc)}%`];
+        if(o.h&&a.avgHr>0){x.push(`heart rate purata ${a.avgHr}, maks ${a.maxHr}`);if(a.hrOver>=30)x.push(`lebih had ${fmtT(Math.round(a.hrOver))}`)}if(!a.done)x.push('tidak dihabiskan');L.push('- '+x.join(', '))});
+      if(h.length>20)L.push(`(20 terbaru daripada ${h.length} sesi)`)}
+    L.push(`Matlamat: ${+S.goalMin||150} minit dan ${+S.goalSes||3} sesi seminggu.`)}
+  if(o.w){const e=WLOG[WLOG.length-1];if(e){const p=WLOG.filter(x=>x.t<=e.t-21*DAY).pop();L.push(`Berat: ${n1(e.kg)} kg${e.f!=null?`, lemak badan ${n1(e.f)}%`:''}${p?` (${wDay(p.t)}: ${n1(p.kg)} kg)`:''}.`)}else L.push(`Berat: ${+S.weight||70} kg.`)}
+  if(o.a)L.push(`Umur: ${S.age} tahun. Had amaran heart rate: ${hrLimit()} bpm.`);
+  if(o.note.trim())L.push('Perlu diambil kira: '+o.note.trim());
+  L.push('',`Had saya: speed maksimum ${nfmt(+S.maxSpeed||19)} km/j, incline maksimum ${nfmt(+S.maxIncline||15)}%. Jangan cadangkan melebihi had ini.`,'','Soalan: '+(q.trim()||'Latihan apa yang sesuai untuk saya seterusnya, dan kenapa?'),'',
+    'Terangkan sebabnya dengan ringkas. Jika sesuai, beri SATU program sahaja dalam format tepat ini, satu segmen sebaris, supaya boleh ditampal ke app saya:','Program Treadmill: <nama>','1. <minit> min · <speed> km/j · <incline>%','2. <minit> min · <speed> km/j · <incline>%','','Jika ada tanda bahaya kesihatan, suruh saya berjumpa doktor dahulu.');
+  return L.join('\n')}
+function coAIHTML(){const o=coAIo(),sw=(k,t,s)=>`<label class="fr"><span class="fl">${t}${s?`<small>${s}</small>`:''}</span><span class="sw"><input type="checkbox" data-ai="${k}"${o[k]?' checked':''}${k==='h'&&!o.r?' disabled':''}><i></i></span></label>`;
+  return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Tanya AI</h2></div>
+    <p class="mut">App sediakan teks. Anda yang salin dan hantar ke Claude atau ChatGPT.</p>
+    <div class="card">${sw('r','Latihan 28 hari lepas')}${sw('h','Heart rate')}${sw('w','Berat dan lemak')}${sw('a','Umur dan had heart rate')}</div>
+    <h3>Soalan anda</h3><textarea class="ptxt cin" id="aiQ" rows="2" maxlength="500" placeholder="Contoh: Macam mana nak lari 5 km tanpa berhenti?">${esc(coQ)}</textarea>
+    <h3>Perlu AI ambil kira</h3><textarea class="ptxt cin" id="aiN" rows="2" maxlength="300" placeholder="Contoh: kecederaan, masa yang sesuai">${esc(o.note)}</textarea><p class="mut small">Disimpan dalam handphone ini dan dimasukkan dalam teks setiap kali.</p>
+    <div class="card cfa cml"><span>Speed maksimum dalam teks</span><b>${fmtI(+S.maxSpeed||19)} km/j</b><button class="btn sm" data-cp="lim">Ubah</button></div>
+    <h3>Teks yang akan disalin</h3><pre class="cai" id="aiT" tabindex="0"></pre>
+    <div class="btns"><button class="btn acc" data-cp="copy">Salin teks</button>${navigator.share?'<button class="btn" data-cp="share">Kongsi…</button>':''}</div>
+    <div class="card cml cfa" style="margin-top:12px"><span><b>Sudah dapat jawapan?</b><small>Salin jawapan AI, kemudian tampal di sini</small></span><button class="btn sm" data-cp="paste">Tampal</button></div>`}
+let coPg='plan',coFrom='prog';const coAIDraw=()=>{$('#aiT').textContent=coAIText()};
+function renderCoPg(){$('#v-coach').innerHTML=coPg==='ai'?coAIHTML():coPlanHTML();if(coPg==='ai')coAIDraw()}
+function coOpen(pg,from='prog'){coPg=pg;coFrom=from;if(!spPush)try{history.pushState({sp:1},'');spPush=true}catch(e){}show('coach')}
+function coBack(){if(coPg==='ai'&&coFrom==='plan'){coPg='plan';show('coach')}else show('prog')}
+$('#v-coach').addEventListener('input',e=>{const t=e.target,o=coAIo();if(t.dataset.ai){o[t.dataset.ai]=t.checked;if(t.dataset.ai==='r')$('[data-ai="h"]').disabled=!t.checked}else if(t.id==='aiQ')coQ=t.value;else if(t.id==='aiN')o.note=t.value;else return;LS.set('tm.coAI',o);coAIDraw()});
+$('#v-coach').addEventListener('click',async e=>{const r=e.target.closest('[data-act]');if(r){const id=r.dataset.act;show('hist');openActivity(id);return}
+  const b=e.target.closest('[data-cp]');if(!b)return;const k=b.dataset.cp;
+  if(k==='back')coBack();else if(k==='ai')coOpen('ai','plan');else if(k==='lim')show('set','lari');
+  else if(k==='copy'){try{await navigator.clipboard.writeText(coAIText());toast('Teks disalin ✓ Tampal dalam Claude atau ChatGPT','ok')}catch(x){const g=getSelection(),n=document.createRange();n.selectNodeContents($('#aiT'));g.removeAllRanges();g.addRange(n);toast('Tidak dapat salin sendiri. Teks sudah dipilih, tekan lama dan pilih Salin','warn')}}
+  else if(k==='share'){try{await navigator.share({text:coAIText()})}catch(x){if(x.name!=='AbortError')toast('Kongsi gagal: '+(x.message||x),'warn')}}
+  else if(k==='paste'){const p=await pasteProg();if(p){show('prog');openEditor(p.id)}}});
 var coReady=true;renderCoach();
 /* Semak versi baru: baca APP_VERSION dalam index.html terkini di pelayan */
 let newVer=null,updHidden=false;
@@ -2617,7 +2699,7 @@ function setLeave(){if(!spPush)return;spPush=false;spSkip=true;history.back()}
 function setGo(id){if($('#setQ').value){$('#setQ').value='';setFilter()}SP=id;setPush();setDraw();setSubs();scrollTo(0,0);if(spWide.matches){const l=$('#setList'),b=$('.srow[aria-current]'),d=b.getBoundingClientRect(),r=l.getBoundingClientRect();if(d.top<r.top)l.scrollTop-=r.top-d.top+30;else if(d.bottom>r.bottom)l.scrollTop+=d.bottom-r.bottom+30}}
 function setHome(){setLeave();$('#setQ').value='';SP=null;setFilter();setSubs()}
 let setY=0;$$('.srow').forEach(b=>b.onclick=()=>{setY=scrollY;setGo(b.dataset.go)});$('#setBack').onclick=()=>{setHome();scrollTo(0,setY)};
-addEventListener('popstate',()=>{if(spSkip){spSkip=false;return}if(!spPush)return;spPush=false;if(view!=='set')return;if(modalDone){modalDone(false);setPush();return}setHome();scrollTo(0,setY)});
+addEventListener('popstate',()=>{if(spSkip){spSkip=false;return}if(!spPush)return;spPush=false;if(view==='coach'){if(modalDone){modalDone(false);coOpen(coPg,coFrom);return}if(coPg==='ai'&&coFrom==='plan')coOpen('plan');else show('prog');return}if(view!=='set')return;if(modalDone){modalDone(false);setPush();return}setHome();scrollTo(0,setY)});
 spWide.addEventListener('change',()=>{if(view==='set'&&SP)setPush();setDraw()});
 function setSubs(){const t=(k,x)=>{$('#sub-'+k).innerHTML=x},on=x=>x?'hidup':'tutup',tm=TM.state==='on',hr=HR.state==='on',gl=LS.get('tm.gdLast',0);
   t('sambung',tm||hr?`<b>● ${tm&&hr?'Treadmill dan heart rate':tm?'Treadmill':'Heart rate'} bersambung</b>`:'Tiada peranti bersambung');
