@@ -737,7 +737,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.23-15'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.23-16'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -2597,7 +2597,7 @@ let coNow=null;
 function renderCoach(){const el=$('#coach');if(!el)return;if(S.coach===false){el.innerHTML='';return}
   const o=coNow=coDay(),s=coSay(o);
   el.innerHTML=`<div class="card co main"><div class="coh">Jurulatih<button class="colg" data-co="plan">Lagi ›</button></div><h3>${esc(s.h)}</h3><p>${s.p}</p>${coIll(o)}${coMood(o)}
-    <div class="btns">${o.segs?coBtn.go:o.act?coBtn.act:coBtn.ch(o)}</div><button class="cask" data-co="ai">Tanya jurulatih…</button></div>`}
+    ${o.act?'':`<div class="btns">${o.segs?coBtn.go:coBtn.ch(o)}</div>`}<button class="cask" data-co="ai">Tanya jurulatih…</button></div>`}
 /* ---------- nasihat: disusun ikut kepentingan. Yang pertama jadi tajuk kad, selebihnya di halaman Jurulatih ---------- */
 const HARIP=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
 function coNext(now=Date.now()){const w=coWeek(now),i=w.days.findIndex(d=>d.now),d=w.days.find((x,k)=>k>i&&x.st==='plan');return d?`Seterusnya ${d.i===i+1?'esok':'hari '+HARIP[d.i]}: ${d.o.t.toLowerCase()}.`:'Tiada latihan lagi dirancang minggu ini, jadi rehat atau jalan ringan.'}
@@ -2637,9 +2637,9 @@ const coRpeHTML=a=>coRpeOK(a)&&(a.rpe||Date.now()-a.at<3*DAY)?`<div class="crpe"
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rpe]');if(b){const x=b.closest('[data-rid]'),a=H.find(q=>q.id===x.dataset.rid);if(!a)return;a.rpe=+b.dataset.rpe;saveHist();x.innerHTML=coRpeIn(a);renderCoach();return}
   const m=e.target.closest('[data-mood]');if(m){LS.set('tm.coach',{d:dayKey(Date.now()),f:m.dataset.mood,m:0,k:''});renderCoach();if(view==='coach')renderCoPg()}});
 const coIll=o=>o.ill?'<p class="warnt">Sakit dada, pening atau sesak nafas luar biasa? Dapatkan bantuan perubatan segera.</p>':'';
-const coBtn={go:'<button class="btn acc" data-co="go">▶ Mula</button>',act:'<button class="btn" data-co="act">Lihat analisis</button>',ch:o=>`<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button>`};
+const coBtn={go:'<button class="btn acc" data-co="go">▶ Mula</button>',ch:o=>`<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button>`};
 ['#coach','#v-coach'].forEach(q=>$(q).addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||!coNow)return;
-  if(b.dataset.co==='ch')return coChange();if(b.dataset.co==='plan'||b.dataset.co==='ai')return coOpen(b.dataset.co);if(b.dataset.co==='act'){const id=coNow.act;show('hist');return openActivity(id)}
+  if(b.dataset.co==='ch')return coChange();if(b.dataset.co==='plan'||b.dataset.co==='ai')return coOpen(b.dataset.co);
   if(run){show('run');toast('Larian sedang berjalan','warn');return}
   let p=P.find(x=>x.id==='coach');if(!p)P.push(p={id:'coach'});p.name='Jurulatih · '+coNow.t;p.segs=mkSegs(coNow.segs);saveProgs(1);selectProg('coach');show('run')}));
 async function coChange(){const c={f:'biasa',...coGet()};
@@ -2681,7 +2681,7 @@ function coPlanHTML(){const o=coNow=coDay(),s=coSay(o),w=coWeek(),ic={done:'✓'
     const tag=a?`button type="button" data-act="${a.id}"`:'div';
     return `<${tag} class="cwd ${d.st}${d.now?' now':''}"><span>${HARI[d.i]}</span><div><b>${esc(t)}</b>${s?`<small>${s}</small>`:''}</div><i aria-hidden="true">${ic[d.st]}</i></${a?'button':'div'}>`};
   return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Jurulatih</h2></div>
-    <div class="card co main"><div class="coh">Hari ini${o.tag?`<span>${o.tag}</span>`:''}</div><h3>${esc(s.h)}</h3><p>${s.p}</p>${coIll(o)}${coMood(o)}<div class="btns">${o.segs?coBtn.go:''}${o.act?coBtn.act:''}${coBtn.ch(o)}</div></div>
+    <div class="card co main"><div class="coh">Hari ini${o.tag?`<span>${o.tag}</span>`:''}</div><h3>${esc(s.h)}</h3><p>${s.p}</p>${coIll(o)}${coMood(o)}<div class="btns">${o.segs?coBtn.go:''}${coBtn.ch(o)}</div></div>
     ${s.more.length?`<h3>Nasihat lain</h3><div class="card co"><ul style="margin:0">${s.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
     <h3>Minggu ini</h3><div class="card cwk">${w.days.map(row).join('')}</div>
     <p class="mut small cnt">Jika ikut rancangan: ${w.min} daripada ${w.gm} minit. Sesi tertinggal disusun semula sendiri.</p>
