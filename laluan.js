@@ -86,6 +86,19 @@ async function analyse(pts){const c=cumKm(pts),km=c[c.length-1];if(km<.05)return
   const e=smooth(await elev(smp),km*1000/n);let up=0;for(let i=1;i<e.length;i++)up+=Math.max(0,e[i]-e[i-1]);
   const segs=toSegs(e,km),m=Math.min(160,e.length-1),el=[];for(let i=0;i<=m;i++)el.push(r1(e[Math.round(i*(e.length-1)/m)]));
   return{km:Math.round(km*1000)/1000,up:Math.round(up),mx:Math.max(...segs.map(s=>s.incl)),el,segs:segs.map(s=>[Math.round(s.km*1000)/1000,s.incl])}}
+/* Speed ikut laluan: petak ~100 m. Lurus & bawah 3% = 7.5 · selekoh atau 3% ke atas = 6–6.5 · 8% ke atas = 5.5.
+   Selekoh = arah jalan berubah 30° atau lebih dalam 120 m. Bahagian laju yang pendek (bawah 300 m) disamakan dengan jirannya supaya speed tidak asyik naik turun. */
+function bends(pts){const c=cumKm(pts),t=c[c.length-1],n=Math.max(1,Math.round(t/.02)),p=[],o=[];for(let i=0;i<=n;i++)p.push(along(pts,c,t*i/n));
+  const hd=(a,b)=>Math.atan2((b[1]-a[1])*Math.cos(rad(a[0])),b[0]-a[0])*180/Math.PI;
+  for(let i=3;i<=n-3;i++){if(dKm(p[i-3],p[i])<.015||dKm(p[i],p[i+3])<.015){o.push(i/n);continue}const d=Math.abs((hd(p[i],p[i+3])-hd(p[i-3],p[i])+540)%360-180);if(d>=30)o.push(i/n)}
+  return o}
+function plan(r){const B=bends(r.pts),cell=[];let s=0;
+  for(const[k,g]of r.segs){const n=Math.max(1,Math.round(k/.1));for(let i=0;i<n;i++){const a=s/r.km,b=(s+k/n)/r.km;s+=k/n;cell.push({km:k/n,incl:g,speed:g>=8?5.5:g>=5?6:g>=3||B.some(x=>x>=a&&x<=b)?6.5:7.5})}}
+  for(;;){const g=[];cell.forEach((c,i)=>{const l=g[g.length-1];if(l&&l.v===c.speed){l.km+=c.km;l.b=i}else g.push({v:c.speed,km:c.km,a:i,b:i})});if(g.length<2)break;
+    const x=g.map((q,i)=>({q,m:Math.max(i?g[i-1].v:0,i<g.length-1?g[i+1].v:0)})).filter(o=>o.q.km<.295&&o.q.v>o.m).sort((a,b)=>a.q.km-b.q.km)[0];if(!x)break;for(let i=x.q.a;i<=x.q.b;i++)cell[i].speed=x.m}
+  const o=[];for(const c of cell){const l=o[o.length-1];if(l&&l.incl===c.incl&&l.speed===c.speed)l.km+=c.km;else o.push({...c})}return o}
+const auto=()=>!!LS.get('tm.rtAuto',false);
+const autoMin=r=>{const lim=+S.maxSpeed||19;let m=0,d=0;for(const s of plan(r)){for(let k=s.km;k>1e-9;){const q=Math.min(k,.05),v=Math.min(lim,m<5?Math.min(5.5,s.speed):s.speed);m+=q/v*60;k-=q}}return m};
 /* ringkaskan geometri supaya simpanan kecil */
 function thin(p,max=500){if(p.length<=max)return p;const c=cumKm(p),t=c[c.length-1],o=[];for(let i=0;i<max;i++)o.push(along(p,c,t*i/(max-1)));return o}
 const rnd=p=>p.map(q=>[Math.round(q[0]*1e5)/1e5,Math.round(q[1]*1e5)/1e5]);
@@ -162,12 +175,15 @@ function paint(){const i=$('#rtInfo');if(!i)return;paintMsg();$('#rtUn').disable
   const old=$('#rtNm'),nm=saved?saved.n:old&&old.dataset.t?old.value:'Laluan '+(RS.length+1);
   i.innerHTML=!cur?'':`<div class="card"><b class="rsum">${sumT(cur)}</b>${profSVG(cur)}${LEG}
     ${cur.mx>S.maxIncline?`<p class="note">Cerun dihadkan pada ${S.maxIncline}% (Tetapan).</p>`:''}
-    <div class="rspd"><span>Speed mula<small>boleh ubah masa berlari</small></span><button class="btn" data-sp="-1" aria-label="Kurangkan speed">−</button><b id="rtSp"></b><button class="btn" data-sp="1" aria-label="Tambah speed">+</button></div>
+    <label class="fr rauto"><span class="fl">Speed ikut laluan<small>Treadmill laju di jalan lurus, perlahan di selekoh dan bukit</small></span><span class="sw"><input type="checkbox" id="rtAu"${auto()?' checked':''}><i></i></span></label>
+    ${auto()?`<div class="rrule"><div><span>5 minit pertama</span><b>hingga 5.5 km/j</b></div><div><span>Lurus, bawah 3%</span><b>7.5–8 km/j</b></div><div><span>Selekoh atau bukit</span><b>6–6.5 km/j</b></div><div><span>Bukit 8% ke atas</span><b>5.5 km/j</b></div><div><span>Anggaran masa</span><b>~${Math.round(autoMin(cur))} min</b></div>
+      <p>Speed naik sendiri selepas kiraan 3-2-1. Pakai kunci keselamatan. ${curHR()?'Jika heart rate melepasi had, speed diturunkan.':'<b>Monitor heart rate belum bersambung</b>, jadi speed tidak akan turun sendiri bila heart rate tinggi.'}</p></div>`:''}
+    <div class="rspd"${auto()?' hidden':''}><span>Speed mula<small>boleh ubah masa berlari</small></span><button class="btn" data-sp="-1" aria-label="Kurangkan speed">−</button><b id="rtSp"></b><button class="btn" data-sp="1" aria-label="Tambah speed">+</button></div>
     <div class="rname"><input id="rtNm" maxlength="40" aria-label="Nama laluan" value="${esc(nm)}"><button class="btn" id="rtSv">${saved?'Simpan nama':'Simpan'}</button></div>
     <button class="btn acc xl wide" id="rtGo">▶ Mula laluan ini</button></div>`;
   if(cur){const s=()=>{const v=spd(),m=cur.km/v*60;$('#rtSp').innerHTML=`${v.toFixed(1)} <small>km/j · ~${Math.round(m)} min</small>`};s();
     $$('[data-sp]',i).forEach(b=>b.onclick=()=>{LS.set('tm.rtSpd',r1(clamp(spd()+b.dataset.sp*.5,1,+S.maxSpeed||19)));s()});
-    $('#rtNm').oninput=e=>{e.target.dataset.t=1};$('#rtSv').onclick=save;$('#rtGo').onclick=()=>start(cur,$('#rtNm').value.trim()||nm)}
+    $('#rtAu').onchange=e=>{LS.set('tm.rtAuto',e.target.checked);paint()};$('#rtNm').oninput=e=>{e.target.dataset.t=1};$('#rtSv').onclick=save;$('#rtGo').onclick=()=>start(cur,$('#rtNm').value.trim()||nm)}
   $('#rtList').innerHTML=RS.length?`<h2>Laluan saya</h2>`+RS.map(r=>`<div class="pcard${saved===r?' sel':''}" data-id="${esc(r.id)}" role="button" tabindex="0"><div class="ptop"><div><b>${esc(r.n)}</b><span class="mut small">${sumT(r)}</span></div><button class="pcopy" data-x="${esc(r.id)}" aria-label="Padam laluan">✕</button><button class="play" data-r="${esc(r.id)}" aria-label="Mula laluan">▶</button></div>${profSVG(r)}</div>`).join(''):'';
   $('#rtList').onclick=async e=>{const f=d=>RS.find(r=>r.id===d),x=e.target.closest('[data-x]'),r=e.target.closest('[data-r]'),c=e.target.closest('.pcard');
     if(x){const o=f(x.dataset.x);if(o&&await ask('Padam laluan?',`<p>“${esc(o.n)}” akan dipadam. Rekod larian tidak terjejas.</p>`,'Padam','Batal',true)){RS=RS.filter(k=>k!==o);if(saved===o)saved=null;store();paint()}return}
@@ -177,8 +193,9 @@ function save(){if(!cur)return;const n=$('#rtNm').value.trim()||'Laluan '+(RS.le
   if(saved){saved.n=n;store()}else{if(RS.length>=30)return toast('Maksimum 30 laluan. Padam satu dahulu.','warn');saved={...cur,id:uid(),n};cur=saved;RS.unshift(saved);store()}
   paint();toast('Laluan disimpan ✓','ok')}
 function start(r,n){if(run)return toast('Tamatkan larian dahulu','warn');
-  const v=spd(),segs=r.segs.map(([k,g])=>({min:k/v*60,speed:v,incl:g,km:k}));
-  show('run');startRun(n,'rt',segs,{km:r.km,pts:r.pts,el:r.el,segs:r.segs})}
+  const v=spd(),sa=auto(),segs=sa?plan(r).map(s=>({min:s.km/s.speed*60,...s})):r.segs.map(([k,g])=>({min:k/v*60,speed:v,incl:g,km:k}));
+  if(sa&&!curHR())toast('Monitor heart rate belum bersambung. Speed tidak akan turun sendiri bila heart rate tinggi.','warn');
+  show('run');startRun(n,'rt',segs,{km:r.km,pts:r.pts,el:r.el,segs:r.segs},sa)}
 
 /* ---------- semasa larian ---------- */
 let LM=null,LR=null,LC=null;
@@ -255,5 +272,5 @@ async function share(a){const o=Object.assign({story:true,map:true,hide:true,kca
     else{const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;document.body.appendChild(l);l.click();l.remove();toast('Gambar dimuat turun','ok')}}
   catch(e){if(e.name!=='AbortError')toast('Gagal kongsi: '+(e.message||e),'warn')}}
 function stop(){if(LM)LM.destroy();LM=LR=null;const w=$('#rtW');if(w)w.innerHTML=''}
-return{open,live,record,share,card,pieces,thin:(p,n)=>rnd(thin(p,n)),tick:tickLive,stop,analyse,addPt,go,get _(){return{wp,legs,cur,RS,MP,LM,q,busy}}};
+return{plan,open,live,record,share,card,pieces,thin:(p,n)=>rnd(thin(p,n)),tick:tickLive,stop,analyse,addPt,go,get _(){return{wp,legs,cur,RS,MP,LM,q,busy}}};
 })();
