@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1c1411">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Program Treadmill</title>
+<title>PacePilot</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -34,7 +34,7 @@ header h1 span{color:var(--acc)}
 .chip.lost i{background:var(--bad);animation:pulse .6s infinite}
 .hgear{position:relative;flex:none;width:44px;height:36px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;color:var(--tx);padding:0}.hgear:after{content:"";position:absolute;inset:-6px -2px}
 .hgear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hgear.act{color:var(--acc);border-color:var(--acc)}
-@media (max-width:420px){header h1{font-size:0}header h1 span{font-size:17px}header{gap:5px}.chip{padding:5px 9px}}
+@media (max-width:420px){header{gap:5px}.chip{padding:5px 9px}}
 @keyframes pulse{50%{opacity:.25}}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 main{max-width:680px;margin:0 auto;padding:12px}
@@ -444,7 +444,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 </head>
 <body>
 <header>
-  <h1>Program <span>Treadmill</span></h1>
+  <h1>Pace<span>Pilot</span></h1>
   <button class="chip" id="chipTM"><i></i><span>Treadmill</span></button>
   <button class="chip" id="chipHR"><i></i><span>Heart rate</span></button>
   <button class="hgear" id="gear" aria-label="Tetapan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 7.2 19.4l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.2 13.8H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 7.2l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10.2 3.2V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.8 9.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -744,7 +744,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.29-1'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.30-1'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -847,7 +847,7 @@ const RAD={el:null,on:false,busy:false,tries:0,duckT:0,retryT:0,
     return e},
   load(){const e=this.init();e.src=RADIO.url;e.volume=1;e.play().catch(err=>{if(err&&err.name==='NotAllowedError'){this.stop();toast('Tekan butang radio sekali lagi.')}})},
   play(){this.on=true;this.busy=true;this.tries=0;this.ui();this.load();
-    if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:RADIO.name,artist:'Radio · Program Treadmill',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
+    if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:RADIO.name,artist:'Radio · PacePilot',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
       navigator.mediaSession.setActionHandler('pause',()=>this.stop());navigator.mediaSession.setActionHandler('stop',()=>this.stop());navigator.mediaSession.setActionHandler('play',()=>{if(run)this.play()})}catch(e){}},
   stop(){this.on=false;this.busy=false;clearTimeout(this.retryT);const e=this.el;if(e){e.pause();e.removeAttribute('src');try{e.load()}catch(x){}}this.ui()},
   toggle(){this.pick()},
@@ -1791,9 +1791,9 @@ function reportPages(a){ensurePw(a);
   const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
   const fit=(g,t,max)=>{t=String(t);if(g.measureText(t).width<=max)return t;while(t.length>1&&g.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
   const txt=(g,t,x,y,font,col,al='left')=>{g.font=font;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y)};
-  const header=(g,pg,tot)=>{txt(g,'Program ',M,92,F(800,34),TX);g.font=F(800,34);txt(g,'Treadmill',M+g.measureText('Program ').width,92,F(800,34),ACC);
+  const header=(g,pg,tot)=>{txt(g,'Pace',M,92,F(800,34),TX);g.font=F(800,34);txt(g,'Pilot',M+g.measureText('Pace').width,92,F(800,34),ACC);
     txt(g,'Laporan aktiviti · halaman '+pg+'/'+tot,W-M,90,F(500,22),MU,'right');g.fillStyle=ACC;g.fillRect(M,112,CW,4)};
-  const footer=g=>{txt(g,`Dijana ${fmtDate(Date.now())} · Program Treadmill v${APP_VERSION} · ${a.pwEst?'Power: formula Horizon, berat '+(+S.weight||70)+' kg':'Power: bacaan treadmill'}`,W/2,Hh-40,F(500,18),MU,'center')};
+  const footer=g=>{txt(g,`Dijana ${fmtDate(Date.now())} · PacePilot v${APP_VERSION} · ${a.pwEst?'Power: formula Horizon, berat '+(+S.weight||70)+' kg':'Power: bacaan treadmill'}`,W/2,Hh-40,F(500,18),MU,'center')};
   const section=(g,t,y)=>{txt(g,t,M,y,F(800,28),TX);g.fillStyle=LN;g.fillRect(M,y+14,CW,2);return y+44};
   const pages=[];
   // ================= HALAMAN 1 =================
@@ -2372,7 +2372,7 @@ async function sclNone(){const p=ask('Penimbang tidak dipilih',`<p class="small"
   $('#sclAll').onclick=()=>{modalDone&&modalDone(false);weighScale(true)};if(await p)weighScale()}
 async function sclFail(m){const p=ask('Timbang tidak berjaya',`<p>${esc(m)}</p><ul class="mut small" style="padding-left:18px"><li>Tutup app eufy sepenuhnya.</li><li>Naik atas penimbang sampai skrinnya menyala, kemudian cuba lagi.</li></ul><div class="btns"><button class="btn sm" id="sclMac">Tukar alamat</button><button class="btn sm ghost" id="sclCopy">Salin log</button></div>`,'Cuba lagi','Tutup');
   $('#sclMac').onclick=()=>askMac().then(v=>{if(v)weighScale()});
-  $('#sclCopy').onclick=async()=>{try{await navigator.clipboard.writeText('Program Treadmill v'+APP_VERSION+' · penimbang\n'+SCL.log.join('\n'));toast('Log disalin','ok')}catch(e){toast('Tidak dapat menyalin','bad')}};
+  $('#sclCopy').onclick=async()=>{try{await navigator.clipboard.writeText('PacePilot v'+APP_VERSION+' · penimbang\n'+SCL.log.join('\n'));toast('Log disalin','ok')}catch(e){toast('Tidak dapat menyalin','bad')}};
   if(await p)weighScale()}
 
 /* ============================== REKOD PERIBADI ============================== */

@@ -251,7 +251,7 @@ async function card(a,o){const W=1080,H=o.story?1920:1350,rt=a.rt,cv=document.cr
   const pb=H-(o.story?150:92),ph=pb-(y+(o.story?110:92)),e=rt.el,lo=Math.min(...e),hi2=Math.max(...e,lo+30),N=e.length-1,Y=v=>pb-8-(v-lo)/(hi2-lo)*(ph-8),at=t=>{const x=clamp(t,0,1)*N,i=Math.min(N-1,Math.floor(x));return e[i]+(e[i+1]-e[i])*(x-i)};let c=0;
   for(const[k,v]of rt.segs){const s=c/rt.km,u=Math.min(1,(c+k)/rt.km);c+=k;g.beginPath();g.moveTo(P+s*CW,pb);g.lineTo(P+s*CW,Y(at(s)));for(let i=Math.ceil(s*N+1e-6);i<u*N;i++)g.lineTo(P+i/N*CW,Y(e[i]));g.lineTo(P+u*CW+.6,Y(at(u)));g.lineTo(P+u*CW+.6,pb);g.closePath();g.fillStyle=COL(v);g.fill()}
   if((rt.f??1)<1){g.fillStyle='#1c1411b3';g.fillRect(P+rt.f*CW,pb-ph,CW*(1-rt.f)+2,ph+1)}
-  const fy=H-(o.story?72:34);tx('Treadmill Horizon 7.0AT',P,fy,F(500,38),'#ad998a');tx('Program Treadmill',W-P,fy,F(800,38),'#ff8a2b','right');return res}
+  const fy=H-(o.story?72:34);tx('Treadmill Horizon 7.0AT',P,fy,F(500,38),'#ad998a');tx('PacePilot',W-P,fy,F(800,38),'#ff8a2b','right');return res}
 async function share(a){const o=Object.assign({story:true,map:true,hide:true,kcal:true},LS.get('tm.shareMap',{}));o.hide=true;let file=null,id=0,url='';
   const p=ask('Kongsi peta',`<div class="shp"><div class="shv"><img id="shI" alt="Gambar kongsi"><span id="shW">Membuat gambar…</span></div>
     <div class="seg2" data-o="story"><button data-v="1">Story</button><button data-v="0">Post</button></div>
