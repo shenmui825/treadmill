@@ -744,7 +744,7 @@ body.rtrun #runLive .phw,body.rtrun #runLive #runChart{display:none}body.rtrun .
 
 <script>
 'use strict';
-const APP_VERSION='2026.12.30-2'; // tukar setiap kali terbit versi baru
+const APP_VERSION='2026.12.30-3'; // tukar setiap kali terbit versi baru
 /* ============================== UTIL ============================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1290,10 +1290,12 @@ function saManual(r,v){const a=r.sa,s=curSeg(),b=r.elapsed<SA_WARM?Math.min(SA_S
   if(v>a.hc){if(saHigh()){toast('Heart rate masih tinggi. Speed tidak dinaikkan.','warn');v=a.v}else a.hc=v}
   a.v=v}
 function saSet(r,v,why){const a=r.sa;a.v=r1(v);a.at=r.elapsed;if(controlling())applyTargets();if(guideParts().spd){SND.guide();buzz([250,120,250]);flash(why||'Laluan',`${a.v.toFixed(1)} km/j`,'Laras SPEED di treadmill',true)}}
+/* dicatat dalam rekod aktiviti: kali pertama (saat), speed paling rendah, berapa kali incline dikurangkan */
+const hrCut=(r,v,c)=>{if(!controlling()||v==null&&!c)return;const q=r.hrDn||(r.hrDn={n:0,at:Math.round(r.elapsed),lo:99,i:0});q.n++;if(v!=null)q.lo=Math.min(q.lo,v);if(c)q.i++};
 function saHr(r,dt){const a=r.sa,hr=curHR();if(!hr){a.low=a.easy=0;return}a.had=1;const lim=hrLimit();
   if(hr>=lim){a.low=a.easy=0;if((r.hrAbove||0)<5)return;a.top8=0;a.no8=1;a.up=null;if(a.hAt!=null&&r.elapsed-a.hAt<60)return;
     const first=a.hAt==null||a.hc===99,v=a.v,ti=tgtIncl();a.hAt=r.elapsed;a.hc=v>7?7:Math.min(v,Math.max(5,r1(v-.5)));let c=0;if(v<=7&&ti>=3){c=Math.min(2,ti);a.di+=c}
-    const m=[a.hc<v?`speed ${a.hc.toFixed(1)} km/j`:'',c?`incline −${fmtI(c)}%`:''].filter(Boolean).join(', ');
+    hrCut(r,a.hc<v?a.hc:null,c);const m=[a.hc<v?`speed ${a.hc.toFixed(1)} km/j`:'',c?`incline −${fmtI(c)}%`:''].filter(Boolean).join(', ');
     if(m){toast(`❤ ${hr} bpm melepasi had: ${m}`,'warn');if(!first&&a.hc<v)speak(['speed',...numTok(a.hc),'kmj'])}else toast(`❤ ${hr} bpm masih tinggi. Pertimbangkan untuk Jeda.`,'bad');
     if(c){if(controlling())scheduleApply();else if(guideParts().inc)flash('❤ Heart rate tinggi',`Incline ${fmtI(tgtIncl())}%`,'Laras INCLINE di treadmill',true)}return}
   if(hr<=lim-5&&(a.hc<99||a.di>0)){a.low+=dt;if(a.low>=60){a.low=0;if(a.di>0){a.di=Math.max(0,a.di-2);if(controlling())scheduleApply()}else{a.hc=r1(a.hc+.5);if(a.hc>=8){a.hc=99;a.hAt=null}}}}else a.low=0;
@@ -1318,7 +1320,7 @@ function hgTick(r,dt){const a=r.hg,hr=curHR();if(r.paused||r.idx<0||r.test||!S.h
     // pengguna sudah perlahankan di konsol: kira dari speed sebenar, supaya arahan ini tidak melajukan tali
     const tg=tgtSpeed(),sp=actual().spd,v=!g.spd&&sp!=null&&sp>=.5?Math.min(tg,r1(sp)):tg,first=a.hc===99,ti=tgtIncl();if(v<tg-.25&&!hrCtlOn())r.so=r1(v-s.speed);
     a.hAt=r.elapsed;a.hc=v>7||v<=5?Math.min(a.hc,7):Math.max(5,r1(v-.5));let c=0;if(v<=7&&ti>=3){c=Math.min(2,ti);a.di+=c} // 5 km/j ke bawah (rehat): had tidak diketatkan lagi
-    const m=[a.hc<v?`speed ${a.hc.toFixed(1)} km/j`:'',c?`incline −${fmtI(c)}%`:''].filter(Boolean).join(', ');
+    hrCut(r,a.hc<v?a.hc:null,c);const m=[a.hc<v?`speed ${a.hc.toFixed(1)} km/j`:'',c?`incline −${fmtI(c)}%`:''].filter(Boolean).join(', ');
     if(!m){toast(`❤ ${hr} bpm masih tinggi. Pertimbangkan untuk Jeda.`,'bad');return}
     toast(`❤ ${hr} bpm melepasi had: ${m}`,'warn');if(!first&&a.hc<v)speak(['speed',...numTok(a.hc),'kmj']);
     if(controlling())scheduleApply();if(g.spd&&a.hc<v||g.inc&&c){SND.guide();flash('❤ Heart rate tinggi',`${tgtSpeed().toFixed(1)} km/j · ${fmtI(tgtIncl())}%`,'Laras di treadmill',true)}return}
@@ -1545,7 +1547,7 @@ function finishRun(done,why){
     <div><span>Kalori (${(r.kcalHrT||0)>r.elapsed/2?"ikut heart rate":"anggaran"})</span><b>${Math.round(r.kcal)} kcal</b></div><div><span>Purata speed</span><b>${avg.toFixed(1)} km/j</b></div>
     <div><span>Heart rate purata</span><b>${r.hrT?Math.round(r.hrS/r.hrT):'--'}</b></div><div><span>Heart rate maks</span><b>${r.hrMax||'--'}</b></div></div>${rec&&rec.rt?'<button class="btn wide" id="finMap" style="margin-top:12px">🗺 Kongsi peta</button>':''}${rec?coRpeHTML(rec):''}`,rec?'Lihat ringkasan penuh':'Tutup',rec?'Tutup':null).then(v=>{if(rec)wgSync();if(v&&rec)openActivity(rec.id)});
   const fm=$('#finMap');if(fm)fm.onclick=()=>{modalDone&&modalDone(false);shareMap(rec)}}
-const RUNX=['rt','sa','hg','vInc','hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT','fault'];
+const RUNX=['rt','sa','hg','hrDn','vInc','hrOver','samples','lastSmp','maxSpd','maxInc','incS','elev','device','ctlUsed','kcalHrT','fault'];
 function saveRun(){if(!run||run.test)return;const r=run,o={name:r.name,pid:r.pid,segs:r.segs,elapsed:r.elapsed,dist:r.dist,kcal:r.kcal,hrS:r.hrS,hrT:r.hrT,hrMax:r.hrMax,startAt:r.startAt,savedAt:Date.now()};RUNX.forEach(k=>o[k]=r[k]);LS.set('tm.run',o)}
 async function restoreRun(){const sv=LS.get('tm.run',null);if(!sv)return;
   if(!Array.isArray(sv.segs)||!sv.segs.length||Date.now()-sv.savedAt>3*3600e3){LS.del('tm.run');return}
@@ -1564,7 +1566,7 @@ function saveActivity(r,done){
   let sm=r.samples||[];if(sm.length>1200){const k=Math.ceil(sm.length/1200);sm=sm.filter((_,i)=>i%k===0)}
   const t=r.elapsed||1;
   const rec={id:uid(),name:r.name,at:r.startAt,dur:Math.round(r.elapsed),total:r.total,dist:Math.round(r.dist*1000)/1000,kcal:Math.round(r.kcal),kcalSrc:(r.kcalHrT||0)>r.elapsed/2?'hr':'est',elev:Math.round(r.elev),
-    avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,kg:+S.weight||70,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done,fk:1};if(r.dnfWhy)rec.dnfWhy=r.dnfWhy;
+    avgSpd:r.dist/(t/3600),maxSpd:r.maxSpd,avgInc:r.incS/t,maxInc:r.maxInc,avgHr:r.hrT?Math.round(r.hrS/r.hrT):0,maxHr:r.hrMax,hrLim:hrLimit(),hrOver:Math.round(r.hrOver||0),age:S.age,kg:+S.weight||70,segs:r.segs,samples:sm,device:r.device,ctl:r.ctlUsed,done,fk:1};if(r.dnfWhy)rec.dnfWhy=r.dnfWhy;if(r.hrDn)rec.hrDn=r.hrDn;if(r.sa)rec.sa=1;
   if(r.rt)rec.rt={km:r.rt.km,pts:window.RT?RT.thin(r.rt.pts,200):r.rt.pts,el:r.rt.el,segs:r.rt.segs,f:done?1:Math.round(clamp(r.dist/r.rt.km,0,1)*1000)/1000};
   const gb=weekSum(weekStart());rec.badges=statAdd(ST,rec);const pbN=pbAdd(ST,rec);LS.set('tm.stats',ST);
   if(pbN.length)setTimeout(()=>pbN.forEach(k=>toast('🏆 Rekod peribadi baru: '+PBDEF.find(d=>d.k===k).n,'ok')),2400);
@@ -2584,12 +2586,23 @@ function coKind(segs){const m=coMain(segs),t=m.reduce((x,s)=>x+s.min,0)||1,inc=m
   hi=Math.max(...m.map(s=>s.speed)),lo=Math.min(...m.map(s=>s.speed)),mi=Math.max(...m.map(s=>s.incl)),mn=Math.min(...m.map(s=>s.incl)),st=new Set(m.map(s=>s.incl)).size;
   return hi>=6.4&&hi-lo>=1.5?'int':inc>=6||mi>=7||mi>=5&&mi-mn>=3&&st>=3?'hill':sp<=6.2?'walk':'fat'}
 /* minit dalam setiap zon + purata kerja (VO2) dari sampel; tanpa sampel guna purata aktiviti */
-function coLoad(a){const z=[0,0,0,0,0],sm=Array.isArray(a.samples)?a.samples:[];let hrT=0,hrS=0,w=0,T=0,wH=0;
-  for(let i=1;i<sm.length;i++){const p=sm[i],d=clamp(p[0]-sm[i-1][0],0,30),v=coVo(p[1],p[2]);w+=v*d;T+=d;if(p[3]>0){z[hrZone(p[3])]+=d;hrT+=d;hrS+=p[3]*d;wH+=v*d}}
+/* Tahap ikut panduan umum: heart rate sederhana mulai 64% maks (40% heart rate rezab jika heart rate rehat diketahui), tinggi mulai 80% maks (70% rezab);
+   tanpa heart rate ikut usaha (sederhana mulai 3 MET). Jawapan "Rasa macam mana?" diutamakan. why = sebab yang ditunjukkan di bawah label. */
+const coHrT=()=>(hrRest()?[.4,.7]:[.64,.8]).map(hrAt);
+function coLoad(a){const [hM,hV]=coHrT();let mS=0,vS=0;const z=[0,0,0,0,0],sm=Array.isArray(a.samples)?a.samples:[];let hrT=0,hrS=0,w=0,T=0,wH=0;
+  for(let i=1;i<sm.length;i++){const p=sm[i],d=clamp(p[0]-sm[i-1][0],0,30),v=coVo(p[1],p[2]);w+=v*d;T+=d;if(p[3]>0){if(p[3]>=hM)mS+=d;if(p[3]>=hV)vS+=d;z[hrZone(p[3])]+=d;hrT+=d;hrS+=p[3]*d;wH+=v*d}}
   const hasHr=hrT>=300,vo=T>=60?w/T:coVo(+a.avgSpd||0,+a.avgInc||0),over=+a.hrOver||0;
-  const met=vo/3.5;let lv=hasHr?(over>=120||z[4]>=480?2:z[3]+z[4]>=300||z[2]+z[3]+z[4]>=hrT*.4?1:0):(met>=8&&a.dur>=1200?2:met>=5?1:0);
-  if(a.rpe===3)lv=2;else if(a.rpe===1)lv=Math.min(lv,1); // rasa pengguna diutamakan
-  return{lv,hasHr,over,vo,hr:hasHr?hrS/hrT:0,eff:hasHr?(wH/hrT)/(hrS/hrT):0}}
+  const met=vo/3.5,mn=s=>Math.round(s/60),of=s=>`${mn(s)} daripada ${mn(hrT)} minit`;let lv,why;
+  if(hasHr&&hrT>=T*.5){
+    if(over>=120){lv=2;why=`Heart rate melebihi had selama ${fmtT(Math.round(over))}`}
+    else if(vS>=1200||z[4]>=480){lv=2;why=vS>=1200?`${of(vS)} pada heart rate tinggi`:`${of(z[4])} pada heart rate sangat tinggi`}
+    else if(mS>=600||mS>=hrT*.4){lv=1;why=`${of(mS)} pada heart rate sederhana ke atas`}
+    else if(met>=4){lv=1;why='Heart rate rendah, tetapi speed dan incline pada tahap sederhana'}
+    else{lv=0;why='Heart rate rendah hampir sepanjang sesi'}}
+  else{lv=met>=7&&a.dur>=1200?2:met>=3?1:0;why='Dianggar daripada speed dan incline kerana data heart rate tidak cukup'}
+  const w0=lv;if(a.rpe===3)lv=2;else if(a.rpe===2)lv=Math.max(lv,1);else if(a.rpe===1)lv=over>=120?1:0; // rasa pengguna diutamakan
+  if(lv!==w0)why='Ikut jawapan anda: terasa '+['','ringan','sesuai','berat'][a.rpe];
+  return{lv,why,hasHr,over,vo,hr:hasHr?hrS/hrT:0,eff:hasHr?(wH/hrT)/(hrS/hrT):0}}
 /* tukar tempoh: pemanasan dan penyejukan kekal, bahagian tengah diulang atau dipotong (bukan diregang, supaya pecutan tidak jadi lebih lama) */
 function coScale(segs,dur){const t=segs.reduce((x,s)=>x+s[0],0);if(Math.abs(t-dur)<.1)return segs;
   const edge=segs.length>=3&&segs[0][0]+segs[segs.length-1][0]<=dur*.7,A=edge?segs[0]:null,Z=edge?segs[segs.length-1]:null,mid=edge?segs.slice(1,-1):segs,out=[];
@@ -2641,6 +2654,7 @@ function coDay(c=coGet(),now=Date.now(),hist=H){
     return make(k,coBump(c.m||room<bm?coScale(base,c.m||dur):base,0,.5),two+'Incline naik 0.5%.'+noHr+note,'Naik sedikit')}
   return make(k,coScale(base,c.m||Math.min(dur,bm+5)),(left?`Baki matlamat minggu ini ${Math.round(left)} minit. `:'Matlamat minggu ini sudah tercapai. ')+`Ikut tahap ${COL[k].toLowerCase()} ${when}.`+note,'Kekal')}
 /* nilai satu aktiviti berbanding sesi sama jenis sebelumnya */
+const hrDnT=q=>[q.lo<99?`turunkan speed hingga ${q.lo.toFixed(1)} km/j`:'',q.i?`kurangkan incline ${q.i} kali`:''].filter(Boolean).join(' dan ')+`, bermula minit ${Math.floor(q.at/60)+1},`;
 function coAct(a){if(!coOK(a))return null;const l=coLoad(a),k=coKind(a.segs),out=[];
   const prev=H.filter(b=>b.at<a.at&&coOK(b)&&a.at-b.at<60*DAY&&coKind(b.segs)===k&&b.dur>a.dur*.5&&b.dur<a.dur*2)[0];
   if(l.hasHr&&l.over>=60)out.push(`Heart rate melebihi had selama ${fmtT(Math.round(l.over))}. Kurangkan sedikit speed atau incline kali depan.`);
@@ -2648,9 +2662,9 @@ function coAct(a){if(!coOK(a))return null;const l=coLoad(a),k=coKind(a.segs),out
   if(prev){const b=coLoad(prev);
     if(l.eff&&b.eff){const d=(l.eff/b.eff-1)*100;out.push(d>=3?`Heart rate lebih rendah untuk kerja yang sama berbanding ${COL[k].toLowerCase()} sebelum ini (≈${Math.round(d)}% lebih cekap).`:d<=-3?`Heart rate lebih tinggi untuk kerja yang sama berbanding ${COL[k].toLowerCase()} sebelum ini (≈${Math.round(-d)}%). Mungkin penat, kurang tidur atau cuaca panas.`:`Heart rate lebih kurang sama seperti ${COL[k].toLowerCase()} sebelum ini.`)}
     else{const d=(a.dur-prev.dur)/60;if(Math.abs(d)>=3)out.push(`${Math.round(Math.abs(d))} minit lebih ${d>0?'lama':'pendek'} daripada ${COL[k].toLowerCase()} sebelum ini.`)}}
-  if(!l.hasHr)out.push('Tiada data heart rate, jadi tahap ini anggaran daripada speed dan incline.');
-  if(!out.length)out.push('Sesi siap dengan baik dan heart rate terkawal.');
-  return{lv:l.lv,k,out}}
+  if(a.hrDn&&a.hrDn.n)out.push(`App ${hrDnT(a.hrDn)} kerana heart rate tinggi.`);
+  if(!out.length)out.push(l.hasHr?'Sesi siap dengan baik dan heart rate terkawal.':'Sesi siap dengan baik.');
+  return{lv:l.lv,why:l.why,k,out}}
 /* nilai sejarah: tempoh sekarang lawan tempoh sebelumnya, 28 hari jika rekod cukup, jika tidak 14 */
 function coTrend(now=Date.now()){const h=H.filter(a=>coOK(a)&&a.at<=now);if(!h.length)return null;
   const old=H[H.length-1].at,cmp=old<=now-55*DAY?28:old<=now-27*DAY?14:0,n=cmp||28,cur=h.filter(a=>now-a.at<n*DAY),pre=cmp?h.filter(a=>now-a.at>=n*DAY&&now-a.at<2*n*DAY):[];
@@ -2669,7 +2683,7 @@ function coTrendHTML(){const o=S.coach!==false&&coTrend();if(!o)return '';
     <div class="cok"><div><b>${o.ses}</b>sesi</div><div><b>${o.min}</b>minit</div>${COLV.map((n,i)=>`<div><b class="cl${i}">${o.c[i]}</b>${n.toLowerCase()}</div>`).join('')}</div>
     <ul>${o.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
 function coActHTML(a){const o=S.coach!==false&&coAct(a);if(!o)return '';
-  return `<div class="card co"><div class="coh">Kata jurulatih<span class="cl${o.lv}">Sesi ${COLV[o.lv].toLowerCase()}</span></div><ul>${o.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${coRpeHTML(a)}</div>`}
+  return `<div class="card co"><div class="coh">Kata jurulatih<span class="cl${o.lv}">Sesi ${COLV[o.lv].toLowerCase()}</span></div><p class="mut small cowhy">${esc(o.why)}</p><ul>${o.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${coRpeHTML(a)}</div>`}
 let coNow=null;
 /* kad ringkas di atas sembang; butiran penuh di halaman Rancangan */
 function coCard(){const o=coNow=coDay(),s=coSay(o),h=o.segs?'Hari ini: '+o.t.charAt(0).toLowerCase()+o.t.slice(1):o.t;
@@ -2711,7 +2725,7 @@ const coMood=o=>!o.act&&(o.segs||coGet().d)?`<div class="cmood"><span>Badan maca
 const coRpeOK=a=>a&&S.coach!==false&&coOK(a);
 const coRpeIn=a=>`<div class="coh">Rasa macam mana?</div><div class="cmood">${[[1,'Ringan'],[2,'Sesuai'],[3,'Berat']].map(([v,l])=>`<button type="button" class="btn${a.rpe===v?' act':''}" data-rpe="${v}" aria-pressed="${a.rpe===v}">${l}</button>`).join('')}</div>${a.rpe?`<p aria-live="polite">${esc(coAfter(a))}</p>`:''}`;
 const coRpeHTML=a=>coRpeOK(a)&&(a.rpe||Date.now()-a.at<3*DAY)?`<div class="crpe" data-rid="${a.id}">${coRpeIn(a)}</div>`:'';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rpe]');if(b){const x=b.closest('[data-rid]'),a=H.find(q=>q.id===x.dataset.rid);if(!a)return;a.rpe=+b.dataset.rpe;saveHist();x.innerHTML=coRpeIn(a);renderCoach();return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rpe]');if(b){const x=b.closest('[data-rid]'),a=H.find(q=>q.id===x.dataset.rid);if(!a)return;a.rpe=+b.dataset.rpe;saveHist();const cd=x.closest('.card.co');if(cd&&cd.querySelector('.cowhy'))cd.outerHTML=coActHTML(a);else x.innerHTML=coRpeIn(a);renderCoach();return}
   const m=e.target.closest('[data-mood]');if(m){LS.set('tm.coach',{d:dayKey(Date.now()),f:m.dataset.mood,m:0,k:''});renderCoach()}});
 const coIll=o=>o.ill?'<p class="warnt">Sakit dada, pening atau sesak nafas luar biasa? Dapatkan bantuan perubatan segera.</p>':'';
 const coBtn={go:'<button class="btn acc" data-co="go">▶ Mula</button>',ch:o=>`<button class="btn" data-co="ch">${o.segs||o.ill?'Tukar':'Nak berlatih juga'}</button>`};
@@ -2754,7 +2768,7 @@ function coFacts(now=Date.now(),c=coGet()){const h=H.filter(a=>coOK(a)&&a.at<=no
 function coPlanHTML(){const o=coNow=coDay(),s=coSay(o),w=coWeek(),ic={done:'✓',none:'–',plan:'',rest:''};
   const row=d=>{const a=d.acts&&d.acts[d.acts.length-1],lv=a?coLoad(a).lv:d.o&&d.o.segs?coLoad(coSim(d.o,0)).lv:-1;
     const t=a?d.acts.map(coName).join(' + '):d.st==='plan'?d.o.t:d.st==='none'?'Tiada latihan':'Rehat';
-    const s=[d.now?'Hari ini':'',a?'Siap':'',lv>=0?COLV[lv]:''].filter(Boolean).join(' · ');
+    const s=[d.now?'Hari ini':'',a?'Siap':'',lv<0?'':!a&&d.o.tag==='Mudah'?'Mudah':COLV[lv]].filter(Boolean).join(' · ');
     const tag=a?`button type="button" data-act="${a.id}"`:'div';
     return `<${tag} class="cwd ${d.st}${d.now?' now':''}"><span>${HARI[d.i]}</span><div><b>${esc(t)}</b>${s?`<small>${s}</small>`:''}</div><i aria-hidden="true">${ic[d.st]}</i></${a?'button':'div'}>`};
   return `<div class="coT"><button class="btn" data-cp="back" aria-label="Kembali">‹</button><h2>Rancangan</h2></div>
@@ -2790,8 +2804,8 @@ function coFactsText(o=coAIo(),now=Date.now()){const L=[],n1=v=>(+v||0).toFixed(
       L.push('Ikut minggu (bermula Isnin): '+Object.keys(wk).sort((a,b)=>b-a).slice(0,12).map(k=>`${wDay(+k)}: ${wk[k][0]} latihan, ${R(wk[k][1])} minit, ${n1(wk[k][2])} km, ${R(wk[k][3])} kcal`).join('; ')+'.');
       const pb=PBDEF.filter(d=>ST.pb&&ST.pb[d.k]).map(d=>`${d.n} ${d.f(ST.pb[d.k].v)} (${wDay(ST.pb[d.k].at)})`);if(pb.length)L.push('Rekod peribadi: '+pb.join('; ')+'.');
       L.push(`Senarai ${h.length} latihan yang disimpan, baru ke lama:`);
-      h.forEach((a,i)=>{const d=new Date(a.at),x=[`${coDt(a.at,now)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}: ${coNm(a.name)||'Latihan'} (${a.rt?'larian virtual':coOK(a)?COL[coKind(a.segs)].toLowerCase():'latihan'})`,fmtT(R(a.dur)),(+a.dist||0).toFixed(2)+' km',`speed purata ${n1(a.avgSpd)} maks ${n1(a.maxSpd)}`,`incline purata ${n1(a.avgInc)}% maks ${n1(a.maxInc)}%`,`${R(a.kcal||0)} kcal`];if(a.elev>0)x.push(`naik ${R(a.elev)} m`);
-        if(o.h&&a.avgHr>0){x.push(`HR purata ${a.avgHr} maks ${a.maxHr}`);if(a.hrOver>=30)x.push(`lebih had ${fmtT(R(a.hrOver))}`)}if(a.rpe)x.push('terasa '+['','ringan','sesuai','berat'][a.rpe]);if(!a.done)x.push('tidak dihabiskan');L.push('- '+x.join(', '));
+      h.forEach((a,i)=>{const d=new Date(a.at),x=[`${coDt(a.at,now)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}: ${coNm(a.name)||'Latihan'} (${a.rt?'larian virtual'+(a.sa?', speed ikut laluan':''):coOK(a)?COL[coKind(a.segs)].toLowerCase():'latihan'})`,fmtT(R(a.dur)),(+a.dist||0).toFixed(2)+' km',`speed purata ${n1(a.avgSpd)} maks ${n1(a.maxSpd)}`,`incline purata ${n1(a.avgInc)}% maks ${n1(a.maxInc)}%`,`${R(a.kcal||0)} kcal`];if(a.elev>0)x.push(`naik ${R(a.elev)} m`);
+        if(o.h&&a.avgHr>0){x.push(`HR purata ${a.avgHr} maks ${a.maxHr}`);if(a.hrOver>=30)x.push(`lebih had ${fmtT(R(a.hrOver))}`)}const l=coOK(a)?coLoad(a):null;if(l&&(o.h||!l.hasHr))x.push('tahap '+COLV[l.lv].toLowerCase());if(o.h&&a.hrDn&&a.hrDn.n)x.push('app '+hrDnT(a.hrDn).replace(/,$/,'')+' kerana heart rate tinggi');if(a.rpe)x.push('terasa '+['','ringan','sesuai','berat'][a.rpe]);if(!a.done)x.push('tidak dihabiskan');L.push('- '+x.join(', '));
         if(i<3){const b=coBlocks(a,o.h);if(b)L.push('  Butiran: '+b)}});
       if(ST&&ST.n>h.length)L.push(`(${ST.n-h.length} latihan lebih lama hanya ada dalam jumlah, tanpa butiran.)`)}
     const w=weekSum(weekStart(now)),c=coGet();L.push(`Matlamat: ${+S.goalMin||150} minit dan ${+S.goalSes||3} sesi seminggu. Minggu ini sudah ${R(w.min)} minit, ${w.n} sesi.`);
@@ -2800,12 +2814,14 @@ function coFactsText(o=coAIo(),now=Date.now()){const L=[],n1=v=>(+v||0).toFixed(
     const pr=P.filter(p=>p.segs&&p.segs.length&&p.id!=='coach').slice(0,25).map(p=>{const q=progStats(p);return `${coNm(p.name)} (${R(q.sec/60)} minit, maks ${n1(Math.max(...p.segs.map(s=>+s.speed||0)))} km/j)`});if(pr.length)L.push('Program tersimpan dalam app: '+pr.join('; ')+'.')}
   if(o.w){const g=S.wGoal,w=WLOG.filter(e=>e.t<=now),wk={},l=w.filter(e=>{if(now-e.t<90*DAY)return true;const k=weekStart(e.t);return wk[k]?false:wk[k]=true});
     if(l.length){L.push(`Sejarah timbangan (${l.length} bacaan, lama ke baru${l.length<w.length?'; yang lebih 90 hari dipilih satu seminggu':''}):`);l.forEach(e=>L.push(`- ${coDt(e.t,now)}: ${n1(e.kg)} kg${e.f!=null?`, lemak badan ${n1(e.f)}%`:''}${e.m!=null?`, otot ${n1(e.m)} kg`:''}${o.h&&e.p?`, nadi rehat ${e.p}`:''}`))}else L.push(`Berat dalam tetapan: ${+S.weight||70} kg. Belum ada sejarah timbangan.`);if(g&&!g.done&&(g.kg||g.f))L.push('Sasaran: '+[g.kg&&n1(g.kg)+' kg',g.f&&'lemak badan '+n1(g.f)+'%'].filter(Boolean).join(', ')+'.')}
-  const off=[!o.r&&'latihan',o.r&&!o.h&&'heart rate',!o.w&&'berat dan lemak',!o.a&&'umur'].filter(Boolean);if(off.length)L.push(`Data yang tidak dikongsi pengguna: ${off.join(', ')}. Hanya jika ditanya tentangnya, beritahu ia boleh dihidupkan melalui butang ⚙ di atas sembang.`);
+  const off=[!o.r&&'latihan',o.r&&!o.h&&'heart rate',!o.w&&'berat dan lemak',!o.a&&'umur'].filter(Boolean);if(off.length)L.push(`Data yang tidak dikongsi pengguna: ${off.join(', ')}. Hanya jika ditanya tentangnya, beritahu ia boleh dihidupkan melalui butang Data AI di atas sembang.`);
   if(o.a)L.push(`Umur: ${S.age} tahun. Had amaran heart rate: ${hrLimit()} bpm.`);
   if(o.note.trim())L.push('Catatan pengguna: '+o.note.trim());
+  L.push(`Kawalan app: ${S.hrWarn?'jika heart rate melepasi had, app turunkan speed ke 7 km/j, kemudian 0.5 km/j setiap minit hingga 5 km/j, dan naik semula bila heart rate reda':'speed larian program tidak turun sendiri kerana Amaran heart rate ditutup'}. Dalam larian virtual, "speed ikut laluan" bermaksud app perlahankan speed di selekoh dan bukit.`);
   L.push(`Had app: speed maksimum ${nfmt(+S.maxSpeed||19)} km/j, incline maksimum ${nfmt(+S.maxIncline||15)}%.`);return L.join('\n')}
 const coSys=()=>`Anda jurulatih peribadi untuk latihan treadmill di rumah. Beri nasihat dan cadangan yang jelas berdasarkan data pengguna di bawah.
 Cara menjawab: Bahasa Melayu mudah dan mesra, panggil pengguna "anda". Beri jawapan terus dahulu, kemudian sebab ringkas yang merujuk data sebenar. Biasanya bawah 100 patah perkataan. Jangan reka data. Jika data tidak cukup, tanya satu soalan sahaja.
+Setiap latihan ada "tahap" (ringan, sederhana atau berat) yang dikira app. Guna tahap itu dan jangan beri label lain. Jika app yang menurunkan speed, jangan anggap pengguna yang perlahankan larian.
 Naikkan latihan sedikit demi sedikit. Jangan melebihi had app. Anda bukan doktor: untuk sakit dada, pengsan, sesak nafas luar biasa atau sakit berterusan, suruh berhenti dan dapatkan bantuan perubatan. Jangan ulang peringatan kesihatan jika tidak berkaitan.
 Jawab HANYA apa yang ditanya. Jika pengguna sekadar menyapa, balas sapaan dalam satu ayat dan tanya apa yang boleh dibantu, tanpa mengulas data. Jika diminta mengulas latihan, beri ulasan sahaja. Beri nasihat atau cadangan latihan seterusnya hanya apabila pengguna memintanya, dalam ayat biasa (contoh: "jalan ringan 20 minit esok"). Pengecualian: tanda bahaya kesihatan mesti sentiasa ditegur. Jika diminta sejarah, rekod atau senarai, tunjukkan setiap bacaan dalam tempoh itu sebaris satu (contoh: "- 14 Dis: 80.0 kg"), kemudian satu ayat rumusan. Apabila merumuskan trend, bandingkan bacaan pertama dan terakhir dan sebut jika ada hari yang naik; jangan kata "konsisten" jika bacaan turun naik. Untuk jumlah mingguan, bulanan dan sepanjang masa, guna angka yang sudah dikira dalam data; jangan kira sendiri.
 JANGAN beri senarai segmen atau program, dan jangan tawarkan untuk membuatnya. Hanya jika mesej terakhir jelas meminta program dibuatkan, beri SATU program di hujung jawapan dalam format tepat ini, satu segmen sebaris, bermula dengan pemanasan dan berakhir dengan penyejukan:
