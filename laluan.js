@@ -114,6 +114,17 @@ function profSVG(r,pos){const W=300,Hh=60,e=r.el,lo=Math.min(...e),hi=Math.max(.
 const pathD=(p,f)=>p.map((q,i)=>{const[x,y]=f(q);return(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('');
 const LINE=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 
+/* ---------- peta cerah 7 pagi–7 malam, gelap selepas itu (jam telefon) ----------
+   Butang ☀/☾ menukar sendiri; pilihan itu kekal sampai pertukaran waktu seterusnya (nombor tempoh 12 jam berubah). */
+let light=null;
+const slot=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4-7*36e5)/432e5)};
+const wantLight=()=>{const s=slot(),p=LS.get('tm.mapPick',null);return p&&p.s===s?!!p.l:s%2===0};
+const ICO=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+function mapTheme(){const l=wantLight();if(l===light)return;light=l;document.body.classList.toggle('mapl',l);
+  const b=$('#rtTh');if(b){b.innerHTML=ICO(l?'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');b.setAttribute('aria-label',l?'Tukar ke peta gelap':'Tukar ke peta cerah')}
+  if(LM)LM.draw()}
+setInterval(mapTheme,2e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mapTheme()});
+
 /* ---------- halaman pilih laluan ---------- */
 let MP=null,wp=[],legs=[],cur=null,saved=null,me=null,busy=0,q=Promise.resolve(),seq=0,msg='';
 let RS=LS.get('tm.routes',[]);if(!Array.isArray(RS))RS=[];
@@ -124,7 +135,7 @@ function open(){const v=$('#v-rt');
   if(!MP){v.innerHTML=`<div class="rowh"><button class="btn ghost" id="rtBack">‹ Program</button><h2>Larian virtual</h2></div>
     <form id="rtF" class="rsrc"><input id="rtQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cari tempat" aria-label="Cari tempat"><button class="btn">Cari</button><button type="button" class="btn" id="rtMe" aria-label="Lokasi saya">📍</button></form>
     <div id="rtRes" class="rres" hidden></div>
-    <div class="rbox"><div id="rtMap"></div><div class="rz"><button class="btn" id="rtIn" aria-label="Zum masuk">+</button><button class="btn" id="rtOut" aria-label="Zum keluar">−</button></div></div>
+    <div class="rbox"><div id="rtMap"></div><div class="rz"><button class="btn" id="rtIn" aria-label="Zum masuk">+</button><button class="btn" id="rtOut" aria-label="Zum keluar">−</button><button class="btn" id="rtTh"></button></div></div>
     <p class="rmsg" id="rtMsg" aria-live="polite"></p>
     <div class="ract"><button class="btn" id="rtUn">↶ Undur</button><button class="btn" id="rtLp">Balik ke mula</button><button class="btn" id="rtCl">Kosongkan</button></div>
     <div id="rtInfo"></div><div id="rtList"></div>
@@ -135,11 +146,12 @@ function open(){const v=$('#v-rt');
       if(me){const[x,y]=f(me);h+=`<circle cx="${x}" cy="${y}" r="13" fill="#5cb8ff" opacity=".3"/><circle cx="${x}" cy="${y}" r="6" fill="#5cb8ff" stroke="#fff" stroke-width="2"/>`}
       wp.forEach((w,i)=>{const[x,y]=f(w),e=i===wp.length-1&&i>0;h+=i&&!e?`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#140e0c" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="9" fill="${i?'#ff5b4d':'#58c98a'}" stroke="#fff" stroke-width="2.500"/>`});return h}});
     $('#rtBack').onclick=()=>show('prog');$('#rtF').onsubmit=e=>{e.preventDefault();search()};$('#rtMe').onclick=locate;
-    $('#rtIn').onclick=()=>zm(1);$('#rtOut').onclick=()=>zm(-1);
+    $('#rtIn').onclick=()=>zm(1);$('#rtOut').onclick=()=>zm(-1);light=null;
+    $('#rtTh').onclick=()=>{LS.set('tm.mapPick',{s:slot(),l:!light});mapTheme()};
     $('#rtUn').onclick=()=>{q=q.then(()=>{if(!wp.length)return;wp.pop();legs.length=Math.max(0,wp.length-1);saved=null;return calc()})};
     $('#rtCl').onclick=()=>{q=q.then(()=>{wp=[];legs=[];saved=null;return calc()})};
     $('#rtLp').onclick=()=>{if(wp.length<2)return toast('Tanda sekurang-kurangnya 2 titik dahulu','warn');addPt(wp[0])}}
-  paint();MP.draw()}
+  mapTheme();paint();MP.draw()}
 const zm=d=>{const[w,h]=MP.size();MP.moved=true;MP.zoomAt(w/2,h/2,Math.round(MP.z)+d);keepC()};
 const keepC=()=>LS.set('tm.rtC',[r5(MP.c[0]),r5(MP.c[1]),r1(MP.z)]);const r5=v=>Math.round(v*1e5)/1e5;
 function go(p,z){MP.moved=true;MP.c=p;MP.z=z;MP.draw();keepC()}
@@ -201,8 +213,8 @@ function start(r,n){if(run)return toast('Tamatkan larian dahulu','warn');
 let LM=null,LR=null,LC=null;
 function live(r){const w=$('#rtW');if(LM)LM.destroy();LR=r;LC=cumKm(r.rt.pts);w.innerHTML=`<div id="rtLM"></div>${profSVG(r.rt,1)}`;
   LM=new SlipMap($('#rtLM'),{pad:18,over:f=>{const d=pathD(r.rt.pts,f),t=LC[LC.length-1]*clamp(r.dist/r.rt.km,0,1),p=along(r.rt.pts,LC,t),a=r.rt.pts.filter((_,i)=>LC[i]<=t);a.push(p);const[x,y]=f(p);
-    return LINE(d,'#140e0c',8)+LINE(d,'#ff8a2b',5)+LINE(pathD(a,f),'#f4ebe3',5)+`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#140e0c" stroke-width="3"/>`}});
-  LM.fit(r.rt.pts);tickLive(r)}
+    return LINE(d,'#140e0c',8)+LINE(d,'#ff8a2b',5)+LINE(pathD(a,f),light?'#4a3d36':'#f4ebe3',5)+`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#140e0c" stroke-width="3"/>`}});
+  mapTheme();LM.fit(r.rt.pts);tickLive(r)}
 function tickLive(r){if(LR!==r)return live(r);const f=clamp(r.dist/r.rt.km,0,1),w=$('#rtW'),e=r.rt.el,x=f*(e.length-1),i=Math.min(e.length-2,Math.floor(x)),v=e[i]+(e[i+1]-e[i])*(x-i),lo=Math.min(...e),hi=Math.max(...e,lo+30);
   w.querySelector('.pd').setAttribute('width',f*300);const d=w.querySelector('.rprof>i');d.style.left=f*100+'%';d.style.bottom=(3+(v-lo)/(hi-lo)*46)/60*100+'%';LM.draw()}
 /* ---------- rekod: peta dalam Ringkasan aktiviti ---------- */
@@ -213,7 +225,7 @@ function pieces(rt,show=()=>true){const c=cumKm(rt.pts),t=c[c.length-1]||1,ends=
   for(let i=1;i<ks.length;i++){const a=ks[i-1],b=ks[i];if(b-a<1e-9)continue;const m=(a+b)/2,pm=along(rt.pts,c,m);if(!show(pm,m/t)){l=null;continue}
     const e=ends.find(e=>m<=e[0])||ends[ends.length-1],col=m/t<=(rt.f??1)?COL(e[1]):'#b9aca1';if(l&&l.c===col)l.p.push(along(rt.pts,c,b));else{l={c:col,p:[along(rt.pts,c,a),along(rt.pts,c,b)]};o.push(l)}}
   return o}
-function record(a){const el=$('#actMap');if(!el||!a.rt)return;if(RM)RM.destroy();const P=pieces(a.rt),p=a.rt.pts;
+function record(a){const el=$('#actMap');if(!el||!a.rt)return;mapTheme();if(RM)RM.destroy();const P=pieces(a.rt),p=a.rt.pts;
   RM=new SlipMap(el,{pad:22,over:f=>{const[x,y]=f(p[0]),[u,v]=f(p[p.length-1]);return LINE(pathD(p,f),'#140e0c',8)+P.map(q=>LINE(pathD(q.p,f),q.c,5)).join('')+`<circle cx="${u}" cy="${v}" r="7" fill="#ff5b4d" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="#58c98a" stroke="#fff" stroke-width="2"/>`}});RM.fit(p);if(!el.nextElementSibling.classList.contains('rprof'))el.insertAdjacentHTML('afterend',profSVG(a.rt)+LEG)}
 
 /* ---------- gambar kongsi: Story 1080x1920, Post 1080x1350 ---------- */
